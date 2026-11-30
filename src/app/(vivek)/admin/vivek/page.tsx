@@ -287,7 +287,12 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
             </h2>
             <p className="text-[13px] text-ink3">What to collect: {OUR_PCT}% of each user&apos;s profit above their base capital.</p>
           </div>
-          <RefreshButton />
+          <div className="flex flex-wrap items-center gap-2">
+            <Link href="/admin/vivek/report" className="inline-flex h-9 items-center border border-line2 px-3.5 text-[13px] font-medium text-ink transition-colors hover:bg-surfaceh">
+              Monthly report
+            </Link>
+            <RefreshButton />
+          </div>
         </div>
         <nav aria-label="Collection view" className="mb-5 flex flex-wrap items-center gap-2">
           {VIEWS.map((v) => {
