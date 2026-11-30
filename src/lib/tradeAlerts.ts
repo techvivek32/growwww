@@ -3,20 +3,24 @@ import { randomBytes } from "node:crypto";
 import { copyFile, readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { notifyAdmin, type NotifTone } from "@/lib/notifications";
-import type { LiveToday } from "@/lib/research";
+import type { LiveToday, TopGainersDay } from "@/lib/research";
 
 /**
  * Stock alerts for the admin during the live market. The owner asked for this on 27 Nov 2026: "no auto trade, only
  * alerts about stocks daily in the live market". Nothing in this file places, changes or cancels an order. It only
  * reads, and tells.
  *
- * Two kinds:
+ * Three kinds:
  *  - Book A's signals, read from the research box's /live/today:
  *      the 09:20 short, or a regime-skip day;
  *      the market stop;
  *      the 10:15 flip, or no flip;
  *      the 15:15 square-off.
  *    Each carries the price and about how many shares the ₹ base (on /admin/live) buys.
+ *  - Today's top gainers, from the research box's /topgainers/today (topgainers.py): the F&O top 5 gainers and losers after
+ *    the call auction (09:09) and after the open (09:16), the after-close report, and the five gainers' moves of 2% / 4%
+ *    from today's open. They are kept in the "Today's top gainers" watchlist, emptied each morning until the day's scan.
+ *    Information only: the owner's top-gainers spec failed its backtest (lab exp/top_gainers), so nothing trades them.
  *  - Watchlist moves: a stock in any of the watchlists 2%, 3% or 5% away from yesterday's close. Each level fires once a
  *    day per direction, and only the highest level reached is sent, so a jump straight to 5% sends one alert, not three.
  *
@@ -33,7 +37,7 @@ import type { LiveToday } from "@/lib/research";
  * here can never delay an order there.
  */
 
-export type AlertKind = "bookA" | "watch";
+export type AlertKind = "bookA" | "watch" | "gainers";
 
 export interface TradeAlert {
   id: string;
@@ -61,6 +65,8 @@ interface Store {
 export const FRESH_S = 20 * 60;
 /** Watchlist levels, % from yesterday's close. */
 export const WATCH_LEVELS = [2, 3, 5];
+/** Moves of today's top gainers from today's open, %. */
+export const OPEN_LEVELS = [2, 4];
 const MAX_ITEMS = 3000;
 
 const rs = (n: number) => `₹${n.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -193,6 +199,88 @@ export interface WatchTick {
   prevClose: number;
   dayHigh?: number | null;
   dayLow?: number | null;
+  dayOpen?: number | null;
+}
+
+const signed = (x: number) => `${x >= 0 ? "+" : "−"}${Math.abs(x).toFixed(1)}%`;
+const BACKTEST_NOTE = "Information only: no tested rule trades these (buying the top gainers at the open lost −7.4% a month in the backtest).";
+
+/** IST epoch ms of `date` at HH:MM:SS. */
+function istAt(date: string, hms: string): number {
+  return Date.parse(`${date}T${hms}+05:30`);
+}
+
+/** The top-gainers alerts that today's record calls for: each scan once, within 20 minutes of it, and the report once,
+ *  within an hour of it. Pure: the caller records them and drops repeats. */
+export function topGainerDrafts(tg: TopGainersDay, nowMs: number): AlertDraft[] {
+  const { date } = istClock(nowMs);
+  if (tg.date !== date) return [];
+  const out: AlertDraft[] = [];
+  const list = (rows: { symbol: string; gap_pct: number }[]) => rows.map((r) => `${r.symbol} ${signed(r.gap_pct)}`).join(", ") || "none";
+  for (const [label, title] of [
+    ["pre_open", "Top 5 gainers before the open (09:09)"],
+    ["open", "Top 5 gainers at the open (09:16)"],
+  ] as const) {
+    const sc = tg.scans?.[label];
+    if (!sc || !/^\d\d:\d\d:\d\d$/.test(sc.at)) continue;
+    const age = (nowMs - istAt(date, sc.at)) / 1000;
+    if (age < -60 || age > FRESH_S) continue;
+    out.push({
+      key: `G|${date}|${label}`,
+      date,
+      kind: "gainers",
+      tone: "neutral",
+      symbol: null,
+      title,
+      body: `Gainers: ${list(sc.gainers)}. Losers: ${list(sc.losers)}. (${sc.fresh} of ${sc.quoted} F&O stocks priced today.) ${BACKTEST_NOTE}`,
+    });
+  }
+  const rp = tg.report;
+  if (rp && /^\d\d:\d\d:\d\d$/.test(rp.at)) {
+    const age = (nowMs - istAt(date, rp.at)) / 1000;
+    if (age >= -60 && age <= 3600) {
+      const r = (k: string) => rupees(rp.rules[k]?.net_rs ?? 0).replace("₹-", "−₹");
+      const td = rp.to_date;
+      const since = td && td.days > 1 ? ` Since ${td.since} (${td.days} days): buying them ${rupees(td.rules.G1?.net_rs ?? 0).replace("₹-", "−₹")}, shorting them ${rupees(td.rules.G3?.net_rs ?? 0).replace("₹-", "−₹")}.` : "";
+      out.push({
+        key: `G|${date}|report`,
+        date,
+        kind: "gainers",
+        tone: "neutral",
+        symbol: null,
+        title: "Top gainers report: no trade placed",
+        body: `On paper today (₹1L a name, to 15:15, after charges): buying the gainers at the open ${r("G1")}, shorting them ${r("G3")}, buying the losers ${r("G5")}.${since} Details on Stock alerts.`,
+      });
+    }
+  }
+  return out;
+}
+
+/** Alerts for today's top gainers moving 2% / 4% from today's open, once a day per level and direction. */
+export function openMoveDrafts(ticks: WatchTick[], done: Record<string, number>, date: string): AlertDraft[] {
+  const out: AlertDraft[] = [];
+  for (const t of ticks) {
+    if (!(t.dayOpen && t.dayOpen > 0) || !(t.last > 0)) continue;
+    const pct = (t.last / t.dayOpen - 1) * 100;
+    const lvl = [...OPEN_LEVELS].reverse().find((l) => Math.abs(pct) >= l);
+    if (!lvl) continue;
+    const dir = pct >= 0 ? "up" : "down";
+    const dk = `${date}|${t.symbol}|open-${dir}`;
+    if ((done[dk] ?? 0) >= lvl) continue;
+    done[dk] = lvl;
+    out.push({
+      key: `O|${dk}|${lvl}`,
+      date,
+      kind: "gainers",
+      tone: dir === "up" ? "up" : "down",
+      symbol: t.symbol,
+      title: `${t.symbol} ${dir === "up" ? "+" : "−"}${lvl}% from its open: ${rs(t.last)}`,
+      body:
+        `Today's top gainer ${t.symbol} is ${dir === "up" ? "still rising" : "fading"}: ${dir} ${Math.abs(pct).toFixed(2)}% from its open ${rs(t.dayOpen)} ` +
+        `(${signed((t.last / t.prevClose - 1) * 100)} on the day). ${BACKTEST_NOTE}`,
+    });
+  }
+  return out;
 }
 
 /** Watchlist alerts for these ticks, given the levels already sent today (`done`, updated in place). Pure otherwise. */
@@ -306,8 +394,20 @@ async function tick(): Promise<void> {
     const now = Date.now();
     const { date, minute } = istClock(now);
     const { isTradingDate } = await import("@/lib/market");
-    if (!isTradingDate(date) || minute < 9 * 60 + 14 || minute > 15 * 60 + 35) return;
-    const [{ liveToday }, store] = await Promise.all([import("@/lib/research"), import("@/lib/liveTrading/store")]);
+    if (!isTradingDate(date) || minute < 9 * 60 + 9 || minute > 15 * 60 + 35) return;
+    const [{ liveToday, topGainersToday }, store, wl] = await Promise.all([
+      import("@/lib/research"),
+      import("@/lib/liveTrading/store"),
+      import("@/lib/watchlists"),
+    ]);
+    // Today's top gainers: the scan's alerts, and the watchlist. Until today's scan exists the list is emptied, so
+    // yesterday's gainers never pass for today's.
+    const tg = await topGainersToday();
+    const tgToday = tg && tg.date === date ? tg : null;
+    if (tgToday) await emit(topGainerDrafts(tgToday, now));
+    const scan = tgToday?.scans?.open ?? tgToday?.scans?.pre_open;
+    if (scan) await wl.setTopGainersList(scan.gainers.map((r) => r.symbol));
+    else if (tg) await wl.setTopGainersList([]); // the box answered: no scan today yet (an unreadable box changes nothing)
     const lt = await liveToday();
     if (lt) {
       const [settings, [day]] = await Promise.all([store.getSettings(), store.recentDays(1)]);
@@ -317,11 +417,21 @@ async function tick(): Promise<void> {
     }
     if (now - S.lastWatch >= 60_000 && minute >= 9 * 60 + 15 && minute <= 15 * 60 + 30) {
       S.lastWatch = now;
-      const [{ getWatchlists }, groww] = await Promise.all([import("@/lib/watchlists"), import("@/lib/api/groww")]);
+      const groww = await import("@/lib/api/groww");
       if (groww.hasCredentials()) {
-        const symbols = [...new Set((await getWatchlists()).flatMap((w) => w.symbols))];
+        const lists = await wl.getWatchlists();
+        // The scan's own list is watched from today's open: its stocks have already gapped from yesterday's close.
+        const mine = new Set(lists.filter((w) => w.id !== wl.TOP_GAINERS_LIST_ID).flatMap((w) => w.symbols));
+        const top = new Set(lists.find((w) => w.id === wl.TOP_GAINERS_LIST_ID)?.symbols ?? []);
+        const symbols = [...new Set([...mine, ...top])];
         const ticks = symbols.length ? Object.values(await groww.getTicks(symbols)) : [];
-        await emit([], { date, make: (done) => watchDrafts(ticks, done, date) });
+        await emit([], {
+          date,
+          make: (done) => [
+            ...watchDrafts(ticks.filter((t) => mine.has(t.symbol)), done, date),
+            ...openMoveDrafts(ticks.filter((t) => top.has(t.symbol)), done, date),
+          ],
+        });
       }
     }
     S.lastError = null;

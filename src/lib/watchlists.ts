@@ -109,3 +109,22 @@ export async function removeSymbol(id: string, symbol: string): Promise<void> {
     await write(store);
   });
 }
+
+/** The id of the list the daily top-gainers scan keeps (src/lib/tradeAlerts.ts). */
+export const TOP_GAINERS_LIST_ID = "auto-top-gainers";
+
+/** Create or refresh the scan's "Today's top gainers" list with exactly these symbols, in one write. */
+export async function setTopGainersList(symbols: string[]): Promise<void> {
+  return enqueue(async () => {
+    const store = await read();
+    const syms = [...new Set(symbols.map((s) => s.trim().toUpperCase()).filter(Boolean))].slice(0, 50);
+    let list = store.lists.find((l) => l.id === TOP_GAINERS_LIST_ID);
+    if (!list) {
+      list = { id: TOP_GAINERS_LIST_ID, name: "Today's top gainers", symbols: [] };
+      store.lists.push(list);
+    }
+    if (list.symbols.join(",") === syms.join(",")) return;
+    list.symbols = syms;
+    await write(store);
+  });
+}

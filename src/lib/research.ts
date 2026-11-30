@@ -436,3 +436,69 @@ export async function dayLogs(day?: string): Promise<LogsState> {
     return { kind: "error", message: e instanceof Error ? e.message : String(e) };
   }
 }
+
+/** One stock in the research box's top-gainers scan (research/mnha_research/topgainers.py). */
+export interface TopGainerRow {
+  symbol: string;
+  prev_close: number;
+  price: number;
+  open: number | null;
+  /** The open (or, before 09:15, the auction price) against the previous close, %. */
+  gap_pct: number;
+  /** The price at the scan against the previous close, %. */
+  now_pct: number;
+  volume: number | null;
+  spread_pct: number | null;
+}
+
+export interface TopGainerScan {
+  /** IST time of the scan, HH:MM:SS. */
+  at: string;
+  label: string;
+  quoted: number;
+  fresh: number;
+  gainers: TopGainerRow[];
+  losers: TopGainerRow[];
+}
+
+export interface TopGainersRule {
+  rule: string;
+  names: string[];
+  net_rs: number;
+  trades: number;
+}
+
+export interface TopGainersDay {
+  date: string;
+  status?: string;
+  verdict?: string;
+  scans?: Record<string, TopGainerScan>;
+  report?: {
+    at: string;
+    stocks: { symbol: string; list: "gainer" | "loser"; open: number; at_0920: number; close_1515: number; high: number; low: number; from_open_pct: number }[];
+    rules: Record<string, TopGainersRule>;
+    verdict: string;
+    trades_placed: number;
+    to_date?: { since: string; days: number; rules: Record<string, { net_rs: number; days: number; days_up: number }> };
+  };
+}
+
+/** Today's top-gainers record from the research box: null when it cannot be read, date "" when it has nothing yet. */
+export async function topGainersToday(): Promise<TopGainersDay | null> {
+  const url = process.env.RESEARCH_API_URL;
+  const token = process.env.RESEARCH_API_TOKEN;
+  if (!url || !token) return null;
+  try {
+    const r = await fetch(`${url.replace(/\/$/, "")}/topgainers/today`, {
+      headers: { Authorization: `Bearer ${token}` },
+      cache: "no-store",
+      signal: AbortSignal.timeout(4000),
+    });
+    if (!r.ok) return null;
+    const j = (await r.json()) as TopGainersDay;
+    // The box answers {} before the day's first scan: "nothing today", which is not an error.
+    return j && typeof j.date === "string" ? j : { date: "" };
+  } catch {
+    return null;
+  }
+}

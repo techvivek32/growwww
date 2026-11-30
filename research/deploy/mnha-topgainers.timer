@@ -1,0 +1,9 @@
+[Unit]
+Description=MNHA top gainers scan at the open (09:08:30 IST, Mon-Fri; alerts only)
+
+[Timer]
+OnCalendar=Mon..Fri *-*-* 03:38:30 UTC
+Persistent=false
+
+[Install]
+WantedBy=timers.target

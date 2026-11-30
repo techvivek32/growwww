@@ -103,6 +103,38 @@ const t = async (name, fn) => { await fn(); pass++; console.log("ok -", name); }
     assert.match(d[0].body, /range ₹94\.00–₹103\.00/);
     assert.equal(A.watchDrafts([{ symbol: "X", last: 0, prevClose: 100 }], done, "2026-11-30").length, 0);
   });
+  await t("top gainers: each scan once while fresh, the report once, information only", () => {
+    const row = (symbol, gap_pct) => ({ symbol, prev_close: 100, price: 100 + gap_pct, open: null, gap_pct, now_pct: gap_pct, volume: 1, spread_pct: 0.02 });
+    const tg = { date: "2026-11-30", scans: {
+      pre_open: { at: "09:10:31", label: "pre_open", quoted: 219, fresh: 219, gainers: [row("APLAPOLLO", 3.01), row("ENRIN", 2.73)], losers: [row("FORTIS", -1.44)] },
+      open: { at: "09:17:20", label: "open", quoted: 219, fresh: 218, gainers: [row("ENRIN", 2.8)], losers: [] } } };
+    let d = A.topGainerDrafts(tg, at("09:11"));
+    assert.deepEqual(d.map((x) => x.key), ["G|2026-11-30|pre_open"]); // the 09:16 scan is not out yet (in the future)
+    assert.match(d[0].body, /^Gainers: APLAPOLLO \+3\.0%, ENRIN \+2\.7%\. Losers: FORTIS −1\.4%\. \(219 of 219/);
+    assert.match(d[0].body, /no tested rule trades these/);
+    d = A.topGainerDrafts(tg, at("09:18"));
+    assert.deepEqual(d.map((x) => x.key), ["G|2026-11-30|pre_open", "G|2026-11-30|open"]);
+    assert.match(d[1].body, /Losers: none/);
+    assert.equal(A.topGainerDrafts(tg, at("10:00")).length, 0); // a restart at 10:00 sends no stale list
+    assert.equal(A.topGainerDrafts({ ...tg, date: "2026-11-27" }, at("09:11")).length, 0);
+    const rp = { at: "15:40:12", stocks: [], verdict: "x", trades_placed: 0,
+      rules: { G1: { rule: "", names: [], net_rs: 8069, trades: 5 }, G3: { rule: "", names: [], net_rs: -9494, trades: 5 }, G5: { rule: "", names: [], net_rs: 2030, trades: 5 } },
+      to_date: { since: "2026-11-30", days: 3, rules: { G1: { net_rs: -1200, days: 3, days_up: 1 }, G3: { net_rs: 900, days: 3, days_up: 2 } } } };
+    const r = A.topGainerDrafts({ date: "2026-11-30", report: rp }, at("15:41"));
+    assert.equal(r[0].title, "Top gainers report: no trade placed");
+    assert.match(r[0].body, /buying the gainers at the open ₹8,069, shorting them −₹9,494, buying the losers ₹2,030\. Since 2026-11-30 \(3 days\): buying them −₹1,200, shorting them ₹900\./);
+  });
+  await t("top gainers' moves from today's open: 2% and 4%, once a day a direction", () => {
+    const done = {};
+    let d = A.openMoveDrafts([{ symbol: "ENRIN", last: 102.2, prevClose: 97, dayOpen: 100 }, { symbol: "X", last: 101, prevClose: 99, dayOpen: 100 }], done, "2026-11-30");
+    assert.deepEqual(d.map((x) => x.title), ["ENRIN +2% from its open: ₹102.20"]);
+    assert.match(d[0].body, /still rising: up 2\.20% from its open ₹100\.00 \(\+5\.4% on the day\)/);
+    assert.equal(A.openMoveDrafts([{ symbol: "ENRIN", last: 103, prevClose: 97, dayOpen: 100 }], done, "2026-11-30").length, 0);
+    d = A.openMoveDrafts([{ symbol: "ENRIN", last: 95.5, prevClose: 97, dayOpen: 100 }], done, "2026-11-30");
+    assert.deepEqual(d.map((x) => x.key), ["O|2026-11-30|ENRIN|open-down|4"]);
+    assert.match(d[0].body, /is fading/);
+    assert.equal(A.openMoveDrafts([{ symbol: "Y", last: 110, prevClose: 100, dayOpen: null }], done, "2026-11-30").length, 0);
+  });
   await t("emit: each key once, sent to the admin as an alert, listed newest first", async () => {
     const drafts = A.bookADrafts(lt(), base, at("09:21"));
     const a = await A.emit(drafts);

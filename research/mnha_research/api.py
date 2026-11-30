@@ -228,6 +228,27 @@ def live_today(authorization: str | None = Header(default=None)) -> dict:
     return livex.today_state()
 
 
+@app.get("/topgainers/today")
+def topgainers_today(authorization: str | None = Header(default=None)) -> dict:
+    """Today's top-gainers scans (09:09, 09:16) and the after-close report (topgainers.py). Read-only; no orders."""
+    _authorised(authorization)
+    from . import topgainers
+
+    return topgainers.today()
+
+
+@app.get("/topgainers/day/{date}")
+def topgainers_day(date: str, authorization: str | None = Header(default=None)) -> dict:
+    """A past day's top-gainers record by ISO date."""
+    _authorised(authorization)
+    from . import topgainers
+
+    try:
+        return topgainers.day_record(date)
+    except ValueError:
+        raise HTTPException(400, "date must be YYYY-MM-DD")
+
+
 @app.get("/live/logs")
 def live_logs(day: str | None = Query(default=None), authorization: str | None = Header(default=None)) -> dict:
     """The admin's day-by-day log: the index of sessions and, for `day` (YYYY-MM-DD, default the latest), everything recorded."""
