@@ -163,10 +163,16 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ m
     color-scheme: light;
   }
   body { background: #fff }
+  /* The report keeps its own 10 mm margin on every page, so "Margins: None" in the print dialog cuts
+     nothing: the page margin is 0 either way, and the sheet pads itself (repeated on each page). */
+  .report-sheet { padding: 10mm 10mm !important; box-decoration-break: clone; -webkit-box-decoration-break: clone; width: 100% !important; max-width: 100% !important; }
+  .report-sheet table { width: 100% !important; min-width: 0 !important; font-size: 10.5px !important; }
+  .report-sheet th, .report-sheet td { padding: 4px 5px !important; }
+  .report-sheet td.wrap-print { white-space: normal !important; }
   table { page-break-inside: auto }
   tr, .keep { page-break-inside: avoid }
 }
-@page { size: A4 landscape; margin: 12mm }`}</style>
+@page { size: A4 landscape; margin: 0 }`}</style>
 
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3 print:hidden">
         <Link href="/admin/vivek" className="text-[13px] font-medium text-ink2 hover:text-ink">
@@ -201,7 +207,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ m
         </div>
       </div>
 
-      <div className="border border-line bg-surface p-6 print:border-0 print:p-0">
+      <div className="report-sheet border border-line bg-surface p-6 print:border-0">
         {user ? (
           <Statement r={user} period={period} span={span} made={made} />
         ) : uid ? (
@@ -282,7 +288,7 @@ function Statement({ r, period, span, made }: { r: UserReport; period: string; s
           <tbody>
             {r.inPeriod.map((s) => (
               <tr key={s.start.at} className="border-b border-line align-top">
-                <td className="px-2.5 py-2 whitespace-nowrap text-ink">
+                <td className="wrap-print px-2.5 py-2 whitespace-nowrap text-ink">
                   {daysOf(s)}
                   {s.from !== s.to && <p className="text-[10.5px] text-ink3">a position stayed open</p>}
                   {s.end && !s.end.settled && <p className="text-[10.5px] text-ink3">not settled yet</p>}
@@ -314,7 +320,7 @@ function Statement({ r, period, span, made }: { r: UserReport; period: string; s
             <tbody>
               {r.moves.map((m) => (
                 <tr key={m.id} className="border-b border-line">
-                  <td className="px-2.5 py-1.5 whitespace-nowrap text-ink">{DATE.format(noon(m.date))}</td>
+                  <td className="wrap-print px-2.5 py-1.5 whitespace-nowrap text-ink">{DATE.format(noon(m.date))}</td>
                   <td className={`${td} py-1.5 font-semibold ${m.kind === "out" ? "text-down" : "text-up"}`}>
                     {m.kind === "out" ? "Taken out" : "Paid in"} {rs(m.amount)}
                   </td>
@@ -460,7 +466,7 @@ function AllUsers({
                   <tbody>
                     {r.inPeriod.map((s) => (
                       <tr key={s.start.at} className="border-b border-line">
-                        <td className="px-2.5 py-1.5 whitespace-nowrap text-ink">
+                        <td className="wrap-print px-2.5 py-1.5 whitespace-nowrap text-ink">
                           {daysOf(s)}
                           {s.end && !s.end.settled && <span className="ml-1.5 text-[10.5px] text-ink3">not settled</span>}
                         </td>
