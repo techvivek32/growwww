@@ -8,14 +8,15 @@ The owner also asked to backtest these stocks before the open and trade the 2-3 
 (pre-registered, 2023-01 → 2026-04) found that this loses: −0.48% a month chosen walk-forward, losing about half the
 days, and −2.7% a month for random picks from the same lists.
 
-The owner then asked to backtest each list's trades and PAPER-trade them. At 09:16 each list opens its best backtested
-rule on paper. No rule passes every test, so this is a live test only. The books (manual.watch runs the exits: the 1% stop
-and 15:15, with no NIFTY exit, as in the backtests; ₹1L a stock), with their honest 2023-01 → 2026-04 results:
-  list-gainers  SHORT the top 5 gainers at the open        +1.42%/month, 2 of 4 years (exp/top_gainers G3)
-  list-losers   BUY the top 5 losers at the open           +0.58%/month, 2 of 4 years (exp/top_gainers G5)
-  list-movers   SHORT yesterday's 5 biggest fallers        +1.05%/month, 3 of 4 years (exp/yday_movers M4)
-  list-news     SHORT the bad-news stocks (up to 3)        +0.56%/month, 4 of 4 years (exp/news N2o)
-A stock already open in another book is skipped (one paper trade per stock), in the order gainers, losers, movers, news.
+The owner's flow (30 Nov 2026): refresh the lists, backtest their stocks, paper-trade the top 2-3 and count the profit.
+At 09:00, before the open, every F&O stock is backtested on its own last 120 sessions of 5-minute bars (data/picks_backtest.json),
+after charges and slippage, with 8 strategies: BUY or SHORT, from the open or from 09:20, to 15:15, with a 1% stop or none.
+At 09:16, once the day's lists are known, the 3 list stocks whose best strategy has the highest mean net return are bought
+or shorted ON PAPER by that strategy, about two minutes after the open (book
+"picks", ₹5L / 3 each, square-off 15:15, no NIFTY exit, as in the backtest; manual.watch runs the exits).
+This is lab exp/morning_picks' best variant (L120 mean, K3: +0.79% a month in hindsight, 2023 −₹1.15L). Chosen
+walk-forward, that family made −0.48% a month, losing about half the days. So it runs on paper only; the paper page
+counts its profit.
 
 The timer mnha-daylists fires at 09:00:30 IST, Mon-Fri, then:
   09:00  "Yesterday's big movers": the 5 F&O stocks that rose most and the 5 that fell most in the last session, from the
@@ -53,14 +54,15 @@ LISTS = {
 K = 5
 MAX_SPREAD = 0.005
 MAX_NEWS = 15
-PAPER_SLOT = 100_000.0
-PAPER_STOP = 0.01
-PAPER_RULES = [  # (book, list, side, label): each list's best backtested rule, opened on paper at 09:16
-    ("list-gainers", "gainers", "short", "SHORT the top 5 gainers at the open (backtest +1.42%/month, 2 of 4 years)"),
-    ("list-losers", "losers", "long", "BUY the top 5 losers at the open (backtest +0.58%/month, 2 of 4 years)"),
-    ("list-movers", "fallers", "short", "SHORT yesterday's 5 biggest fallers at the open (backtest +1.05%/month, 3 of 4 years)"),
-    ("list-news", "bad_news", "short", "SHORT the bad-news stocks at the open (backtest +0.56%/month, 4 of 4 years)"),
-]
+PICK_K = 3
+PICK_L = 120  # past sessions per stock
+PICK_MIN = 40  # fewest past sessions to be backtested at all
+PICK_VALUE = 500_000.0 / PICK_K
+STRATS = [(side, start, stop) for side in ("long", "short") for start in ("open", "0920") for stop in (0.0, 0.01)]
+
+
+def strat_name(side: str, start: str, stop: float) -> str:
+    return f"{'BUY' if side == 'long' else 'SHORT'} from {'the open' if start == 'open' else '09:20'}, {'1% stop' if stop else 'no stop'}, to 15:15"
 
 
 def _ist(at: float) -> str:
@@ -171,47 +173,128 @@ def gap_scan(symbols: list[str]) -> tuple[list[dict], list[dict], int]:
     return up, dn, sum(r["fresh"] for r in rows)
 
 
-def bad_news(date: str, k: int = 3) -> list[str]:
-    """Up to k stocks with bad news this morning (a negative score in news.py's list), the worst first."""
-    p = config.DATA / "news_today.json"
-    try:
-        rec = json.loads(p.read_text())
-    except (OSError, ValueError):
-        return []
-    if rec.get("day") != date:
-        return []
-    sig = rec.get("signals") or {}
-    return sorted((s for s in sig if sig[s].get("score", 0) < 0), key=lambda s: (sig[s]["score"], -sig[s].get("n", 0), s))[:k]
+def _slip(px: float) -> float:
+    return max(3e-4, 0.5 * (0.05 if px >= 250 else 0.01) / px)
 
 
-def paper_plan(lists: dict[str, list[str]]) -> list[tuple[str, str, str, str]]:
-    """[(book, symbol, side, rule)] in PAPER_RULES order, each stock once."""
-    plan, seen = [], set()
-    for book, key, side, label in PAPER_RULES:
-        for s in lists.get(key, []):
-            if s not in seen:
-                seen.add(s)
-                plan.append((book, s, side, label))
-    return plan
+def day_bars(f) -> list[tuple[int, dict]]:
+    """[(day, {o0, c0, c71, lo0, lo1, hi0, hi1})] of the sessions with both the 09:15 and the 15:10 bar."""
+    import numpy as np
+
+    from .sessions import ist_minute
+
+    t = f.time.to_numpy(dtype=np.int64)
+    d, b = ist_day(t), (ist_minute(t) - 555) // 5
+    out = []
+    df = f.assign(day=d, bar=b)
+    df = df[(df.bar >= 0) & (df.bar <= 71)]
+    for day, g in df.groupby("day", sort=True):
+        g = g.sort_values("bar")
+        if g.bar.iloc[0] != 0 or g.bar.iloc[-1] != 71:
+            continue
+        after = g[g.bar >= 1]
+        out.append((int(day), {"o0": float(g.open.iloc[0]), "c0": float(g.close.iloc[0]), "c71": float(g.close.iloc[-1]),
+                               "lo0": float(g.low.min()), "hi0": float(g.high.max()),
+                               "lo1": float(after.low.min()), "hi1": float(after.high.max())}))
+    return out
 
 
-def paper_open(lists: dict[str, list[str]]) -> list[dict]:
-    """Open the day's list books on paper (never twice a day)."""
+def strat_bps(bar: dict, day: int, side: str, start: str, stop: float, value: float = PICK_VALUE) -> float:
+    """Net bps of one strategy on one past session (fills, stop and charges as in lab exp/morning_picks)."""
+    import numpy as np
+
+    from .costs import trade_costs
+
+    sd = 1 if side == "long" else -1
+    raw = bar["o0"] if start == "open" else bar["c0"]
+    e = raw * (1 + sd * _slip(raw))
+    x = bar["c71"] * (1 - sd * _slip(bar["c71"]))
+    if stop:
+        sp = e * (1 - sd * stop)
+        lo, hi = (bar["lo0"], bar["hi0"]) if start == "open" else (bar["lo1"], bar["hi1"])
+        if (sd > 0 and lo <= sp) or (sd < 0 and hi >= sp):
+            x = sp * (1 - sd * _slip(sp))
+    q = int(value // e)
+    if q <= 0:
+        return float("nan")
+    c = float(trade_costs(np.array([q * e]), np.array([q * x]), np.array([sd]), np.array([day]), True)[0])
+    return ((x - e) * q * sd - c) / (q * e) * 1e4
+
+
+def backtest_stock(sym: str, today: int, frame=None) -> dict | None:
+    """The stock's 8 strategies over its last PICK_L sessions before today: {name: mean bps}, the best, and the count."""
+    import math
+
+    f = frame if frame is not None else load_frame(sym, 5)
+    if f is None or not len(f):
+        return None
+    bars = [(d, b) for d, b in day_bars(f) if d < today][-PICK_L:]
+    if len(bars) < PICK_MIN:
+        return None
+    res = {}
+    for side, start, stop in STRATS:
+        v = [strat_bps(b, d, side, start, stop) for d, b in bars]
+        v = [x for x in v if not math.isnan(x)]
+        res[(side, start, stop)] = (sum(v) / len(v)) if v else float("nan")
+    best = max(res, key=lambda k: -1e9 if math.isnan(res[k]) else res[k])
+    return {"symbol": sym, "sessions": len(bars), "best": best, "best_bps": round(res[best], 2),
+            "all": {strat_name(*k): round(v, 2) for k, v in res.items()}}
+
+
+def backtest_all(symbols: list[str], today: int) -> dict[str, dict]:
+    """Before the open: every stock's backtest, kept in data/picks_backtest.json for the record."""
+    out = {}
+    for s in symbols:
+        try:
+            t = backtest_stock(s, today)
+        except Exception:  # noqa: BLE001
+            t = None
+        if t:
+            out[s] = t
+    (config.DATA / "picks_backtest.json").write_text(json.dumps(
+        {"date": _ist(time.time())[:10], "sessions": PICK_L, "tests": {s: {**t, "best": list(t["best"])} for s, t in out.items()}}, indent=1))
+    return out
+
+
+def pick_stocks(pool: list[str], today: int, k: int = PICK_K, done: dict[str, dict] | None = None) -> tuple[list[dict], list[dict]]:
+    """(picks, every backtest): the k pool stocks whose best strategy has the highest past mean (`done`: backtests made
+    before the open; a stock missing there is backtested now)."""
+    done = done or {}
+    tests = [t for t in ((done.get(s) or backtest_stock(s, today)) for s in dict.fromkeys(pool)) if t]
+    tests.sort(key=lambda t: (-t["best_bps"], t["symbol"]))
+    return tests[:k], tests
+
+
+def picks_open(pool: list[str], done: dict[str, dict] | None = None) -> dict:
+    """09:16: pick from the pool's backtests, open the top picks on paper (09:20 strategies at 09:20:30). Never twice a day."""
     from . import manual
 
     date = _ist(time.time())[:10]
-    if any(str(r.get("book", "")).startswith("list-") and r.get("day") == date for r in manual._load()):
-        log(f"{date} list books: already opened today")
-        return []
-    out = []
-    for book, s, side, label in paper_plan(lists):
-        try:
-            t = manual.open_trade(s, side, note=f"{book}: {label}", stop_pct=PAPER_STOP, book=book, value=PAPER_SLOT, market_stop=False)
-            out.append({"book": book, "symbol": s, "side": side, "entry": t["entry"], "qty": t["qty"]})
-        except Exception as e:  # noqa: BLE001
-            out.append({"book": book, "symbol": s, "side": side, "error": str(e)[:160]})
-    log(f"{date} list books on paper: " + "; ".join(f"{x['book']} {x['side']} {x['symbol']}" + (f" @ {x['entry']}" if "entry" in x else f" ({x['error']})") for x in out))
-    return out
+    if any(r.get("book") == "picks" and r.get("day") == date for r in manual._load()):
+        log(f"{date} picks: already opened today")
+        return {"status": "already opened today"}
+    picks, tests = pick_stocks(pool, live.today_ist(), done=done)
+    log(f"{date} backtest of {len(tests)} list stocks (last {PICK_L} sessions, net bps): " +
+        "; ".join(f"{t['symbol']} {t['best_bps']:+.1f} ({strat_name(*t['best'])})" for t in tests[:10]))
+    opened = []
+    for when in ("open", "0920"):
+        todo = [t for t in picks if t["best"][1] == when]
+        if not todo:
+            continue
+        if when == "0920":
+            while live.minute_ist() < 9 * 60 + 20.5:
+                time.sleep(2)
+        for t in todo:
+            side, start, stop = t["best"]
+            note = (f"picks: backtest top {PICK_K} of today's lists: {strat_name(side, start, stop)}; "
+                    f"its last {t['sessions']} sessions {t['best_bps']:+.1f} bps a trade")
+            try:
+                r = manual.open_trade(t["symbol"], side, note=note, stop_pct=stop or 0.20, book="picks", value=PICK_VALUE, market_stop=False)
+                opened.append({"symbol": t["symbol"], "side": side, "strategy": strat_name(side, start, stop), "entry": r["entry"], "qty": r["qty"]})
+            except Exception as e:  # noqa: BLE001
+                opened.append({"symbol": t["symbol"], "side": side, "error": str(e)[:160]})
+    log(f"{date} picks on paper: " + "; ".join(f"{x['side']} {x['symbol']}" + (f" @ {x['entry']}" if "entry" in x else f" ({x['error']})") for x in opened))
+    return {"picks": opened, "backtests": tests}
 
 
 def news_stocks(date: str, k: int = MAX_NEWS) -> list[str]:
@@ -236,7 +319,10 @@ def morning() -> dict:
     up, dn = movers(today, syms)
     set_lists({"auto-movers": [s for s, _ in up] + [s for s, _ in dn], "auto-gainers": [], "auto-losers": [], "auto-news": []})
     log(f"{date} yesterday's movers: UP {up}; DOWN {dn}")
-    out = {"movers": {"up": up, "down": dn}}
+    t0 = time.time()
+    tested = backtest_all(syms, today)
+    log(f"{date} backtest before the open: {len(tested)} of {len(syms)} F&O stocks in {time.time() - t0:.0f}s")
+    out = {"movers": {"up": up, "down": dn}, "backtested": len(tested)}
     for label, at in (("pre_open", 9 * 60 + 9), ("open", 9 * 60 + 16)):
         while live.minute_ist() < at:
             time.sleep(5)
@@ -249,8 +335,9 @@ def morning() -> dict:
             f"losers {[(r['symbol'], r['gap_pct']) for r in g_dn]}" + (f"; news {upd['auto-news']}" if label == "open" else ""))
         out[label] = {"gainers": g_up, "losers": g_dn, "fresh": fresh, **({"news": upd["auto-news"]} if label == "open" else {})}
     if out["open"]["fresh"]:  # a day with no fresh quote at 09:16 is a holiday: no paper trades
-        out["paper"] = paper_open({"gainers": [r["symbol"] for r in out["open"]["gainers"]], "losers": [r["symbol"] for r in out["open"]["losers"]],
-                                   "fallers": [s for s, _ in dn], "bad_news": bad_news(date)})
+        pool = ([r["symbol"] for r in out["open"]["gainers"]] + [r["symbol"] for r in out["open"]["losers"]] +
+                out["open"]["news"] + [s for s, _ in up] + [s for s, _ in dn])
+        out["picks"] = picks_open(pool, tested)
     return out
 
 

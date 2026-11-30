@@ -40,18 +40,33 @@ def test_news_stocks_today_only(tmp_path, monkeypatch):
     assert dl.news_stocks("2026-12-01") == []
 
 
-def test_paper_plan_order_and_one_trade_per_stock():
-    plan = dl.paper_plan({"gainers": ["ENRIN", "APLAPOLLO"], "losers": ["FORTIS"], "fallers": ["HYUNDAI", "ENRIN"], "bad_news": ["APLAPOLLO", "TATASTEEL"]})
-    assert [(b, s, side) for b, s, side, _ in plan] == [
-        ("list-gainers", "ENRIN", "short"), ("list-gainers", "APLAPOLLO", "short"), ("list-losers", "FORTIS", "long"),
-        ("list-movers", "HYUNDAI", "short"), ("list-news", "TATASTEEL", "short")]
+def _frame(days):
+    """5-minute bars for `days` sessions: each opens at 100 and drifts down 1% by 15:15 (a short wins)."""
+    import pandas as pd
+    rows = []
+    for k in range(days):
+        base = (20000 + k) * 86_400_000 - 19_800_000 + (9 * 60 + 15) * 60_000  # 09:15 IST of IST day 20000 + k
+        for b in range(72):
+            o = 100 - b / 71
+            rows.append({"time": base + b * 300_000, "open": o, "high": o + 0.05, "low": o - 0.05, "close": o - 0.01, "volume": 1})
+    return pd.DataFrame(rows)
 
 
-def test_bad_news(tmp_path, monkeypatch):
-    monkeypatch.setattr(dl.config, "DATA", tmp_path)
-    (tmp_path / "news_today.json").write_text(json.dumps({"day": "2026-11-30", "signals": {
-        "INFY": {"n": 1, "score": 1}, "TATASTEEL": {"n": 2, "score": -2}, "APLAPOLLO": {"n": 1, "score": -1}, "BEL": {"n": 3, "score": 0}}}))
-    assert dl.bad_news("2026-11-30") == ["TATASTEEL", "APLAPOLLO"]
+def test_backtest_picks_the_short_when_stocks_drift_down():
+    f = _frame(50)
+    t = dl.backtest_stock("X", 20000 + 50, frame=f)
+    assert t["sessions"] == 50 and t["best"][0] == "short" and t["best_bps"] > 0
+    assert dl.backtest_stock("X", 20000 + 30, frame=f) is None  # fewer than 40 past sessions
+    assert len(t["all"]) == 8
+
+
+def test_pick_stocks_orders_by_backtest(monkeypatch):
+    fake = {"A": {"symbol": "A", "best_bps": 5.0, "best": ("short", "open", 0.0), "sessions": 120},
+            "B": {"symbol": "B", "best_bps": 9.0, "best": ("long", "0920", 0.01), "sessions": 120},
+            "C": {"symbol": "C", "best_bps": -2.0, "best": ("short", "open", 0.01), "sessions": 120}}
+    monkeypatch.setattr(dl, "backtest_stock", lambda s, today: fake.get(s))
+    picks, tests = dl.pick_stocks(["A", "B", "C", "A", "Z"], 0, k=2)
+    assert [p["symbol"] for p in picks] == ["B", "A"] and len(tests) == 3
 
 
 def test_watch_respects_no_market_stop(monkeypatch, tmp_path):
@@ -76,3 +91,11 @@ def test_watch_respects_no_market_stop(monkeypatch, tmp_path):
     by = {r["symbol"]: r for r in manual._load()}
     assert by["ITC"]["why"] == "market moved 0.5% against"
     assert by["ENRIN"]["why"] == "square-off 15:15"
+
+
+def test_pick_stocks_uses_the_morning_backtests(monkeypatch):
+    calls = []
+    monkeypatch.setattr(dl, "backtest_stock", lambda s, today: calls.append(s) or {"symbol": s, "best_bps": 1.0, "best": ("short", "open", 0.0), "sessions": 120})
+    done = {"A": {"symbol": "A", "best_bps": 7.0, "best": ("short", "open", 0.0), "sessions": 120}}
+    picks, _ = dl.pick_stocks(["A", "NEW"], 0, k=1, done=done)
+    assert picks[0]["symbol"] == "A" and calls == ["NEW"]  # only the stock missing from the morning backtest is run now
