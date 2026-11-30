@@ -2,7 +2,7 @@ import "server-only";
 import nodemailer, { type Transporter } from "nodemailer";
 
 /**
- * Transactional email (verification codes) over SMTP — Gmail with an app
+ * Transactional email (verification codes, collection requests) over SMTP — Gmail with an app
  * password today. Configured only from the server environment:
  *   SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, MAIL_FROM (optional)
  * Nothing here is ever sent to the browser.
@@ -32,15 +32,32 @@ function transport(): Transporter {
   return g.__mnhaMailer;
 }
 
-export async function sendMail(msg: { to: string; subject: string; text: string; html: string }): Promise<boolean> {
+/** An inline image or a file sent with the email. `cid` lets the HTML show it: <img src="cid:…">. */
+export interface MailAttachment {
+  filename: string;
+  content: Buffer;
+  contentType: string;
+  cid?: string;
+}
+
+export async function sendMail(msg: {
+  to: string;
+  subject: string;
+  text: string;
+  html: string;
+  cc?: string;
+  attachments?: MailAttachment[];
+}): Promise<boolean> {
   if (!mailConfigured()) return false;
   try {
     await transport().sendMail({
       from: env("MAIL_FROM") ?? `"MNHA Financials" <${env("SMTP_USER")}>`,
       to: msg.to,
+      ...(msg.cc ? { cc: msg.cc } : {}),
       subject: msg.subject,
       text: msg.text,
       html: msg.html,
+      ...(msg.attachments?.length ? { attachments: msg.attachments } : {}),
     });
     return true;
   } catch (e) {

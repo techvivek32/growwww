@@ -6,7 +6,7 @@ import { isReservedId } from "@/lib/auth";
 import { Card } from "@/components/ui";
 import { listUsers } from "@/lib/users";
 import { kycNames } from "@/lib/kyc";
-import { accountRecord, balanceRows, istDate, shareOf, type Point, type Stretch } from "@/lib/balances";
+import { accountRecord, balanceRows, istDate, OUR_SHARE_PCT, shareOf, stretchLabel, type Point } from "@/lib/balances";
 import { listMoves } from "@/lib/moneyMoves";
 import { vivekRemoveMove } from "../actions";
 import MoveForm from "./MoveForm";
@@ -26,11 +26,9 @@ export const dynamic = "force-dynamic";
  */
 
 /** Our share of the profit above the base capital. */
-const OUR_PCT = 40;
+const OUR_PCT = OUR_SHARE_PCT;
 
 const IST = "Asia/Kolkata";
-const DAY = new Intl.DateTimeFormat("en-IN", { weekday: "short", day: "2-digit", month: "short", timeZone: IST });
-const DAY_SHORT = new Intl.DateTimeFormat("en-IN", { day: "2-digit", month: "short", timeZone: IST });
 const DAY_YR = new Intl.DateTimeFormat("en-IN", { day: "2-digit", month: "short", year: "2-digit", timeZone: IST });
 const DAY_TIME = new Intl.DateTimeFormat("en-IN", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", hour12: false, timeZone: IST });
 
@@ -39,7 +37,7 @@ const signed = (n: number) => `${n > 0 ? "+" : n < 0 ? "−" : ""}${rs(Math.abs(
 const tone = (n: number) => (n > 0 ? "text-up" : n < 0 ? "text-down" : "text-ink2");
 /** A date `YYYY-MM-DD`, read at noon IST so no zone can move it to another day. */
 const noon = (iso: string) => new Date(`${iso}T12:00:00+05:30`);
-const span = (s: Stretch) => (s.from === s.to ? DAY.format(noon(s.from)) : `${DAY_SHORT.format(noon(s.from))} – ${DAY_SHORT.format(noon(s.to))}`);
+const span = stretchLabel;
 const when = (p: Point) => `${DAY_TIME.format(new Date(p.at))}${p.settled ? "" : " · not settled yet"}`;
 
 async function load(userId: string) {

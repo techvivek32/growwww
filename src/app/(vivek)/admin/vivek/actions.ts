@@ -6,6 +6,8 @@ import { ADMIN_ID, isReservedId } from "@/lib/auth";
 import { findById } from "@/lib/users";
 import { addMove, removeMove } from "@/lib/moneyMoves";
 import { istDate } from "@/lib/balanceDays";
+import { collectionRequest } from "@/lib/collection";
+import { sendCollectionMail } from "@/lib/collectionMail";
 
 /** Every action re-checks the caller is the admin login: never trust the page. */
 async function isAdmin(): Promise<boolean> {
@@ -49,4 +51,25 @@ export async function vivekRemoveMove(form: FormData): Promise<void> {
   await removeMove(id);
   if (userId) revalidatePath(`/admin/vivek/${userId}`);
   revalidatePath("/admin/vivek");
+}
+
+export interface MailState {
+  error?: string;
+  sentTo?: string;
+}
+
+/**
+ * Email one user the request to pay our share of one stretch's profit (a row of "Today collection").
+ * The amount is worked out again here from the stored readings: never taken from the page.
+ */
+export async function vivekSendCollectionMail(_prev: MailState, form: FormData): Promise<MailState> {
+  if (!(await isAdmin())) return { error: "Admin only." };
+  const userId = String(form.get("userId") ?? "");
+  const key = String(form.get("key") ?? "");
+  const found = await collectionRequest(userId, key);
+  if ("error" in found) return { error: found.error };
+  const failed = await sendCollectionMail(userId, key, found.request);
+  if (failed) return { error: failed };
+  revalidatePath("/admin/vivek");
+  return { sentTo: found.request.to };
 }

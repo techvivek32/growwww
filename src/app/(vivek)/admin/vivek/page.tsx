@@ -5,8 +5,10 @@ import { Card, Pill } from "@/components/ui";
 import { listUsers } from "@/lib/users";
 import { orderStatsByUser } from "@/lib/ledger";
 import { kycNames } from "@/lib/kyc";
-import { accountRecord, balanceRowsByUser, shareOf, type Stretch } from "@/lib/balances";
+import { accountRecord, balanceRowsByUser, OUR_SHARE_PCT, shareOf, stretchKey, stretchLabel } from "@/lib/balances";
 import { listMoves } from "@/lib/moneyMoves";
+import { collectionCc, listSent } from "@/lib/collectionMail";
+import SendMailButton from "./SendMailButton";
 
 export const metadata: Metadata = { title: "Vivek · MNHA Financials" };
 export const dynamic = "force-dynamic";
@@ -35,7 +37,7 @@ type Show = "all" | "traded" | "not-traded";
 type View = "daily" | "monthly" | "all";
 
 /** Our share of the profit above the base capital. */
-const OUR_PCT = 40;
+const OUR_PCT = OUR_SHARE_PCT;
 
 const IST = "Asia/Kolkata";
 const DAY = new Intl.DateTimeFormat("en-IN", { day: "2-digit", month: "short", year: "2-digit", timeZone: IST });
@@ -66,10 +68,8 @@ const signed = (n: number) => `${n > 0 ? "+" : n < 0 ? "−" : ""}${rs(Math.abs(
 const tone = (n: number) => (n > 0 ? "text-up" : n < 0 ? "text-down" : "text-ink2");
 const round2 = (n: number) => Math.round(n * 100) / 100;
 const noon = (iso: string) => new Date(`${iso}T12:00:00+05:30`);
-const DAY_SHORT = new Intl.DateTimeFormat("en-IN", { weekday: "short", day: "2-digit", month: "short", timeZone: "Asia/Kolkata" });
-const DM = new Intl.DateTimeFormat("en-IN", { day: "2-digit", month: "short", timeZone: "Asia/Kolkata" });
 const MONTH = new Intl.DateTimeFormat("en-IN", { month: "long", year: "numeric", timeZone: "Asia/Kolkata" });
-const span = (s: Stretch) => (s.from === s.to ? DAY_SHORT.format(noon(s.from)) : `${DM.format(noon(s.from))} – ${DM.format(noon(s.to))}`);
+const SENT_AT = new Intl.DateTimeFormat("en-IN", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Kolkata" });
 
 interface CollectRow {
   key: string;
@@ -85,12 +85,16 @@ interface CollectRow {
   worth?: number;
   /** For the order: the last day, or the month. */
   sortKey: string;
+  /** Daily rows: when a payment request for this row last went (formatted), or null. */
+  sentAt?: string | null;
 }
 
 /** What to collect from each user, in the chosen view. Read and worked out once, at request time. */
 async function collection(users: { id: string; email: string }[], view: View): Promise<CollectRow[]> {
   const now = Date.now();
-  const [byUser, moves] = await Promise.all([balanceRowsByUser(), listMoves()]);
+  const [byUser, moves, sent] = await Promise.all([balanceRowsByUser(), listMoves(), listSent()]);
+  const lastSent = new Map<string, number>();
+  for (const m of sent) lastSent.set(m.key, Math.max(lastSent.get(m.key) ?? 0, m.at));
   const out: CollectRow[] = [];
   for (const u of users) {
     const rows = byUser.get(u.id);
@@ -112,7 +116,9 @@ async function collection(users: { id: string; email: string }[], view: View): P
       });
     } else if (view === "daily") {
       for (const s of rec.stretches) {
-        out.push({ key: `${u.id}:${s.start.at}`, label: span(s), userId: u.id, email: u.email, profit: s.profit, share: shareOf(s.profit, OUR_PCT), settled: Boolean(s.end?.settled), sortKey: s.to });
+        const key = stretchKey(u.id, s);
+        const at = lastSent.get(key);
+        out.push({ key, label: stretchLabel(s), userId: u.id, email: u.email, profit: s.profit, share: shareOf(s.profit, OUR_PCT), settled: Boolean(s.end?.settled), sortKey: s.to, sentAt: at ? SENT_AT.format(new Date(at)) : null });
       }
     } else {
       const months = new Map<string, { profit: number; settled: boolean; any: boolean }>();
@@ -146,6 +152,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
   const [users, stats, nameFor] = await Promise.all([listUsers(), orderStatsByUser({ strict: true }), kycNames()]);
   const collect = await collection(users, view);
   const totalShare = round2(collect.reduce((t, r) => t + r.share, 0));
+  const cc = collectionCc();
 
   const rows = users
     .map((u) => {
@@ -309,6 +316,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
                     {view === "all" && <th className="px-4 py-3 text-right font-medium">Worth now</th>}
                     <th className="px-4 py-3 text-right font-medium">{view === "all" ? "Above base" : "Profit"}</th>
                     <th className="px-4 py-3 text-right font-medium">Collect ({OUR_PCT}%)</th>
+                    {view === "daily" && <th className="px-4 py-3 text-right font-medium">Mail</th>}
                   </tr>
                 </thead>
                 <tbody>
@@ -327,6 +335,15 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
                         {!r.settled && r.profit !== null && <p className="mt-0.5 text-[11px] text-ink3">not settled yet</p>}
                       </td>
                       <td className="tnum px-4 py-2.5 text-right text-[13px] font-semibold whitespace-nowrap text-ink">{r.share > 0 ? rs(r.share) : "—"}</td>
+                      {view === "daily" && (
+                        <td className="px-4 py-2 text-right whitespace-nowrap">
+                          {r.share > 0 ? (
+                            <SendMailButton userId={r.userId} rowKey={r.key} email={r.email} cc={cc} amount={rs(r.share)} settled={r.settled} sentAt={r.sentAt ?? null} />
+                          ) : (
+                            <span className="text-[12px] text-ink3">—</span>
+                          )}
+                        </td>
+                      )}
                     </tr>
                   ))}
                 </tbody>
@@ -336,6 +353,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
                       Total to collect
                     </td>
                     <td className="tnum px-4 py-3 text-right text-[14px] font-semibold text-ink">{rs(totalShare)}</td>
+                    {view === "daily" && <td />}
                   </tr>
                 </tfoot>
               </table>

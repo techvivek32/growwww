@@ -210,3 +210,18 @@ export function accountRecord(rows: BalanceRow[], moves: MoneyMove[], now = Date
 export function shareOf(profit: number | null, pct: number): number {
   return profit !== null && profit > 0 ? round2((profit * pct) / 100) : 0;
 }
+
+/** Our share of the profit above the base capital (the owner's rule, 30 Nov 2026). */
+export const OUR_SHARE_PCT = 40;
+
+const LABEL_DAY = new Intl.DateTimeFormat("en-IN", { weekday: "short", day: "2-digit", month: "short", timeZone: "Asia/Kolkata" });
+const LABEL_DM = new Intl.DateTimeFormat("en-IN", { day: "2-digit", month: "short", timeZone: "Asia/Kolkata" });
+const noonOf = (iso: string) => new Date(`${iso}T12:00:00+05:30`);
+
+/** A stretch's days as shown everywhere: "Mon, 30 Nov", or "27 Nov – 30 Nov" when it ran over several. */
+export function stretchLabel(s: Pick<Stretch, "from" | "to">): string {
+  return s.from === s.to ? LABEL_DAY.format(noonOf(s.from)) : `${LABEL_DM.format(noonOf(s.from))} – ${LABEL_DM.format(noonOf(s.to))}`;
+}
+
+/** The collection row key of a stretch: "<userId>:<start of the stretch, ms>". */
+export const stretchKey = (userId: string, s: Pick<Stretch, "start">) => `${userId}:${s.start.at}`;
