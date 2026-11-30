@@ -168,6 +168,29 @@ async function pass(): Promise<void> {
 }
 
 /**
+ * Read accounts from Groww right now (the owner's Refresh, and just before a collection email): every
+ * member with Groww connected, or only those named. It records the readings like the timer does and
+ * says how many could be read.
+ */
+export async function refreshNow(userIds?: string[]): Promise<{ read: number; failed: number; at: number }> {
+  const want = userIds ? new Set(userIds) : null;
+  const users = (await listUsers()).filter((u) => u.hasBroker && !isReservedId(u.id) && (!want || want.has(u.id)));
+  let read = 0;
+  let failed = 0;
+  // A few at a time: quick for the owner, gentle on Groww.
+  for (let i = 0; i < users.length; i += 4) {
+    const got = await Promise.all(users.slice(i, i + 4).map(async (u) => ({ id: u.id, reading: await balanceAs(u.id) })));
+    for (const { id, reading } of got) {
+      if (reading) {
+        await recordBalance(id, reading, "watch");
+        read++;
+      } else failed++;
+    }
+  }
+  return { read, failed, at: Date.now() };
+}
+
+/**
  * Read every connected account every quarter hour, day and night: when Groww settles a day is its
  * business, so a settlement is seen within 15 minutes whenever it lands. A first pass runs a minute
  * after boot. Started once, from instrumentation; a restart keeps the history (it is on disk).

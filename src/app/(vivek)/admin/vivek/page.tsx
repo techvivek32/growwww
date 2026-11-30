@@ -9,6 +9,7 @@ import { accountRecord, balanceRowsByUser, OUR_SHARE_PCT, shareOf, stretchKey, s
 import { listMoves } from "@/lib/moneyMoves";
 import { collectionCc, listSent } from "@/lib/collectionMail";
 import SendMailButton from "./SendMailButton";
+import RefreshButton from "./RefreshButton";
 
 export const metadata: Metadata = { title: "Vivek · MNHA Financials" };
 export const dynamic = "force-dynamic";
@@ -279,12 +280,15 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
       </Card>
 
       <section aria-labelledby="collection" className="mt-10">
-        <h2 id="collection" className="pub-display mb-1 text-[28px] leading-none text-ink sm:text-[32px]">
-          Today collection
-        </h2>
-        <p className="mb-5 text-[13px] text-ink3">
-          What to collect: {OUR_PCT}% of each user&apos;s profit above their base capital.
-        </p>
+        <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 id="collection" className="pub-display mb-1 text-[28px] leading-none text-ink sm:text-[32px]">
+              Today collection
+            </h2>
+            <p className="text-[13px] text-ink3">What to collect: {OUR_PCT}% of each user&apos;s profit above their base capital.</p>
+          </div>
+          <RefreshButton />
+        </div>
         <nav aria-label="Collection view" className="mb-5 flex flex-wrap items-center gap-2">
           {VIEWS.map((v) => {
             const on = v.key === view;

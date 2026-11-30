@@ -7,6 +7,7 @@ import { findById } from "@/lib/users";
 import { addMove, removeMove } from "@/lib/moneyMoves";
 import { istDate } from "@/lib/balanceDays";
 import { collectionRequest } from "@/lib/collection";
+import { refreshNow } from "@/lib/balances";
 import { sendCollectionMail } from "@/lib/collectionMail";
 
 /** Every action re-checks the caller is the admin login: never trust the page. */
@@ -66,10 +67,32 @@ export async function vivekSendCollectionMail(_prev: MailState, form: FormData):
   if (!(await isAdmin())) return { error: "Admin only." };
   const userId = String(form.get("userId") ?? "");
   const key = String(form.get("key") ?? "");
+  // The user's figures from Groww right now, so the email carries the latest amount. If Groww cannot be
+  // read, the last stored reading stands.
+  await refreshNow([userId]).catch(() => undefined);
   const found = await collectionRequest(userId, key);
   if ("error" in found) return { error: found.error };
   const failed = await sendCollectionMail(userId, key, found.request);
   if (failed) return { error: failed };
   revalidatePath("/admin/vivek");
   return { sentTo: found.request.to };
+}
+
+export interface RefreshState {
+  error?: string;
+  at?: number;
+  read?: number;
+  failed?: number;
+}
+
+/** "Refresh" on Today collection: read every connected account from Groww now, then show the new figures. */
+export async function vivekRefresh(): Promise<RefreshState> {
+  if (!(await isAdmin())) return { error: "Admin only." };
+  try {
+    const r = await refreshNow();
+    revalidatePath("/admin/vivek");
+    return r;
+  } catch (e) {
+    return { error: e instanceof Error ? e.message : "Groww could not be read. Try again." };
+  }
 }
