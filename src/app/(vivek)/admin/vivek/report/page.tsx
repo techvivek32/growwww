@@ -18,7 +18,8 @@ export const dynamic = "force-dynamic";
  *  - One user: their statement. It has the base capital, the period and till-date figures with the
  *    return, every day with its date and its return, and the money taken out or paid in.
  * The figures come from the same record as Today collection (lib/balanceDays). A stretch of days counts in
- * the month it ends in.
+ * the month it ends in. Only days Groww has settled are in it (the owner's rule, 30 Nov 2026): a day still
+ * waiting for Groww's overnight settlement appears the morning after.
  */
 
 const IST = "Asia/Kolkata";
@@ -72,7 +73,8 @@ interface UserReport {
   /** Profit above the base, stretch by stretch, to the end of the period (or today). */
   tillDate: number | null;
   moves: MoneyMove[];
-  unsettled: boolean;
+  /** The last trading day covered by a settled stretch, or null. */
+  settledTo: string | null;
 }
 
 async function load(period: string) {
@@ -92,7 +94,9 @@ async function load(period: string) {
     const baseDay = istDate(rec.base.at);
     if (baseDay.slice(0, 7) < firstMonth) firstMonth = baseDay.slice(0, 7);
     if (baseDay < firstDay) firstDay = baseDay;
-    const ended = rec.stretches.filter((s) => s.to <= last);
+    // Settled stretches only: their end is a worth read after Groww's overnight settlement.
+    const ended = rec.stretches.filter((s) => s.to <= last && s.profit !== null && s.end?.settled === true);
+    const settledTo = ended.length ? ended[ended.length - 1].to : null;
     const inPeriod = period === "all" ? ended : ended.filter((s) => s.to.startsWith(period));
     const sum = (list: Stretch[]) => {
       const known = list.filter((s) => s.profit !== null);
@@ -107,8 +111,8 @@ async function load(period: string) {
       inPeriod,
       periodProfit: sum(inPeriod),
       tillDate: sum(ended),
-      moves: mine.filter((m) => m.date <= last && (period === "all" || m.date.startsWith(period))),
-      unsettled: inPeriod.some((s) => !s.end?.settled),
+      moves: mine.filter((m) => settledTo !== null && m.date <= settledTo && (period === "all" || m.date.startsWith(period))),
+      settledTo,
     });
   }
   reports.sort((a, b) => (b.periodProfit ?? -Infinity) - (a.periodProfit ?? -Infinity) || a.email.localeCompare(b.email));
@@ -125,7 +129,6 @@ async function load(period: string) {
   return {
     reports,
     months,
-    last,
     firstDay,
     made: now,
     totals: {
@@ -147,10 +150,13 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ m
   await requireAdminPage();
   const q = await searchParams;
   const period = pickPeriod(one(q.m));
-  const { reports, months, last, firstDay, made, totals } = await load(period);
+  const { reports, months, firstDay, made, totals } = await load(period);
   const uid = one(q.u) ?? "";
   const user = uid ? (reports.find((r) => r.id === uid) ?? null) : null;
-  const span = period === "all" ? `${LONG.format(noon(user ? istDate(user.rec.base!.at) : firstDay))} – ${LONG.format(noon(last))}` : `Till ${LONG.format(noon(last))}`;
+  // Till the last day Groww has settled (for one user, theirs; for all, the latest of anyone's).
+  const settledTo = user ? user.settledTo : reports.reduce<string | null>((t, r) => (r.settledTo && (!t || r.settledTo > t) ? r.settledTo : t), null);
+  const upTo = settledTo ? `settled till ${LONG.format(noon(settledTo))}` : "nothing settled yet";
+  const span = period === "all" ? `${LONG.format(noon(user ? istDate(user.rec.base!.at) : firstDay))} – ${upTo}` : upTo.charAt(0).toUpperCase() + upTo.slice(1);
 
   return (
     <main className="mx-auto max-w-[980px] px-4 py-8 sm:px-6 print:max-w-none print:px-0 print:py-0">
@@ -221,8 +227,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ m
           account&apos;s worth after Groww settles it, less its worth before. Money taken out or paid in is kept apart. Our share is{" "}
           {OUR_SHARE_PCT}% of profit; nothing on a loss. &quot;After {OUR_SHARE_PCT}%&quot; is the profit less our share. Return: a day&apos;s
           profit on the worth it started with; a period&apos;s profit on the base capital. Days run together while a position stays open
-          across them, and count in the month they end in. &quot;Not settled&quot;: before Groww&apos;s overnight settlement, so it can still
-          move a little.
+          across them, and count in the month they end in. Only days Groww has settled are shown: a day waiting for Groww&apos;s
+          overnight settlement appears the morning after.
         </p>
       </div>
     </main>
@@ -291,7 +297,6 @@ function Statement({ r, period, span, made }: { r: UserReport; period: string; s
                 <td className="wrap-print px-2.5 py-2 whitespace-nowrap text-ink">
                   {daysOf(s)}
                   {s.from !== s.to && <p className="text-[10.5px] text-ink3">a position stayed open</p>}
-                  {s.end && !s.end.settled && <p className="text-[10.5px] text-ink3">not settled yet</p>}
                   {(s.takenOut > 0 || s.paidIn > 0) && (
                     <p className="text-[10.5px] text-ink3">
                       {s.takenOut > 0 && `${rs(s.takenOut)} taken out`}
@@ -424,7 +429,6 @@ function AllUsers({
                         {r.email}
                       </Link>
                       {r.name && <p className="truncate text-[11px] text-ink3">{r.name}</p>}
-                      {r.unsettled && <p className="text-[10.5px] text-ink3">part not settled yet</p>}
                     </td>
                     <td className={`${td} text-ink2`}>{rs(r.base)}</td>
                     <Three profit={r.periodProfit} capital={r.base} />
@@ -468,7 +472,6 @@ function AllUsers({
                       <tr key={s.start.at} className="border-b border-line">
                         <td className="wrap-print px-2.5 py-1.5 whitespace-nowrap text-ink">
                           {daysOf(s)}
-                          {s.end && !s.end.settled && <span className="ml-1.5 text-[10.5px] text-ink3">not settled</span>}
                         </td>
                         <td className={`${td} py-1.5 text-ink2`}>{rs(s.start.worth)}</td>
                         <td className={`${td} py-1.5 text-ink2`}>{s.end ? rs(s.end.worth) : "open"}</td>
