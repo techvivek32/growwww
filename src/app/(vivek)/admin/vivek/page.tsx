@@ -5,6 +5,8 @@ import { Card, Pill } from "@/components/ui";
 import { listUsers } from "@/lib/users";
 import { orderStatsByUser } from "@/lib/ledger";
 import { kycNames } from "@/lib/kyc";
+import { accountRecord, balanceRowsByUser, shareOf, type Stretch } from "@/lib/balances";
+import { listMoves } from "@/lib/moneyMoves";
 
 export const metadata: Metadata = { title: "Vivek · MNHA Financials" };
 export const dynamic = "force-dynamic";
@@ -23,27 +25,127 @@ export const dynamic = "force-dynamic";
  * number can be lower. A rejected order is not a trade. An "unknown" one (the send did not complete, so
  * Groww may or may not have it) is not counted either, but is shown, so the owner can check it in Groww.
  * Fills and money live at Groww.
+ *
+ * Under the list, "Today collection": what to collect from each user, which is 40% of their profit
+ * above the base capital (the owner's rule, 30 Nov 2026), by day, by month or in all. The profit is
+ * worked out in lib/balanceDays; each user's own page shows how.
  */
 
 type Show = "all" | "traded" | "not-traded";
+type View = "daily" | "monthly" | "all";
+
+/** Our share of the profit above the base capital. */
+const OUR_PCT = 40;
 
 const IST = "Asia/Kolkata";
 const DAY = new Intl.DateTimeFormat("en-IN", { day: "2-digit", month: "short", year: "2-digit", timeZone: IST });
 const DAY_TIME = new Intl.DateTimeFormat("en-IN", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", hour12: false, timeZone: IST });
 
-const FILTERS: { key: Show; label: string; href: string }[] = [
-  { key: "all", label: "All", href: "/admin/vivek" },
-  { key: "traded", label: "Traded", href: "/admin/vivek?show=traded" },
-  { key: "not-traded", label: "Not traded", href: "/admin/vivek?show=not-traded" },
+const FILTERS: { key: Show; label: string }[] = [
+  { key: "all", label: "All" },
+  { key: "traded", label: "Traded" },
+  { key: "not-traded", label: "Not traded" },
 ];
+const VIEWS: { key: View; label: string }[] = [
+  { key: "daily", label: "Daily" },
+  { key: "monthly", label: "Monthly" },
+  { key: "all", label: "All" },
+];
+/** The page's address with both choices kept. */
+const href = (show: Show, view: View) => {
+  const q = new URLSearchParams();
+  if (show !== "all") q.set("show", show);
+  if (view !== "daily") q.set("c", view);
+  const s = q.toString();
+  return s ? `/admin/vivek?${s}` : "/admin/vivek";
+};
 
-export default async function Page({ searchParams }: { searchParams: Promise<{ show?: string | string[] }> }) {
+const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
+const rs = (n: number) => `₹${n.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const signed = (n: number) => `${n > 0 ? "+" : n < 0 ? "−" : ""}${rs(Math.abs(n))}`;
+const tone = (n: number) => (n > 0 ? "text-up" : n < 0 ? "text-down" : "text-ink2");
+const round2 = (n: number) => Math.round(n * 100) / 100;
+const noon = (iso: string) => new Date(`${iso}T12:00:00+05:30`);
+const DAY_SHORT = new Intl.DateTimeFormat("en-IN", { weekday: "short", day: "2-digit", month: "short", timeZone: "Asia/Kolkata" });
+const DM = new Intl.DateTimeFormat("en-IN", { day: "2-digit", month: "short", timeZone: "Asia/Kolkata" });
+const MONTH = new Intl.DateTimeFormat("en-IN", { month: "long", year: "numeric", timeZone: "Asia/Kolkata" });
+const span = (s: Stretch) => (s.from === s.to ? DAY_SHORT.format(noon(s.from)) : `${DM.format(noon(s.from))} – ${DM.format(noon(s.to))}`);
+
+interface CollectRow {
+  key: string;
+  /** The day(s) or the month; empty in the "all" view. */
+  label: string;
+  userId: string;
+  email: string;
+  profit: number | null;
+  share: number;
+  /** false: part of it is not settled by Groww yet, or a position is still open. */
+  settled: boolean;
+  base?: number;
+  worth?: number;
+  /** For the order: the last day, or the month. */
+  sortKey: string;
+}
+
+/** What to collect from each user, in the chosen view. Read and worked out once, at request time. */
+async function collection(users: { id: string; email: string }[], view: View): Promise<CollectRow[]> {
+  const now = Date.now();
+  const [byUser, moves] = await Promise.all([balanceRowsByUser(), listMoves()]);
+  const out: CollectRow[] = [];
+  for (const u of users) {
+    const rows = byUser.get(u.id);
+    if (!rows?.length) continue;
+    const rec = accountRecord(rows, moves.filter((m) => m.userId === u.id), now);
+    if (!rec.base) continue;
+    if (view === "all") {
+      out.push({
+        key: u.id,
+        label: "",
+        userId: u.id,
+        email: u.email,
+        profit: rec.profit,
+        share: shareOf(rec.profit, OUR_PCT),
+        settled: !rec.openNow && Boolean(rec.latest?.settled),
+        base: rec.base.worth,
+        worth: rec.latest?.worth,
+        sortKey: "",
+      });
+    } else if (view === "daily") {
+      for (const s of rec.stretches) {
+        out.push({ key: `${u.id}:${s.start.at}`, label: span(s), userId: u.id, email: u.email, profit: s.profit, share: shareOf(s.profit, OUR_PCT), settled: Boolean(s.end?.settled), sortKey: s.to });
+      }
+    } else {
+      const months = new Map<string, { profit: number; settled: boolean; any: boolean }>();
+      for (const s of rec.stretches) {
+        const m = s.to.slice(0, 7);
+        const cur = months.get(m) ?? { profit: 0, settled: true, any: false };
+        if (s.profit !== null) {
+          cur.profit = round2(cur.profit + s.profit);
+          cur.any = true;
+        }
+        cur.settled = cur.settled && Boolean(s.end?.settled);
+        months.set(m, cur);
+      }
+      for (const [m, v] of months) {
+        const profit = v.any ? v.profit : null;
+        out.push({ key: `${u.id}:${m}`, label: MONTH.format(noon(`${m}-15`)), userId: u.id, email: u.email, profit, share: shareOf(profit, OUR_PCT), settled: v.settled, sortKey: m });
+      }
+    }
+  }
+  return out.sort((a, b) => (view === "all" ? b.share - a.share : a.sortKey < b.sortKey ? 1 : a.sortKey > b.sortKey ? -1 : 0) || a.email.localeCompare(b.email));
+}
+
+export default async function Page({ searchParams }: { searchParams: Promise<{ show?: string | string[]; c?: string | string[] }> }) {
   await requireAdminPage();
-  const { show: raw } = await searchParams;
-  const asked = Array.isArray(raw) ? raw[0] : raw;
+  const params = await searchParams;
+  const asked = one(params.show);
   const show: Show = asked === "traded" || asked === "not-traded" ? asked : "all";
+  const askedView = one(params.c);
+  const view: View = askedView === "monthly" || askedView === "all" ? askedView : "daily";
 
   const [users, stats, nameFor] = await Promise.all([listUsers(), orderStatsByUser({ strict: true }), kycNames()]);
+  const collect = await collection(users, view);
+  const totalShare = round2(collect.reduce((t, r) => t + r.share, 0));
 
   const rows = users
     .map((u) => {
@@ -82,7 +184,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
           return (
             <Link
               key={f.key}
-              href={f.href}
+              href={href(f.key, view)}
               aria-current={on ? "page" : undefined}
               className={`inline-flex h-9 items-center border px-3.5 text-[13px] font-medium transition-colors ${
                 on ? "border-brand bg-brand text-onbrand" : "border-line text-ink2 hover:bg-surfaceh hover:text-ink"
@@ -168,6 +270,79 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
           </div>
         )}
       </Card>
+
+      <section aria-labelledby="collection" className="mt-10">
+        <h2 id="collection" className="pub-display mb-1 text-[28px] leading-none text-ink sm:text-[32px]">
+          Today collection
+        </h2>
+        <p className="mb-5 text-[13px] text-ink3">
+          What to collect: {OUR_PCT}% of each user&apos;s profit above their base capital.
+        </p>
+        <nav aria-label="Collection view" className="mb-5 flex flex-wrap items-center gap-2">
+          {VIEWS.map((v) => {
+            const on = v.key === view;
+            return (
+              <Link
+                key={v.key}
+                href={href(show, v.key)}
+                aria-current={on ? "page" : undefined}
+                className={`inline-flex h-9 items-center border px-3.5 text-[13px] font-medium transition-colors ${
+                  on ? "border-brand bg-brand text-onbrand" : "border-line text-ink2 hover:bg-surfaceh hover:text-ink"
+                }`}
+              >
+                {v.label}
+              </Link>
+            );
+          })}
+        </nav>
+        <Card pad={false}>
+          {collect.length === 0 ? (
+            <p className="px-5 py-10 text-center text-[13.5px] text-ink3">Nothing yet: no account has a balance reading to count from.</p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[560px] border-collapse text-left">
+                <thead>
+                  <tr className="border-b border-line font-mono text-[10.5px] tracking-[0.08em] text-ink3 uppercase">
+                    {view !== "all" && <th className="px-4 py-3 font-medium">{view === "daily" ? "Day" : "Month"}</th>}
+                    <th className="px-4 py-3 font-medium">User</th>
+                    {view === "all" && <th className="px-4 py-3 text-right font-medium">Base</th>}
+                    {view === "all" && <th className="px-4 py-3 text-right font-medium">Worth now</th>}
+                    <th className="px-4 py-3 text-right font-medium">{view === "all" ? "Above base" : "Profit"}</th>
+                    <th className="px-4 py-3 text-right font-medium">Collect ({OUR_PCT}%)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {collect.map((r) => (
+                    <tr key={r.key} className="border-b border-line align-top">
+                      {view !== "all" && <td className="px-4 py-2.5 text-[12.5px] whitespace-nowrap text-ink">{r.label}</td>}
+                      <td className="max-w-[240px] px-4 py-2.5">
+                        <Link href={`/admin/vivek/${encodeURIComponent(r.userId)}`} className="block truncate text-[13px] text-ink underline decoration-line2 underline-offset-4 hover:decoration-ink" title={r.email}>
+                          {r.email}
+                        </Link>
+                      </td>
+                      {view === "all" && <td className="tnum px-4 py-2.5 text-right text-[12.5px] whitespace-nowrap text-ink2">{r.base !== undefined ? rs(r.base) : "—"}</td>}
+                      {view === "all" && <td className="tnum px-4 py-2.5 text-right text-[12.5px] whitespace-nowrap text-ink2">{r.worth !== undefined ? rs(r.worth) : "—"}</td>}
+                      <td className="tnum px-4 py-2.5 text-right whitespace-nowrap">
+                        {r.profit !== null ? <span className={`text-[13px] font-semibold ${tone(r.profit)}`}>{signed(r.profit)}</span> : <span className="text-[12px] text-ink3">Position open</span>}
+                        {!r.settled && r.profit !== null && <p className="mt-0.5 text-[11px] text-ink3">not settled yet</p>}
+                      </td>
+                      <td className="tnum px-4 py-2.5 text-right text-[13px] font-semibold whitespace-nowrap text-ink">{r.share > 0 ? rs(r.share) : "—"}</td>
+                    </tr>
+                  ))}
+                </tbody>
+                <tfoot>
+                  <tr className="bg-surfaceh">
+                    <td colSpan={view === "all" ? 4 : 3} className="px-4 py-3 text-[12.5px] font-semibold text-ink">
+                      Total to collect
+                    </td>
+                    <td className="tnum px-4 py-3 text-right text-[14px] font-semibold text-ink">{rs(totalShare)}</td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          )}
+        </Card>
+      </section>
     </main>
   );
 }

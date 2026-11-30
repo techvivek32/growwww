@@ -2,8 +2,20 @@ import type { BalanceReading } from "./api/groww";
 import { isTradingDate } from "./market";
 
 /**
- * The pure half of lib/balances: IST time and the day-by-day working-out, with no file or network
- * access, so it can be tested on its own (scripts/test-balances.cjs).
+ * The pure half of lib/balances: IST time and the working-out of each account's profit. It touches no
+ * file and no network, so it can be tested on its own (scripts/test-balances.cjs).
+ *
+ * The owner's rule (30 Nov 2026): our share is 40% of whatever the account has above its base capital.
+ * So what matters is the account's worth over time.
+ *
+ *  - Worth = clear cash − margin in use + the day's intraday P&L Groww has not settled yet; see worth().
+ *    It can be read only while nothing is open, and not while Groww is settling (23:50–02:45 IST).
+ *    An open position, or an MTF holding, has taken money out of the cash without losing it.
+ *  - Profit over a stretch = worth at its end − worth at its start − money paid in + money taken out.
+ *    Groww's API does not report deposits and withdrawals, so the owner records them (MoneyMove).
+ *  - A stretch is normally one trading day: from the last worth read before its session to the last
+ *    one read before the next session. While something stays open across a day boundary, the days run
+ *    together until it is closed ("27–30 Nov").
  */
 
 export type ReadingWhy = "watch" | "linked" | "seed";
@@ -12,13 +24,28 @@ export interface BalanceRow extends BalanceReading {
   userId: string;
   at: number;
   why: ReadingWhy;
-  /** Only on a "seed" row: where its figure comes from. */
+  /** Only on a "seed" or backfilled row: where its figures come from. */
   note?: string;
+}
+
+/** Money the owner says went into the account or out of it, which is not profit or loss. */
+export interface MoneyMove {
+  id: string;
+  userId: string;
+  /** IST date `YYYY-MM-DD`; counted at 12:00 IST that day. */
+  date: string;
+  /** Rupees, more than 0. */
+  amount: number;
+  /** "in": a deposit. "out": a withdrawal, or money taken out for any other reason. */
+  kind: "in" | "out";
+  note: string;
+  addedAt: number;
 }
 
 const MINUTE = 60_000;
 const DAY = 86_400_000;
 const IST_OFFSET = 330 * MINUTE;
+const round2 = (n: number) => Math.round(n * 100) / 100;
 
 /* ------------------------------------------------------------------ IST time */
 
@@ -30,92 +57,156 @@ export function istDate(at: number): string {
 export function istMinute(at: number): number {
   return Math.floor(((at + IST_OFFSET) % DAY) / MINUTE);
 }
-/** The instant of the 15:30 IST close on a date. */
-function closeOf(date: string): number {
-  return Date.parse(`${date}T15:30:00+05:30`);
-}
-function nextTradingDate(date: string): string {
-  let t = Date.parse(`${date}T12:00:00Z`);
-  for (let i = 0; i < 15; i++) {
-    t += DAY;
-    const d = new Date(t).toISOString().slice(0, 10);
-    if (isTradingDate(d)) return d;
-  }
-  return new Date(t).toISOString().slice(0, 10);
-}
+const at = (date: string, hhmm: string) => Date.parse(`${date}T${hhmm}:00+05:30`);
+const sessionOpen = (date: string) => at(date, "09:15");
+const sessionClose = (date: string) => at(date, "15:30");
+/** The instant a money move counts at. */
+export const moveAt = (m: MoneyMove) => at(m.date, "12:00");
+
 /** Which part of an IST day an instant falls in: before the open, the session, after the close. */
-export function windowOf(at: number): string {
-  const m = istMinute(at);
-  return `${istDate(at)}:${m < 9 * 60 + 15 ? "am" : m < 15 * 60 + 30 ? "mkt" : "pm"}`;
+export function windowOf(t: number): string {
+  const m = istMinute(t);
+  return `${istDate(t)}:${m < 9 * 60 + 15 ? "am" : m < 15 * 60 + 30 ? "mkt" : "pm"}`;
 }
 
-/* ------------------------------------------------------------------ the days */
+/** Groww settles a day into the balance after midnight (seen 27–30 Nov 2026: 00:00–01:30 IST). Its
+ *  positions still show the day until about 02:45. A reading in between is part-settled. */
+const settling = (m: number) => m >= 23 * 60 + 50 || m < 2 * 60 + 45;
 
-export interface DayLine {
-  /** IST trading date. */
-  date: string;
-  /** Clear cash the day started with (in effect at its close, before Groww settled it); null: no reading. */
-  start: number | null;
-  /** Clear cash after Groww settled the day; null: not settled yet, or no reading. */
-  end: number | null;
-  /** end − start. */
-  pnl: number | null;
-  /** Groww's realised P&L for the day, before charges: the last reading of the day. */
-  realised: number | null;
-  /** How much more the balance rose than the day's trades made (pnl − realised), when it did. Charges
-   *  only take away, so trading alone cannot do that: it is money paid in (a deposit), or a settlement
-   *  that is not this day's. null: nothing unexplained, or nothing to compare. */
-  unexplained: number | null;
+/** True for a reading taken on a trading day after its session opened and before Groww settles it:
+ *  its intraday P&L is not in the cash yet. */
+function unsettled(r: BalanceRow): boolean {
+  const m = istMinute(r.at);
+  return isTradingDate(istDate(r.at)) && m >= 9 * 60 + 15 && !settling(m);
 }
-
-const round2 = (n: number) => Math.round(n * 100) / 100;
-
-/** Below this, a rise above the realised P&L is rounding, not money paid in. */
-const UNEXPLAINED_FROM = 1;
 
 /**
- * The owner's share of one day: `pct` of a profit day, nothing on a loss day. When the balance rose more
- * than the trades made (see `unexplained`), only the trades' part is shared: money paid in is not profit.
- * Groww's realised figure is before charges, so on such a day the share can be a little high, never
- * inflated by a deposit.
+ * The account's worth at this reading, or null when it cannot be read from it: something open (or not
+ * known to be closed), Groww mid-settlement, or a figure missing.
  */
-export function dayShare(line: DayLine, pct: number): number {
-  if (line.pnl === null || line.pnl <= 0) return 0;
-  const basis = line.unexplained !== null && line.realised !== null ? Math.min(line.pnl, line.realised) : line.pnl;
-  return basis > 0 ? round2((basis * pct) / 100) : 0;
+export function worth(r: BalanceRow): number | null {
+  if (r.open !== false) return null;
+  if (settling(istMinute(r.at))) return null;
+  if (unsettled(r)) {
+    if (r.pending === null || r.pending === undefined) return null;
+    return round2(r.cash - r.used + r.pending);
+  }
+  return round2(r.cash - r.used);
 }
 
-/** The trading days covered by these readings (oldest first in, latest first out). */
-export function dayLines(rows: BalanceRow[], now = Date.now()): DayLine[] {
-  if (!rows.length) return [];
-  const cashAt = (t: number): number | null => {
-    let v: number | null = null;
-    for (const r of rows) {
-      if (r.at > t) break;
-      v = r.cash;
-    }
-    return v;
-  };
-  const today = istDate(now);
-  const out: DayLine[] = [];
-  for (let d = istDate(rows[0].at); d <= today; d = new Date(Date.parse(`${d}T12:00:00Z`) + DAY).toISOString().slice(0, 10)) {
-    if (!isTradingDate(d)) continue;
-    const start = cashAt(closeOf(d));
-    const next = nextTradingDate(d);
-    let end: number | null;
-    if (now >= closeOf(next)) end = cashAt(closeOf(next));
-    else {
-      // Not past the next close yet: settled only if the balance has already moved.
-      const latest = cashAt(now);
-      end = latest !== null && start !== null && latest !== start ? latest : null;
-    }
-    const ofDay = rows.filter((r) => istDate(r.at) === d && r.realised !== null);
-    const afterClose = ofDay.filter((r) => r.at >= closeOf(d));
-    const pick = afterClose.length ? afterClose : ofDay;
-    const realised = pick.length ? pick[pick.length - 1].realised : null;
-    const pnl = start !== null && end !== null ? round2(end - start) : null;
-    const gap = pnl !== null && realised !== null ? round2(pnl - realised) : null;
-    out.push({ date: d, start, end, pnl, realised, unexplained: gap !== null && gap >= UNEXPLAINED_FROM ? gap : null });
+/* --------------------------------------------------------------- the stretches */
+
+export interface Point {
+  at: number;
+  worth: number;
+  /** Read after Groww settled (or on a day with no session): final. Otherwise it can still move a little. */
+  settled: boolean;
+}
+
+export interface Stretch {
+  /** First and last trading date it covers (IST). */
+  from: string;
+  to: string;
+  start: Point;
+  /** null: something has stayed open since, so there is no worth to end on yet. */
+  end: Point | null;
+  paidIn: number;
+  takenOut: number;
+  /** end − start − paid in + taken out; null while open. */
+  profit: number | null;
+}
+
+export interface AccountRecord {
+  /** The first worth read: the base capital. */
+  base: Point | null;
+  /** Oldest first. */
+  stretches: Stretch[];
+  /** The latest worth read. */
+  latest: Point | null;
+  /** Money moves between the base and the latest worth. */
+  paidIn: number;
+  takenOut: number;
+  /** latest − base − paid in + taken out: the profit above the base capital. */
+  profit: number | null;
+  /** True when something is open right now (the latest reading), so `latest` is from before it. */
+  openNow: boolean;
+}
+
+function tradingDates(from: string, to: string): string[] {
+  const out: string[] = [];
+  for (let t = Date.parse(`${from}T12:00:00Z`); ; t += DAY) {
+    const d = new Date(t).toISOString().slice(0, 10);
+    if (d > to) break;
+    if (isTradingDate(d)) out.push(d);
   }
-  return out.reverse();
+  return out;
+}
+
+function sumMoves(moves: MoneyMove[], after: number, upTo: number): { paidIn: number; takenOut: number } {
+  let paidIn = 0;
+  let takenOut = 0;
+  for (const m of moves) {
+    const t = moveAt(m);
+    if (t <= after || t > upTo) continue;
+    if (m.kind === "in") paidIn += m.amount;
+    else takenOut += m.amount;
+  }
+  return { paidIn: round2(paidIn), takenOut: round2(takenOut) };
+}
+
+/** One account's record: its base capital, its profit stretch by stretch, and its profit above the base. */
+export function accountRecord(rows: BalanceRow[], moves: MoneyMove[], now = Date.now()): AccountRecord {
+  const sorted = [...rows].sort((a, b) => a.at - b.at);
+  const points: Point[] = [];
+  for (const r of sorted) {
+    if (r.at > now) continue;
+    const w = worth(r);
+    if (w !== null) points.push({ at: r.at, worth: w, settled: !unsettled(r) });
+  }
+  const lastRow = sorted.filter((r) => r.at <= now).at(-1) ?? null;
+  const openNow = lastRow ? lastRow.open !== false : false;
+  if (!points.length) return { base: null, stretches: [], latest: null, paidIn: 0, takenOut: 0, profit: null, openNow };
+
+  const base = points[0];
+  const latest = points[points.length - 1];
+  const dates = tradingDates(istDate(base.at), istDate(now)).filter((d) => sessionOpen(d) > base.at && sessionOpen(d) <= now);
+  const stretches: Stretch[] = [];
+  /** The last settled worth between the previous session's close and this session's open. */
+  const boundary = (i: number): Point | null => {
+    const after = sessionClose(dates[i - 1]);
+    const before = sessionOpen(dates[i]);
+    let found: Point | null = null;
+    for (const p of points) if (p.settled && p.at > after && p.at < before) found = p;
+    return found;
+  };
+  if (dates.length) {
+    let from = dates[0];
+    let start = base;
+    for (let i = 1; i < dates.length; i++) {
+      const b = boundary(i);
+      if (!b) continue; // still open across this boundary: the days run together
+      const mv = sumMoves(moves, start.at, b.at);
+      stretches.push({ from, to: dates[i - 1], start, end: b, ...mv, profit: round2(b.worth - start.worth - mv.paidIn + mv.takenOut) });
+      from = dates[i];
+      start = b;
+    }
+    // The stretch still running: it ends on the latest worth read after its start, if any.
+    const tail = latest.at > start.at ? latest : null;
+    const mv = sumMoves(moves, start.at, tail ? tail.at : now);
+    stretches.push({
+      from,
+      to: dates[dates.length - 1],
+      start,
+      end: tail,
+      ...mv,
+      profit: tail ? round2(tail.worth - start.worth - mv.paidIn + mv.takenOut) : null,
+    });
+  }
+  const mv = sumMoves(moves, base.at, latest.at);
+  return { base, stretches, latest, ...mv, profit: round2(latest.worth - base.worth - mv.paidIn + mv.takenOut), openNow };
+}
+
+/** The owner's share of a profit: `pct` of it, nothing on a loss. */
+export function shareOf(profit: number | null, pct: number): number {
+  return profit !== null && profit > 0 ? round2((profit * pct) / 100) : 0;
 }

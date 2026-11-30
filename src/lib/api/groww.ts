@@ -498,6 +498,14 @@ export interface BalanceReading {
   /** The day's realised P&L summed over the CASH and F&O positions, before charges, as Groww reports
    *  it; null when the positions could not be read. Groww's positions are the current day's. */
   realised: number | null;
+  /** The part of `realised` Groww has not yet put in the balance: intraday (MIS) and F&O, which it
+   *  settles overnight. A delivery or MTF sale is different: its proceeds, profit included, come back
+   *  into the available balance at once, as a negative margin in use (seen 30 Nov 2026). null: not read. */
+  pending: number | null;
+  /** True while anything is open: a position with a quantity, or a holding not sold today (an MTF
+   *  holding included: its margin has left the cash, so the cash alone is not the account's worth).
+   *  null: not read. */
+  open: boolean | null;
 }
 
 /** A balance reading, or null unless Groww reported clear cash: a missing figure is never a zero. */
@@ -506,19 +514,43 @@ export async function getBalanceReadingStrict(): Promise<BalanceReading | null> 
   const cash = m.payload?.clear_cash;
   if (!m.ok || typeof cash !== "number" || !Number.isFinite(cash)) return null;
   const u = m.payload?.net_margin_used;
-  const used = typeof u === "number" && Number.isFinite(u) ? Math.max(0, u) : 0;
-  let realised: number | null = 0;
+  // Signed: negative when a delivery or MTF sale has put money back that is not yet settled into cash.
+  const used = typeof u === "number" && Number.isFinite(u) ? u : 0;
+  const n = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : 0);
+  let realised = 0;
+  let pending = 0;
+  let open = false;
+  let read = true;
+  /** Quantity of a carried position (an MTF or delivery holding) sold off today, by symbol. */
+  const soldToday = new Map<string, number>();
   for (const segment of ["CASH", "FNO"] as const) {
-    const r = await getEnvelope<{ positions?: { realised_pnl?: unknown }[] }>(`/v1/positions/user?segment=${segment}`);
+    const r = await getEnvelope<{ positions?: (GrowwPositionRaw & { realised_pnl?: unknown })[] }>(`/v1/positions/user?segment=${segment}`);
     if (!r.ok) {
-      realised = null;
+      read = false;
       break;
     }
     for (const p of r.payload?.positions ?? []) {
-      if (typeof p.realised_pnl === "number" && Number.isFinite(p.realised_pnl)) realised += p.realised_pnl;
+      const pnl = n(p.realised_pnl);
+      realised += pnl;
+      if (segment === "FNO" || (p.product ?? "").toUpperCase() === "MIS") pending += pnl;
+      const qty = n(p.quantity);
+      if (qty !== 0) open = true;
+      const carried = n(p.carry_forward_credit_quantity);
+      if (qty === 0 && carried > 0 && p.trading_symbol) soldToday.set(p.trading_symbol, (soldToday.get(p.trading_symbol) ?? 0) + carried);
     }
   }
-  return { cash, used, realised: realised === null ? null : Math.round(realised * 100) / 100 };
+  if (read) {
+    const h = await getEnvelope<{ holdings?: { trading_symbol?: string; quantity?: unknown }[] }>("/v1/holdings/user");
+    if (!h.ok) read = false;
+    else {
+      for (const x of h.payload?.holdings ?? []) {
+        const qty = n(x.quantity);
+        if (qty > 0 && (soldToday.get(x.trading_symbol ?? "") ?? 0) < qty) open = true;
+      }
+    }
+  }
+  const r2 = (v: number) => Math.round(v * 100) / 100;
+  return { cash, used: r2(used), realised: read ? r2(realised) : null, pending: read ? r2(pending) : null, open: read ? open : null };
 }
 
 /* --------------------------------------------------------------- holdings */

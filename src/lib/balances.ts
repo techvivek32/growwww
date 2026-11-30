@@ -7,22 +7,12 @@ import { balanceAs } from "./api/broker";
 import type { BalanceReading } from "./api/groww";
 import { istDate, istMinute, windowOf, type BalanceRow, type ReadingWhy } from "./balanceDays";
 
-export { dayLines, dayShare, istDate, type BalanceRow, type DayLine, type ReadingWhy } from "./balanceDays";
+export { accountRecord, istDate, shareOf, worth, type AccountRecord, type BalanceRow, type MoneyMove, type Point, type ReadingWhy, type Stretch } from "./balanceDays";
 
 /**
- * The daily balance record behind each user's P&L on /admin/vivek/[id]: Groww's own figures, read on a
- * timer and kept here, because Groww's API gives no balance history (only the balance now and the
- * current day's positions).
- *
- * How a day's P&L is worked out (the owner's rule, 26 Nov 2026): the settled balance after the day,
- * less the balance the day started with.
- *  - Clear cash does not move while the day's trades run; Groww settles them into it afterwards. Seen
- *    26 Nov 2026: unchanged at 16:38 after a day of intraday trades.
- *  - So a day's start is the clear cash in effect at its 15:30 close.
- *  - Its end is the clear cash in effect at the next trading day's 15:30 close, by when Groww has
- *    settled it. Before then, it is any changed figure already seen, or "not settled yet".
- *  - A deposit or a withdrawal moves the balance too, and shows up as P&L: Groww's API does not report
- *    them. Each day also keeps Groww's realised P&L before charges, to compare.
+ * The balance record behind each user's profit on /admin/vivek. These are Groww's own figures, read on a
+ * timer and kept here, because Groww's API gives no balance history: only the balance now and the
+ * current day's positions and holdings. How they are worked into profit is in lib/balanceDays.
  */
 
 interface Store {
@@ -30,8 +20,8 @@ interface Store {
 }
 
 const FILE = process.env.BALANCES_FILE ?? path.join(process.cwd(), "data", "balances.json");
-/** Per user, enough for years at a few rows a day. */
-const MAX_PER_USER = 4000;
+/** Per user: at most one row a quarter hour, so more than half a year even at the busiest. */
+const MAX_PER_USER = 20_000;
 const MINUTE = 60_000;
 
 const g = globalThis as {
@@ -77,10 +67,9 @@ async function write(store: Store): Promise<void> {
 /**
  * Keep one reading.
  *  - "linked" and "seed" rows are always kept.
- *  - A "watch" reading is kept when the cash moved.
- *  - Outside the session, it is also kept when the margin in use or the realised P&L moved.
- *  - And it is always kept once per part of the day, so every day has a row before the open and one
- *    after the close.
+ *  - A "watch" reading is kept when any of its figures moved.
+ *  - It is also kept once per part of the day, so every day has a row before the open, one in the
+ *    session and one after the close.
  */
 export async function recordBalance(userId: string, reading: BalanceReading, why: ReadingWhy, note?: string, at = Date.now()): Promise<boolean> {
   return enqueue(async () => {
@@ -93,12 +82,25 @@ export async function recordBalance(userId: string, reading: BalanceReading, why
       }
     }
     if (why === "watch" && last) {
-      const win = windowOf(at);
-      const quiet = win.endsWith(":mkt");
-      const moved = last.cash !== reading.cash || (!quiet && (last.used !== reading.used || last.realised !== reading.realised));
-      if (!moved && windowOf(last.at) === win) return false;
+      const moved =
+        last.cash !== reading.cash ||
+        last.used !== reading.used ||
+        last.realised !== reading.realised ||
+        last.pending !== reading.pending ||
+        last.open !== reading.open;
+      if (!moved && windowOf(last.at) === windowOf(at)) return false;
     }
-    store.rows.push({ userId, at, why, cash: reading.cash, used: reading.used, realised: reading.realised, ...(note ? { note } : {}) });
+    store.rows.push({
+      userId,
+      at,
+      why,
+      cash: reading.cash,
+      used: reading.used,
+      realised: reading.realised,
+      pending: reading.pending,
+      open: reading.open,
+      ...(note ? { note } : {}),
+    });
     const mine = store.rows.filter((r) => r.userId === userId);
     if (mine.length > MAX_PER_USER) {
       const drop = new Set(mine.slice(0, mine.length - MAX_PER_USER));
@@ -112,6 +114,18 @@ export async function recordBalance(userId: string, reading: BalanceReading, why
 /** One user's readings, oldest first. Throws when the record cannot be read: never a silent empty. */
 export async function balanceRows(userId: string): Promise<BalanceRow[]> {
   return (await read()).rows.filter((r) => r.userId === userId).sort((a, b) => a.at - b.at);
+}
+
+/** Every account's readings, each oldest first, from one read of the record. */
+export async function balanceRowsByUser(): Promise<Map<string, BalanceRow[]>> {
+  const by = new Map<string, BalanceRow[]>();
+  for (const r of (await read()).rows) {
+    const list = by.get(r.userId);
+    if (list) list.push(r);
+    else by.set(r.userId, [r]);
+  }
+  for (const list of by.values()) list.sort((a, b) => a.at - b.at);
+  return by;
 }
 
 /** Erase one account's readings: on full account deletion. */

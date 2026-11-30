@@ -1,10 +1,12 @@
 #!/usr/bin/env node
 /**
- * Tests for the day-by-day P&L working-out behind /admin/vivek/[id] (src/lib/balanceDays.ts).
+ * Tests for the profit working-out behind /admin/vivek (src/lib/balanceDays.ts).
  *
  *   node scripts/test-balances.cjs
  *
  * Needs node_modules (it loads the TypeScript source with jiti), so run it where the app is installed.
+ * The main case is one real account's readings from 26–30 Nov 2026: an intraday day, a withdrawal, an
+ * MTF holding over a weekend and its sale.
  */
 "use strict";
 const assert = require("node:assert/strict");
@@ -12,11 +14,10 @@ const path = require("node:path");
 const { createJiti } = require("jiti");
 
 const jiti = createJiti(__filename, { alias: { "@": path.join(__dirname, "..", "src") } });
-const { dayLines, dayShare, istDate, windowOf } = jiti(path.join(__dirname, "..", "src", "lib", "balanceDays.ts"));
+const { accountRecord, istDate, shareOf, windowOf, worth } = jiti(path.join(__dirname, "..", "src", "lib", "balanceDays.ts"));
 
 const at = (iso) => Date.parse(`${iso}+05:30`); // an IST wall-clock time
-const row = (iso, cash, realised = null, why = "watch") => ({ userId: "u1", at: at(iso), cash, used: 0, realised, why });
-const byDate = (lines) => Object.fromEntries(lines.map((l) => [l.date, l]));
+const row = (iso, cash, used, realised, pending, open, why = "watch") => ({ userId: "u1", at: at(iso), why, cash, used, realised, pending, open });
 let n = 0;
 const test = (name, fn) => {
   fn();
@@ -24,109 +25,113 @@ const test = (name, fn) => {
   console.log(`ok ${n} - ${name}`);
 };
 
+/* The account's real readings, 26–30 Nov 2026 (open/pending as they were: an MTF holding from 27 Nov
+ * to its sale at 09:25 on 30 Nov). */
+const real = [
+  row("2026-11-26T09:00:00", 500135.05, 0, null, 0, false, "seed"),
+  row("2026-11-26T18:11:00", 500135.05, 4139.06, 8304, 8304, false),
+  row("2026-11-27T00:00:00", 497805.05, 0, 8304, 8304, false), // Groww settling
+  row("2026-11-27T01:30:00", 504301.2, 0, 8304, 8304, false), // settled, positions not reset yet
+  row("2026-11-27T02:45:00", 504301.2, 0, 0, 0, false),
+  row("2026-11-27T09:30:00", 504301.2, 101880.06, 0, 0, true),
+  row("2026-11-27T10:30:00", 474301.2, 0, -9437.4, -9437.4, true), // Rs 30,000 withdrawn
+  row("2026-11-27T15:30:00", 474301.2, 471165.67, 78.56, 78.56, true), // MTF holding bought
+  row("2026-11-28T00:00:00", 460560.2, 458539.89, 78.56, 78.56, true),
+  row("2026-11-28T01:15:00", 2460.75, 458539.89, 78.56, 78.56, true),
+  row("2026-11-28T02:45:00", 2460.75, 0, 0, 0, true),
+  row("2026-11-28T11:30:00", 1808.89, 0, 0, 0, true), // MTF interest
+  row("2026-11-29T11:30:00", 1157.03, 0, 0, 0, true),
+  row("2026-11-30T07:15:00", 1157.03, 2957.29, 0, 0, true),
+  row("2026-11-30T09:30:00", 1157.03, 0, 29729.1, 0, null), // just sold: not known to be settled into the margin yet
+  row("2026-11-30T13:15:00", 1157.03, -478299.68, 29729.1, 0, false), // sale proceeds back as negative margin
+];
+const withdrawal = [{ id: "m1", userId: "u1", date: "2026-11-27", amount: 30000, kind: "out", note: "", addedAt: 0 }];
+
 test("IST date and the three parts of a day", () => {
-  assert.equal(istDate(at("2026-11-26T00:10:00")), "2026-11-26");
   assert.equal(istDate(at("2026-11-26T23:59:00")), "2026-11-26");
   assert.equal(windowOf(at("2026-11-26T09:14:00")), "2026-11-26:am");
   assert.equal(windowOf(at("2026-11-26T09:15:00")), "2026-11-26:mkt");
-  assert.equal(windowOf(at("2026-11-26T15:29:00")), "2026-11-26:mkt");
   assert.equal(windowOf(at("2026-11-26T15:30:00")), "2026-11-26:pm");
 });
 
-test("no readings: no days", () => {
-  assert.deepEqual(dayLines([], at("2026-11-26T18:00:00")), []);
+test("worth: cash − margin in use, plus intraday P&L not yet settled; none while open or settling", () => {
+  assert.equal(worth(real[0]), 500135.05); // before the session
+  assert.equal(worth(real[1]), 504299.99); // after the close: 500135.05 − 4139.06 + 8304
+  assert.equal(worth(real[2]), null); // 00:00: Groww settling
+  assert.equal(worth(real[3]), null); // 01:30: settled, but positions not reset
+  assert.equal(worth(real[4]), 504301.2); // 02:45: settled
+  assert.equal(worth(real[5]), null); // a position open
+  assert.equal(worth(real[14]), null); // open not known
+  assert.equal(worth(real[15]), 479456.71); // MTF sale back in the margin, its P&L already inside
 });
 
-const seed = row("2026-11-26T09:00:00", 500135.05, null, "seed");
-
-test("the day itself, after the close, before Groww settles it", () => {
-  const rows = [seed, row("2026-11-26T17:00:00", 500135.05, -3000)];
-  const d = byDate(dayLines(rows, at("2026-11-26T18:00:00")));
-  assert.deepEqual(Object.keys(d), ["2026-11-26"]);
-  assert.equal(d["2026-11-26"].start, 500135.05);
-  assert.equal(d["2026-11-26"].end, null);
-  assert.equal(d["2026-11-26"].pnl, null);
-  assert.equal(d["2026-11-26"].realised, -3000);
+test("the real account: +4,166.15, then +5,155.51 over the MTF days, +9,321.66 above base, 40% = 3,728.66", () => {
+  const rec = accountRecord(real, withdrawal, at("2026-11-30T13:30:00"));
+  assert.equal(rec.base.worth, 500135.05);
+  assert.equal(rec.stretches.length, 2);
+  const [day, held] = rec.stretches;
+  assert.deepEqual([day.from, day.to, day.profit], ["2026-11-26", "2026-11-26", 4166.15]);
+  assert.equal(day.end.settled, true);
+  assert.deepEqual([held.from, held.to, held.takenOut, held.profit], ["2026-11-27", "2026-11-30", 30000, 5155.51]);
+  assert.equal(held.end.settled, false); // read before Groww settles tonight
+  assert.equal(rec.takenOut, 30000);
+  assert.equal(rec.profit, 9321.66);
+  assert.equal(shareOf(rec.profit, 40), 3728.66);
+  assert.equal(rec.openNow, false);
 });
 
-test("settled overnight: the day's P&L is the change, the next day starts from it", () => {
-  const rows = [seed, row("2026-11-26T17:00:00", 500135.05, -3000), row("2026-11-27T02:00:00", 496000)];
-  const d = byDate(dayLines(rows, at("2026-11-27T08:00:00")));
-  assert.equal(d["2026-11-26"].end, 496000);
-  assert.equal(d["2026-11-26"].pnl, -4135.05);
-  assert.equal(d["2026-11-27"].start, 496000);
-  assert.equal(d["2026-11-27"].end, null);
+test("while the MTF holding is open: the stretch has no end and the worth is the last one read", () => {
+  const rec = accountRecord(real, withdrawal, at("2026-11-29T12:00:00"));
+  assert.equal(rec.openNow, true);
+  assert.equal(rec.latest.worth, 504301.2);
+  const last = rec.stretches[rec.stretches.length - 1];
+  assert.equal(last.end, null);
+  assert.equal(last.profit, null);
+  assert.equal(rec.profit, 4166.15); // the withdrawal is after the latest worth: not counted yet
 });
 
-test("settled during the next session: still that day's, read at the next close", () => {
-  const rows = [seed, row("2026-11-26T17:00:00", 500135.05), row("2026-11-27T08:45:00", 500135.05), row("2026-11-27T10:00:00", 502000)];
-  const d = byDate(dayLines(rows, at("2026-11-27T16:00:00")));
-  assert.equal(d["2026-11-26"].end, 502000);
-  assert.equal(d["2026-11-26"].pnl, 1864.95);
-  // the 27th started from the settled balance (in effect at its close)
-  assert.equal(d["2026-11-27"].start, 502000);
+test("after the close, before Groww settles: the day ends on the provisional worth", () => {
+  const rec = accountRecord(real.slice(0, 2), [], at("2026-11-26T20:00:00"));
+  assert.equal(rec.stretches.length, 1);
+  assert.equal(rec.stretches[0].profit, 4164.94); // 504299.99 − 500135.05: settled at 4,166.15 later
+  assert.equal(rec.stretches[0].end.settled, false);
 });
 
-test("a day with no change: P&L 0 once the next close has passed", () => {
-  const rows = [seed, row("2026-11-26T17:00:00", 500135.05), row("2026-11-27T08:45:00", 500135.05)];
-  const d = byDate(dayLines(rows, at("2026-11-27T16:00:00")));
-  assert.equal(d["2026-11-26"].end, 500135.05);
-  assert.equal(d["2026-11-26"].pnl, 0);
+test("a deposit is not profit, a withdrawal is not a loss", () => {
+  const rows = [row("2026-12-01T08:00:00", 100000, 0, 0, 0, false), row("2026-12-02T08:00:00", 121000, 0, 0, 0, false)];
+  const moves = [{ id: "a", userId: "u1", date: "2026-12-01", amount: 20000, kind: "in", note: "", addedAt: 0 }];
+  const rec = accountRecord(rows, moves, at("2026-12-02T08:30:00"));
+  assert.equal(rec.stretches[0].paidIn, 20000);
+  assert.equal(rec.stretches[0].profit, 1000);
+  assert.equal(rec.profit, 1000);
+  const out = [{ id: "b", userId: "u1", date: "2026-12-01", amount: 5000, kind: "out", note: "", addedAt: 0 }];
+  const rows2 = [row("2026-12-01T08:00:00", 100000, 0, 0, 0, false), row("2026-12-02T08:00:00", 95500, 0, 0, 0, false)];
+  assert.equal(accountRecord(rows2, out, at("2026-12-02T08:30:00")).profit, 500);
 });
 
-test("weekends and listed holidays are skipped; Friday settles by Monday's close", () => {
-  // Fri 20 Nov, Mon 23 Nov, (Tue 24 Nov is a holiday), Wed 25 Nov
-  const rows = [row("2026-11-20T09:00:00", 1000), row("2026-11-21T01:00:00", 1100), row("2026-11-24T12:00:00", 1100), row("2026-11-25T01:00:00", 1150)];
-  const lines = dayLines(rows, at("2026-11-25T16:00:00"));
-  assert.deepEqual(lines.map((l) => l.date), ["2026-11-25", "2026-11-23", "2026-11-20"]);
-  const d = byDate(lines);
-  assert.equal(d["2026-11-20"].pnl, 100);
-  // Monday's settlement landed on Wednesday at 01:00 (the holiday in between): still Monday's
-  assert.equal(d["2026-11-23"].start, 1100);
-  assert.equal(d["2026-11-23"].end, 1150);
-  assert.equal(d["2026-11-23"].pnl, 50);
+test("weekends: Friday's stretch runs to Monday morning; interest charged on the weekend is Friday's", () => {
+  const rows = [
+    row("2026-12-04T08:00:00", 100000, 0, 0, 0, false), // Fri
+    row("2026-12-05T08:00:00", 100800, 0, 0, 0, false), // Sat: Friday settled
+    row("2026-12-06T12:00:00", 100750, 0, 0, 0, false), // Sun: a charge
+    row("2026-12-07T08:00:00", 100750, 0, 0, 0, false), // Mon before the session
+  ];
+  const rec = accountRecord(rows, [], at("2026-12-07T09:00:00"));
+  assert.equal(rec.stretches.length, 1);
+  assert.deepEqual([rec.stretches[0].from, rec.stretches[0].to, rec.stretches[0].profit], ["2026-12-04", "2026-12-04", 750]);
 });
 
-test("the first reading after a close: that day has no start", () => {
-  const rows = [row("2026-11-26T17:00:00", 500135.05)];
-  const d = byDate(dayLines(rows, at("2026-11-26T18:00:00")));
-  assert.equal(d["2026-11-26"].start, null);
-  assert.equal(d["2026-11-26"].pnl, null);
+test("share: 40% of a profit, nothing on a loss or nothing known", () => {
+  assert.equal(shareOf(1000, 40), 400);
+  assert.equal(shareOf(-1000, 40), 0);
+  assert.equal(shareOf(null, 40), 0);
 });
 
-test("realised P&L: the last reading after the close, else the last of the day", () => {
-  const rows = [seed, row("2026-11-26T12:00:00", 500135.05, 900), row("2026-11-26T16:00:00", 500135.05, 1200), row("2026-11-26T22:00:00", 500135.05, 1250)];
-  assert.equal(byDate(dayLines(rows, at("2026-11-26T23:00:00")))["2026-11-26"].realised, 1250);
-  const noon = [seed, row("2026-11-26T12:00:00", 500135.05, 900)];
-  assert.equal(byDate(dayLines(noon, at("2026-11-26T13:00:00")))["2026-11-26"].realised, 900);
-});
-
-test("a normal profit day: charges explain the gap, the share is 40% of the settled P&L", () => {
-  const rows = [row("2026-11-26T09:00:00", 500000), row("2026-11-26T16:00:00", 500000, 800), row("2026-11-27T02:00:00", 500500)];
-  const d = byDate(dayLines(rows, at("2026-11-27T08:00:00")))["2026-11-26"];
-  assert.equal(d.pnl, 500);
-  assert.equal(d.unexplained, null);
-  assert.equal(dayShare(d, 40), 200);
-});
-
-test("a deposit is not profit: flagged, and the share is on the trades' part only", () => {
-  // Rs 20,000 paid in on top of a day whose trades made Rs 800 before charges (Rs 500 after)
-  const rows = [row("2026-11-26T09:00:00", 500000), row("2026-11-26T16:00:00", 500000, 800), row("2026-11-27T02:00:00", 520500)];
-  const d = byDate(dayLines(rows, at("2026-11-27T08:00:00")))["2026-11-26"];
-  assert.equal(d.pnl, 20500);
-  assert.equal(d.unexplained, 19700);
-  assert.equal(dayShare(d, 40), 320);
-});
-
-test("a loss day: no share; a day with no realised figure: the share is on the settled P&L", () => {
-  const loss = [row("2026-11-26T09:00:00", 500000), row("2026-11-26T16:00:00", 500000, -200), row("2026-11-27T02:00:00", 499700)];
-  const l = byDate(dayLines(loss, at("2026-11-27T08:00:00")))["2026-11-26"];
-  assert.equal(l.pnl, -300);
-  assert.equal(dayShare(l, 40), 0);
-  const blind = [row("2026-11-26T09:00:00", 500000), row("2026-11-27T02:00:00", 501000)];
-  const b = byDate(dayLines(blind, at("2026-11-27T08:00:00")))["2026-11-26"];
-  assert.equal(b.unexplained, null);
-  assert.equal(dayShare(b, 40), 400);
+test("no readings: nothing", () => {
+  const rec = accountRecord([], [], at("2026-11-30T12:00:00"));
+  assert.equal(rec.base, null);
+  assert.equal(rec.profit, null);
+  assert.deepEqual(rec.stretches, []);
 });
 
 console.log(`\n${n} tests passed`);
