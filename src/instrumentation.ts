@@ -19,7 +19,4 @@ export async function register() {
   // like the sweep, so a slow Groww read here can never delay the executor.
   const { startBalanceWatch } = await import("@/lib/balances");
   startBalanceWatch();
-  // The admin's stock alerts in the live market (Book A's signals, watchlist moves): read-only, its own 15-second loop.
-  const { startTradeAlerts } = await import("@/lib/tradeAlerts");
-  startTradeAlerts();
 }

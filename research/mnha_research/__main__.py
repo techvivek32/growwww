@@ -28,8 +28,6 @@
   live-parity   replay past sessions through the live code and compare with the backtest (--days)
   active         the admin's all-day scan-and-rotate paper book (active.py; not Book A)
   livex-session  the whole paper day in one process (09:12-15:30 IST): decide, 5-second stop checks, flip, settle
-  topgainers-session / topgainers-scan / topgainers-report  the F&O top 5 gainers and losers at the open: scans at
-                 09:09 and 09:16, the after-close report (topgainers.py; alerts only, no orders)
   news / news-check  09:14: the morning news list: Business Today company news before the open, per stock (no trades)
   livex-train / livex-decide / livex-flip / livex-mark / livex-settle / livex-report / livex-replay (--days)
                 the 2026 strategy: ENS3 one-stock short, regime skip, 0.5% market stop, 10:15 flip (paper, no orders)
@@ -155,19 +153,6 @@ def main(argv: list[str] | None = None) -> int:
         from . import manual
 
         print(json.dumps(manual.watch(), default=str))
-    elif cmd.startswith("topgainers-"):
-        from . import topgainers
-
-        if cmd == "topgainers-session":
-            out = topgainers.session()
-        elif cmd == "topgainers-scan":
-            out = topgainers.scan("now")
-        elif cmd == "topgainers-report":
-            out = topgainers.report()
-        else:
-            p.print_help()
-            return 2
-        print(json.dumps(out, default=str, indent=1))
     elif cmd in ("news", "news-check"):
         from . import news
 
