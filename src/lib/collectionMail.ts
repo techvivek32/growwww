@@ -14,7 +14,7 @@ import { brandedMail } from "./mailFrame";
  * Where the money goes is set on the server, never in the code:
  *   COLLECTION_UPI_ID      the UPI ID clients pay to (the owner's)
  *   COLLECTION_PAYEE_NAME  the name shown in the UPI app
- *   COLLECTION_CC          the owner's email, copied on every request
+ *   COLLECTION_CC          the owner's emails, comma-separated, copied on every request
  */
 
 export interface Payee {
@@ -33,8 +33,11 @@ export function payee(): Payee | null {
 
 /** The owner's address copied on every request, or null when it is not set. */
 export function collectionCc(): string | null {
-  const cc = env("COLLECTION_CC");
-  return cc && /^[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]+$/.test(cc) ? cc : null;
+  // One address or several, separated by commas. Any malformed one stops every send, rather than
+  // being dropped without a word.
+  const list = (env("COLLECTION_CC") ?? "").split(/[,;]/).map((a) => a.trim()).filter(Boolean);
+  if (!list.length || !list.every((a) => /^[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]+$/.test(a))) return null;
+  return list.join(", ");
 }
 
 export interface CollectionRequest {

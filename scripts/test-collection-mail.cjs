@@ -34,6 +34,10 @@ const req = { to: "client@example.com", name: null, period: "27 Nov – 30 Nov",
   await test("settings: the UPI ID, the payee, the CC", () => {
     assert.deepEqual(payee(), { upi: "vivekvora3226-2@okhdfcbank", name: "Vivek Vora" });
     assert.equal(collectionCc(), "owner@example.com");
+    process.env.COLLECTION_CC = "owner@example.com, second@example.com";
+    assert.equal(collectionCc(), "owner@example.com, second@example.com");
+    process.env.COLLECTION_CC = "owner@example.com, not-an-address";
+    assert.equal(collectionCc(), null);
     process.env.COLLECTION_UPI_ID = "not a upi id";
     process.env.COLLECTION_CC = "nope";
     assert.equal(payee(), null);
