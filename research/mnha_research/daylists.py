@@ -11,12 +11,16 @@ days, and −2.7% a month for random picks from the same lists.
 The owner's flow (30 Nov 2026): refresh the lists, backtest their stocks, paper-trade the top 2-3 and count the profit.
 At 09:00, before the open, every F&O stock is backtested on its own last 120 sessions of 5-minute bars (data/picks_backtest.json),
 after charges and slippage, with 8 strategies: BUY or SHORT, from the open or from 09:20, to 15:15, with a 1% stop or none.
-At 09:16, once the day's lists are known, the 3 list stocks whose best strategy has the highest mean net return are bought
-or shorted ON PAPER by that strategy, about two minutes after the open (book
-"picks", ₹5L / 3 each, square-off 15:15, no NIFTY exit, as in the backtest; manual.watch runs the exits).
-This is lab exp/morning_picks' best variant (L120 mean, K3: +0.79% a month in hindsight, 2023 −₹1.15L). Chosen
-walk-forward, that family made −0.48% a month, losing about half the days. So it runs on paper only; the paper page
-counts its profit.
+At 09:16, once the day's lists are known, ONE stock trades ON PAPER: of the day's top 5 gainers, the one whose best
+strategy has the highest past mean, and only when that mean is at least 20 bps a trade. On a day with none, nothing
+trades. It is bought or shorted by that strategy about two minutes after the open (book "picks", ₹5L / 3, square-off
+15:15, no NIFTY exit, as in the backtest; manual.watch runs the exits). The paper page counts the profit.
+Why this rule (lab exp/morning_picks round 2, pre-registered, 54 variants, 2023-01 → 2026-04):
+- Its own walk-forward choice for now is gainers_K1_thr20_L120, the owner's idea ("only the best one, from the gainers"):
+  +1.13% a month, positive every year.
+- The walk-forward chain over all 54 variants made +0.95% a month, 3 of 4 years positive, +0.55% at double costs.
+- It narrowly misses the +1% bar and loses on about half the days. So it trades on paper only.
+- The first flow, the top 3 of all four lists, made −0.48% a month.
 
 The timer mnha-daylists fires at 09:00:30 IST, Mon-Fri, then:
   09:00  "Yesterday's big movers": the 5 F&O stocks that rose most and the 5 that fell most in the last session, from the
@@ -54,10 +58,11 @@ LISTS = {
 K = 5
 MAX_SPREAD = 0.005
 MAX_NEWS = 15
-PICK_K = 3
+PICK_K = 1
+PICK_MIN_BPS = 20.0  # a day trades only when the best gainer's past mean is at least this
 PICK_L = 120  # past sessions per stock
 PICK_MIN = 40  # fewest past sessions to be backtested at all
-PICK_VALUE = 500_000.0 / PICK_K
+PICK_VALUE = 500_000.0 / 3  # as in the backtest (lab exp/morning_picks: ₹5L / 3 a trade whatever K)
 STRATS = [(side, start, stop) for side in ("long", "short") for start in ("open", "0920") for stop in (0.0, 0.01)]
 
 
@@ -256,13 +261,14 @@ def backtest_all(symbols: list[str], today: int) -> dict[str, dict]:
     return out
 
 
-def pick_stocks(pool: list[str], today: int, k: int = PICK_K, done: dict[str, dict] | None = None) -> tuple[list[dict], list[dict]]:
-    """(picks, every backtest): the k pool stocks whose best strategy has the highest past mean (`done`: backtests made
-    before the open; a stock missing there is backtested now)."""
+def pick_stocks(pool: list[str], today: int, k: int = PICK_K, done: dict[str, dict] | None = None,
+                min_bps: float | None = PICK_MIN_BPS) -> tuple[list[dict], list[dict]]:
+    """(picks, every backtest): the k pool stocks whose best strategy has the highest past mean, at least `min_bps`
+    (`done`: backtests made before the open; a stock missing there is backtested now)."""
     done = done or {}
     tests = [t for t in ((done.get(s) or backtest_stock(s, today)) for s in dict.fromkeys(pool)) if t]
     tests.sort(key=lambda t: (-t["best_bps"], t["symbol"]))
-    return tests[:k], tests
+    return [t for t in tests if min_bps is None or t["best_bps"] >= min_bps][:k], tests
 
 
 def picks_open(pool: list[str], done: dict[str, dict] | None = None) -> dict:
@@ -274,7 +280,9 @@ def picks_open(pool: list[str], done: dict[str, dict] | None = None) -> dict:
         log(f"{date} picks: already opened today")
         return {"status": "already opened today"}
     picks, tests = pick_stocks(pool, live.today_ist(), done=done)
-    log(f"{date} backtest of {len(tests)} list stocks (last {PICK_L} sessions, net bps): " +
+    if not picks:
+        log(f"{date} picks: no gainer's backtest reaches {PICK_MIN_BPS:g} bps: no trade today")
+    log(f"{date} backtest of today's {len(tests)} gainers (last {PICK_L} sessions, net bps): " +
         "; ".join(f"{t['symbol']} {t['best_bps']:+.1f} ({strat_name(*t['best'])})" for t in tests[:10]))
     opened = []
     for when in ("open", "0920"):
@@ -286,7 +294,7 @@ def picks_open(pool: list[str], done: dict[str, dict] | None = None) -> dict:
                 time.sleep(2)
         for t in todo:
             side, start, stop = t["best"]
-            note = (f"picks: backtest top {PICK_K} of today's lists: {strat_name(side, start, stop)}; "
+            note = (f"picks: the best of today's top 5 gainers by backtest: {strat_name(side, start, stop)}; "
                     f"its last {t['sessions']} sessions {t['best_bps']:+.1f} bps a trade")
             try:
                 r = manual.open_trade(t["symbol"], side, note=note, stop_pct=stop or 0.20, book="picks", value=PICK_VALUE, market_stop=False)
@@ -335,9 +343,7 @@ def morning() -> dict:
             f"losers {[(r['symbol'], r['gap_pct']) for r in g_dn]}" + (f"; news {upd['auto-news']}" if label == "open" else ""))
         out[label] = {"gainers": g_up, "losers": g_dn, "fresh": fresh, **({"news": upd["auto-news"]} if label == "open" else {})}
     if out["open"]["fresh"]:  # a day with no fresh quote at 09:16 is a holiday: no paper trades
-        pool = ([r["symbol"] for r in out["open"]["gainers"]] + [r["symbol"] for r in out["open"]["losers"]] +
-                out["open"]["news"] + [s for s, _ in up] + [s for s, _ in dn])
-        out["picks"] = picks_open(pool, tested)
+        out["picks"] = picks_open([r["symbol"] for r in out["open"]["gainers"]], tested)
     return out
 
 

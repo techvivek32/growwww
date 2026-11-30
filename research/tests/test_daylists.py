@@ -65,8 +65,10 @@ def test_pick_stocks_orders_by_backtest(monkeypatch):
             "B": {"symbol": "B", "best_bps": 9.0, "best": ("long", "0920", 0.01), "sessions": 120},
             "C": {"symbol": "C", "best_bps": -2.0, "best": ("short", "open", 0.01), "sessions": 120}}
     monkeypatch.setattr(dl, "backtest_stock", lambda s, today: fake.get(s))
-    picks, tests = dl.pick_stocks(["A", "B", "C", "A", "Z"], 0, k=2)
+    picks, tests = dl.pick_stocks(["A", "B", "C", "A", "Z"], 0, k=2, min_bps=None)
     assert [p["symbol"] for p in picks] == ["B", "A"] and len(tests) == 3
+    assert [p["symbol"] for p in dl.pick_stocks(["A", "B", "C"], 0)[0]] == []  # the rule: 1 stock, at least 20 bps; none here
+    assert [p["symbol"] for p in dl.pick_stocks(["A", "B", "C"], 0, min_bps=8.0)[0]] == ["B"]
 
 
 def test_watch_respects_no_market_stop(monkeypatch, tmp_path):
@@ -97,5 +99,5 @@ def test_pick_stocks_uses_the_morning_backtests(monkeypatch):
     calls = []
     monkeypatch.setattr(dl, "backtest_stock", lambda s, today: calls.append(s) or {"symbol": s, "best_bps": 1.0, "best": ("short", "open", 0.0), "sessions": 120})
     done = {"A": {"symbol": "A", "best_bps": 7.0, "best": ("short", "open", 0.0), "sessions": 120}}
-    picks, _ = dl.pick_stocks(["A", "NEW"], 0, k=1, done=done)
+    picks, _ = dl.pick_stocks(["A", "NEW"], 0, k=1, done=done, min_bps=None)
     assert picks[0]["symbol"] == "A" and calls == ["NEW"]  # only the stock missing from the morning backtest is run now
