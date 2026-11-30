@@ -86,8 +86,9 @@ def _watch() -> None:
 
 
 def open_trade(symbol: str, side: str, note: str = "", stop_pct: float = 0.01, book: str = "manual", watch: bool = True,
-               value: float = BOOK) -> dict:
-    """Open a paper trade at the live price: `value` rupees (₹5L by default), the stop `stop_pct` away."""
+               value: float = BOOK, market_stop: bool = True) -> dict:
+    """Open a paper trade at the live price: `value` rupees (₹5L by default), the stop `stop_pct` away. With market_stop=False
+    the watcher does not close it on a 0.5% NIFTY move (rules backtested without that exit, e.g. daylists.py's list books)."""
     symbol = symbol.upper().strip()
     side = "short" if side.lower().startswith("s") else "long"
     if any(r["symbol"] == symbol and r["status"] == "open" for r in _load()):
@@ -101,7 +102,8 @@ def open_trade(symbol: str, side: str, note: str = "", stop_pct: float = 0.01, b
     t = _ist(at)
     rec = {"day": t[:10], "book": book, "side": side, "symbol": symbol, "entry_time": t[11:], "ltp_at_entry": px, "entry": entry, "qty": qty,
            "notional": round(entry * qty, 2), "stop": round(entry * (1 - stop_pct * sd), 2),
-           "stop_rule": f"{stop_pct * 100:g}% stop; exit if NIFTY moves 0.5% against from entry; square-off 15:15",
+           "stop_rule": f"{stop_pct * 100:g}% stop; " + ("exit if NIFTY moves 0.5% against from entry; " if market_stop else "") + "square-off 15:15",
+           "market_stop": market_stop,
            "nifty_at_entry": q.get("NIFTY"), "status": "open", "note": note}
     with _locked():
         recs = _load()
@@ -171,7 +173,7 @@ def watch() -> dict:
             why = None
             if (sd < 0 and px >= r["stop"]) or (sd > 0 and px <= r["stop"]):
                 why = "stop"
-            elif nif and r.get("nifty_at_entry") and ((sd < 0 and nif >= r["nifty_at_entry"] * 1.005) or (sd > 0 and nif <= r["nifty_at_entry"] * 0.995)):
+            elif r.get("market_stop", True) and nif and r.get("nifty_at_entry") and ((sd < 0 and nif >= r["nifty_at_entry"] * 1.005) or (sd > 0 and nif <= r["nifty_at_entry"] * 0.995)):
                 why = "market moved 0.5% against"
             elif minute >= 15 * 60 + 15:
                 why = "square-off 15:15"

@@ -6,7 +6,16 @@ Book A trades.
 
 The owner also asked to backtest these stocks before the open and trade the 2-3 best. Lab exp/morning_picks
 (pre-registered, 2023-01 → 2026-04) found that this loses: −0.48% a month chosen walk-forward, losing about half the
-days, and −2.7% a month for random picks from the same lists. So the lists are for watching only.
+days, and −2.7% a month for random picks from the same lists.
+
+The owner then asked to backtest each list's trades and PAPER-trade them. At 09:16 each list opens its best backtested
+rule on paper. No rule passes every test, so this is a live test only. The books (manual.watch runs the exits: the 1% stop
+and 15:15, with no NIFTY exit, as in the backtests; ₹1L a stock), with their honest 2023-01 → 2026-04 results:
+  list-gainers  SHORT the top 5 gainers at the open        +1.42%/month, 2 of 4 years (exp/top_gainers G3)
+  list-losers   BUY the top 5 losers at the open           +0.58%/month, 2 of 4 years (exp/top_gainers G5)
+  list-movers   SHORT yesterday's 5 biggest fallers        +1.05%/month, 3 of 4 years (exp/yday_movers M4)
+  list-news     SHORT the bad-news stocks (up to 3)        +0.56%/month, 4 of 4 years (exp/news N2o)
+A stock already open in another book is skipped (one paper trade per stock), in the order gainers, losers, movers, news.
 
 The timer mnha-daylists fires at 09:00:30 IST, Mon-Fri, then:
   09:00  "Yesterday's big movers": the 5 F&O stocks that rose most and the 5 that fell most in the last session, from the
@@ -44,6 +53,14 @@ LISTS = {
 K = 5
 MAX_SPREAD = 0.005
 MAX_NEWS = 15
+PAPER_SLOT = 100_000.0
+PAPER_STOP = 0.01
+PAPER_RULES = [  # (book, list, side, label): each list's best backtested rule, opened on paper at 09:16
+    ("list-gainers", "gainers", "short", "SHORT the top 5 gainers at the open (backtest +1.42%/month, 2 of 4 years)"),
+    ("list-losers", "losers", "long", "BUY the top 5 losers at the open (backtest +0.58%/month, 2 of 4 years)"),
+    ("list-movers", "fallers", "short", "SHORT yesterday's 5 biggest fallers at the open (backtest +1.05%/month, 3 of 4 years)"),
+    ("list-news", "bad_news", "short", "SHORT the bad-news stocks at the open (backtest +0.56%/month, 4 of 4 years)"),
+]
 
 
 def _ist(at: float) -> str:
@@ -154,6 +171,49 @@ def gap_scan(symbols: list[str]) -> tuple[list[dict], list[dict], int]:
     return up, dn, sum(r["fresh"] for r in rows)
 
 
+def bad_news(date: str, k: int = 3) -> list[str]:
+    """Up to k stocks with bad news this morning (a negative score in news.py's list), the worst first."""
+    p = config.DATA / "news_today.json"
+    try:
+        rec = json.loads(p.read_text())
+    except (OSError, ValueError):
+        return []
+    if rec.get("day") != date:
+        return []
+    sig = rec.get("signals") or {}
+    return sorted((s for s in sig if sig[s].get("score", 0) < 0), key=lambda s: (sig[s]["score"], -sig[s].get("n", 0), s))[:k]
+
+
+def paper_plan(lists: dict[str, list[str]]) -> list[tuple[str, str, str, str]]:
+    """[(book, symbol, side, rule)] in PAPER_RULES order, each stock once."""
+    plan, seen = [], set()
+    for book, key, side, label in PAPER_RULES:
+        for s in lists.get(key, []):
+            if s not in seen:
+                seen.add(s)
+                plan.append((book, s, side, label))
+    return plan
+
+
+def paper_open(lists: dict[str, list[str]]) -> list[dict]:
+    """Open the day's list books on paper (never twice a day)."""
+    from . import manual
+
+    date = _ist(time.time())[:10]
+    if any(str(r.get("book", "")).startswith("list-") and r.get("day") == date for r in manual._load()):
+        log(f"{date} list books: already opened today")
+        return []
+    out = []
+    for book, s, side, label in paper_plan(lists):
+        try:
+            t = manual.open_trade(s, side, note=f"{book}: {label}", stop_pct=PAPER_STOP, book=book, value=PAPER_SLOT, market_stop=False)
+            out.append({"book": book, "symbol": s, "side": side, "entry": t["entry"], "qty": t["qty"]})
+        except Exception as e:  # noqa: BLE001
+            out.append({"book": book, "symbol": s, "side": side, "error": str(e)[:160]})
+    log(f"{date} list books on paper: " + "; ".join(f"{x['book']} {x['side']} {x['symbol']}" + (f" @ {x['entry']}" if "entry" in x else f" ({x['error']})") for x in out))
+    return out
+
+
 def news_stocks(date: str, k: int = MAX_NEWS) -> list[str]:
     """The stocks in this morning's news list (news.py), the most-covered first; [] when it is not today's."""
     p = config.DATA / "news_today.json"
@@ -188,6 +248,9 @@ def morning() -> dict:
         log(f"{date} {label}: {fresh} of {len(syms)} fresh; gainers {[(r['symbol'], r['gap_pct']) for r in g_up]}; "
             f"losers {[(r['symbol'], r['gap_pct']) for r in g_dn]}" + (f"; news {upd['auto-news']}" if label == "open" else ""))
         out[label] = {"gainers": g_up, "losers": g_dn, "fresh": fresh, **({"news": upd["auto-news"]} if label == "open" else {})}
+    if out["open"]["fresh"]:  # a day with no fresh quote at 09:16 is a holiday: no paper trades
+        out["paper"] = paper_open({"gainers": [r["symbol"] for r in out["open"]["gainers"]], "losers": [r["symbol"] for r in out["open"]["losers"]],
+                                   "fallers": [s for s, _ in dn], "bad_news": bad_news(date)})
     return out
 
 
