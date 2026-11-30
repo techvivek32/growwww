@@ -1,0 +1,9 @@
+[Unit]
+Description=MNHA day's watchlists: yesterday's movers, top 5 gainers / losers, news stocks (09:00:30 IST, Mon-Fri)
+
+[Timer]
+OnCalendar=Mon..Fri *-*-* 03:30:30 UTC
+Persistent=false
+
+[Install]
+WantedBy=timers.target

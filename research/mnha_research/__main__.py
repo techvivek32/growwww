@@ -28,6 +28,8 @@
   live-parity   replay past sessions through the live code and compare with the backtest (--days)
   active         the admin's all-day scan-and-rotate paper book (active.py; not Book A)
   livex-session  the whole paper day in one process (09:12-15:30 IST): decide, 5-second stop checks, flip, settle
+  daylists / daylists-now  the day's watchlists (top 5 gainers / losers, the morning's news stocks, yesterday's big
+                 movers) in the website's watchlist file (daylists.py; no orders)
   news / news-check  09:14: the morning news list: Business Today company news before the open, per stock (no trades)
   livex-train / livex-decide / livex-flip / livex-mark / livex-settle / livex-report / livex-replay (--days)
                 the 2026 strategy: ENS3 one-stock short, regime skip, 0.5% market stop, 10:15 flip (paper, no orders)
@@ -153,6 +155,10 @@ def main(argv: list[str] | None = None) -> int:
         from . import manual
 
         print(json.dumps(manual.watch(), default=str))
+    elif cmd in ("daylists", "daylists-now"):
+        from . import daylists
+
+        print(json.dumps(daylists.morning() if cmd == "daylists" else daylists.now(), default=str, indent=1))
     elif cmd in ("news", "news-check"):
         from . import news
 
