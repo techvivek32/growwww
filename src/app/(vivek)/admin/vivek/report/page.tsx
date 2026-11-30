@@ -4,7 +4,7 @@ import { requireAdminPage } from "@/lib/access";
 import PrintButton from "@/components/PrintButton";
 import { listUsers } from "@/lib/users";
 import { kycNames } from "@/lib/kyc";
-import { accountRecord, balanceRowsByUser, istDate, OUR_SHARE_PCT, shareOf, type AccountRecord, type MoneyMove, type Stretch } from "@/lib/balances";
+import { accountRecord, balanceRowsByUser, istDate, OUR_SHARE_PCT, shareOf, type AccountRecord, type Stretch } from "@/lib/balances";
 import { listMoves } from "@/lib/moneyMoves";
 
 export const dynamic = "force-dynamic";
@@ -16,7 +16,7 @@ export const dynamic = "force-dynamic";
  *  - All users: per user, for the period and till date (to the period's end, or today), the profit before
  *    our 40%, our 40%, what is left after it, and the return on the base capital. Then each user's days.
  *  - One user: their statement. It has the base capital, the period and till-date figures with the
- *    return, every day with its date and its return, and the money taken out or paid in.
+ *    return, and every day with its date and its return.
  * The figures come from the same record as Today collection (lib/balanceDays). A stretch of days counts in
  * the month it ends in. Only days Groww has settled are in it (the owner's rule, 30 Nov 2026): a day still
  * waiting for Groww's overnight settlement appears the morning after.
@@ -72,7 +72,6 @@ interface UserReport {
   periodProfit: number | null;
   /** Profit above the base, stretch by stretch, to the end of the period (or today). */
   tillDate: number | null;
-  moves: MoneyMove[];
   /** The last trading day covered by a settled stretch, or null. */
   settledTo: string | null;
 }
@@ -111,7 +110,6 @@ async function load(period: string) {
       inPeriod,
       periodProfit: sum(inPeriod),
       tillDate: sum(ended),
-      moves: mine.filter((m) => settledTo !== null && m.date <= settledTo && (period === "all" || m.date.startsWith(period))),
       settledTo,
     });
   }
@@ -318,24 +316,6 @@ function Statement({ r, period, span, made }: { r: UserReport; period: string; s
         </table>
       )}
 
-      {r.moves.length > 0 && (
-        <>
-          <h2 className="mt-7 mb-2 text-[14px] font-semibold text-ink">Money taken out or paid in</h2>
-          <table className="w-full border-collapse text-left text-[12.5px]">
-            <tbody>
-              {r.moves.map((m) => (
-                <tr key={m.id} className="border-b border-line">
-                  <td className="wrap-print px-2.5 py-1.5 whitespace-nowrap text-ink">{DATE.format(noon(m.date))}</td>
-                  <td className={`${td} py-1.5 font-semibold ${m.kind === "out" ? "text-down" : "text-up"}`}>
-                    {m.kind === "out" ? "Taken out" : "Paid in"} {rs(m.amount)}
-                  </td>
-                  <td className="px-2.5 py-1.5 text-ink3">{m.note}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </>
-      )}
     </>
   );
 }
