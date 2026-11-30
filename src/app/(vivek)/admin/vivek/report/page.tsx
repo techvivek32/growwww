@@ -4,48 +4,60 @@ import { requireAdminPage } from "@/lib/access";
 import PrintButton from "@/components/PrintButton";
 import { listUsers } from "@/lib/users";
 import { kycNames } from "@/lib/kyc";
-import { accountRecord, balanceRowsByUser, istDate, OUR_SHARE_PCT, shareOf, stretchLabel, type AccountRecord, type Stretch } from "@/lib/balances";
+import { accountRecord, balanceRowsByUser, istDate, OUR_SHARE_PCT, shareOf, type AccountRecord, type MoneyMove, type Stretch } from "@/lib/balances";
 import { listMoves } from "@/lib/moneyMoves";
 
 export const dynamic = "force-dynamic";
 
 /**
- * The monthly P&L report (/admin/vivek/report?m=YYYY-MM), for the owner to keep as a PDF ("Download
- * PDF" opens the print dialog: "Save as PDF", with the file named after the page's title).
- *  - Per user, for the month and till date (to the end of the month, or today): the profit before our
- *    40%, our 40%, and what is left after it.
- *  - Then each user's stretches in the month, each with its profit before and after our 40%, and the
- *    money taken out or paid in (kept apart).
- * The figures come from the same record as Today collection (lib/balanceDays), and a stretch counts in
+ * The P&L report (/admin/vivek/report), for the owner to keep or share as a PDF. "Download PDF" opens the
+ * print dialog: "Save as PDF", with the file named after the page's title.
+ *  - ?m=YYYY-MM, or m=all for all time. ?u=<user> narrows it to one user's statement.
+ *  - All users: per user, for the period and till date (to the period's end, or today), the profit before
+ *    our 40%, our 40%, what is left after it, and the return on the base capital. Then each user's days.
+ *  - One user: their statement. It has the base capital, the period and till-date figures with the
+ *    return, every day with its date and its return, and the money taken out or paid in.
+ * The figures come from the same record as Today collection (lib/balanceDays). A stretch of days counts in
  * the month it ends in.
  */
 
 const IST = "Asia/Kolkata";
 const MONTH = new Intl.DateTimeFormat("en-IN", { month: "long", year: "numeric", timeZone: IST });
 const LONG = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: IST });
+const DATE = new Intl.DateTimeFormat("en-IN", { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: IST });
+const DM = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", timeZone: IST });
 const STAMP = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: false, timeZone: IST });
 const noon = (iso: string) => new Date(`${iso}T12:00:00+05:30`);
 const rs = (n: number) => `₹${n.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const signed = (n: number) => `${n > 0 ? "+" : n < 0 ? "−" : ""}${rs(Math.abs(n))}`;
+const pct = (n: number) => `${n > 0 ? "+" : n < 0 ? "−" : ""}${Math.abs(n).toFixed(2)}%`;
 const tone = (n: number) => (n > 0 ? "text-up" : n < 0 ? "text-down" : "text-ink2");
 const round2 = (n: number) => Math.round(n * 100) / 100;
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
-const monthName = (m: string) => MONTH.format(noon(`${m}-15`));
-/** The last calendar day of a month `YYYY-MM`. */
 /** What is left of a profit after our share: the profit less 40% of it (a loss stays as it is). */
 const afterShare = (p: number | null) => (p === null ? null : round2(p - shareOf(p, OUR_SHARE_PCT)));
+/** A profit as a percentage of the capital it was made on. */
+const returnOn = (p: number | null, capital: number) => (p === null || capital <= 0 ? null : (p / capital) * 100);
+/** The last calendar day of a month `YYYY-MM`. */
 const monthEnd = (m: string) => new Date(Date.UTC(Number(m.slice(0, 4)), Number(m.slice(5, 7)), 0)).toISOString().slice(0, 10);
+/** A stretch's days in full: "Thu, 26 Nov 2026", or "27 Nov – Mon, 30 Nov 2026". */
+const daysOf = (s: Stretch) => (s.from === s.to ? DATE.format(noon(s.from)) : `${DM.format(noon(s.from))} – ${DATE.format(noon(s.to))}`);
 
-/** The month asked for (`YYYY-MM`, not in the future), else the current one. */
-function pickMonth(asked: string | undefined): string {
-  const today = istDate(Date.now());
-  return asked && /^\d{4}-(0[1-9]|1[0-2])$/.test(asked) && asked <= today.slice(0, 7) ? asked : today.slice(0, 7);
+/** The period asked for: a month `YYYY-MM` (not in the future), "all", else the current month. */
+function pickPeriod(asked: string | undefined): string {
+  const month = istDate(Date.now()).slice(0, 7);
+  if (asked === "all") return "all";
+  return asked && /^\d{4}-(0[1-9]|1[0-2])$/.test(asked) && asked <= month ? asked : month;
 }
+const periodName = (p: string) => (p === "all" ? "All time" : MONTH.format(noon(`${p}-15`)));
 
-export async function generateMetadata({ searchParams }: { searchParams: Promise<{ m?: string | string[] }> }): Promise<Metadata> {
-  const m = pickMonth(one((await searchParams).m));
+export async function generateMetadata({ searchParams }: { searchParams: Promise<{ m?: string | string[]; u?: string | string[] }> }): Promise<Metadata> {
+  const q = await searchParams;
+  const period = pickPeriod(one(q.m));
+  const uid = one(q.u);
+  const who = uid ? (await listUsers()).find((u) => u.id === uid)?.email : undefined;
   // Browsers name a saved PDF after the title.
-  return { title: `MNHA P&L report · ${monthName(m)}` };
+  return { title: who ? `MNHA statement · ${who} · ${periodName(period)}` : `MNHA P&L report · ${periodName(period)}` };
 }
 
 interface UserReport {
@@ -53,51 +65,53 @@ interface UserReport {
   email: string;
   name: string | null;
   rec: AccountRecord;
-  /** The month's stretches (those that end in it), oldest first. */
-  month: Stretch[];
-  monthProfit: number | null;
-  /** Profit above the base, stretch by stretch, to the end of the month (or today). */
+  base: number;
+  /** The period's stretches (those that end in it), oldest first. */
+  inPeriod: Stretch[];
+  periodProfit: number | null;
+  /** Profit above the base, stretch by stretch, to the end of the period (or today). */
   tillDate: number | null;
-  monthMoves: { out: number; in: number };
+  moves: MoneyMove[];
   unsettled: boolean;
 }
 
-async function load(month: string) {
+async function load(period: string) {
   const now = Date.now();
   const today = istDate(now);
-  const last = monthEnd(month) < today ? monthEnd(month) : today;
+  const last = period === "all" || monthEnd(period) >= today ? today : monthEnd(period);
   const [users, byUser, moves, names] = await Promise.all([listUsers(), balanceRowsByUser(), listMoves(), kycNames()]);
   const reports: UserReport[] = [];
-  let firstMonth = month;
+  let firstMonth = today.slice(0, 7);
+  let firstDay = today;
   for (const u of users) {
     const rows = byUser.get(u.id);
     if (!rows?.length) continue;
     const mine = moves.filter((m) => m.userId === u.id);
     const rec = accountRecord(rows, mine, now);
     if (!rec.base) continue;
-    const baseMonth = istDate(rec.base.at).slice(0, 7);
-    if (baseMonth < firstMonth) firstMonth = baseMonth;
+    const baseDay = istDate(rec.base.at);
+    if (baseDay.slice(0, 7) < firstMonth) firstMonth = baseDay.slice(0, 7);
+    if (baseDay < firstDay) firstDay = baseDay;
     const ended = rec.stretches.filter((s) => s.to <= last);
-    const inMonth = ended.filter((s) => s.to.startsWith(month));
+    const inPeriod = period === "all" ? ended : ended.filter((s) => s.to.startsWith(period));
     const sum = (list: Stretch[]) => {
       const known = list.filter((s) => s.profit !== null);
       return known.length ? round2(known.reduce((t, s) => t + (s.profit as number), 0)) : null;
     };
-    const monthMoves = { out: 0, in: 0 };
-    for (const m of mine) if (m.date.startsWith(month)) monthMoves[m.kind === "out" ? "out" : "in"] += m.amount;
     reports.push({
       id: u.id,
       email: u.email,
       name: names.get(u.id) ?? null,
       rec,
-      month: inMonth,
-      monthProfit: sum(inMonth),
+      base: rec.base.worth,
+      inPeriod,
+      periodProfit: sum(inPeriod),
       tillDate: sum(ended),
-      monthMoves: { out: round2(monthMoves.out), in: round2(monthMoves.in) },
-      unsettled: inMonth.some((s) => !s.end?.settled),
+      moves: mine.filter((m) => m.date <= last && (period === "all" || m.date.startsWith(period))),
+      unsettled: inPeriod.some((s) => !s.end?.settled),
     });
   }
-  reports.sort((a, b) => (b.monthProfit ?? -Infinity) - (a.monthProfit ?? -Infinity) || a.email.localeCompare(b.email));
+  reports.sort((a, b) => (b.periodProfit ?? -Infinity) - (a.periodProfit ?? -Infinity) || a.email.localeCompare(b.email));
   // The months there is anything for, newest first.
   const months: string[] = [];
   for (let m = today.slice(0, 7); m >= firstMonth; ) {
@@ -107,15 +121,18 @@ async function load(month: string) {
     m = mo === 1 ? `${y - 1}-12` : `${y}-${String(mo - 1).padStart(2, "0")}`;
   }
   const total = (pick: (r: UserReport) => number | null) => round2(reports.reduce((t, r) => t + (pick(r) ?? 0), 0));
+  const baseTotal = total((r) => r.base);
   return {
     reports,
     months,
     last,
+    firstDay,
     made: now,
     totals: {
-      monthProfit: total((r) => r.monthProfit),
-      monthShare: total((r) => shareOf(r.monthProfit, OUR_SHARE_PCT)),
-      monthAfter: total((r) => afterShare(r.monthProfit)),
+      base: baseTotal,
+      periodProfit: total((r) => r.periodProfit),
+      periodShare: total((r) => shareOf(r.periodProfit, OUR_SHARE_PCT)),
+      periodAfter: total((r) => afterShare(r.periodProfit)),
       tillDate: total((r) => r.tillDate),
       tillShare: total((r) => shareOf(r.tillDate, OUR_SHARE_PCT)),
       tillAfter: total((r) => afterShare(r.tillDate)),
@@ -123,15 +140,20 @@ async function load(month: string) {
   };
 }
 
-export default async function Page({ searchParams }: { searchParams: Promise<{ m?: string | string[] }> }) {
+const th = "px-2.5 py-2 font-medium";
+const td = "tnum px-2.5 py-2 text-right whitespace-nowrap";
+
+export default async function Page({ searchParams }: { searchParams: Promise<{ m?: string | string[]; u?: string | string[] }> }) {
   await requireAdminPage();
-  const month = pickMonth(one((await searchParams).m));
-  const { reports, months, last, made, totals } = await load(month);
-  const th = "px-2.5 py-2 font-medium";
-  const td = "tnum px-2.5 py-2 text-right whitespace-nowrap";
+  const q = await searchParams;
+  const period = pickPeriod(one(q.m));
+  const { reports, months, last, firstDay, made, totals } = await load(period);
+  const uid = one(q.u) ?? "";
+  const user = uid ? (reports.find((r) => r.id === uid) ?? null) : null;
+  const span = period === "all" ? `${LONG.format(noon(user ? istDate(user.rec.base!.at) : firstDay))} – ${LONG.format(noon(last))}` : `Till ${LONG.format(noon(last))}`;
 
   return (
-    <main className="mx-auto max-w-[960px] px-4 py-8 sm:px-6 print:max-w-none print:px-0 print:py-0">
+    <main className="mx-auto max-w-[980px] px-4 py-8 sm:px-6 print:max-w-none print:px-0 print:py-0">
       {/* Print: force the light palette whatever the on-screen theme (browsers do not print backgrounds,
           so dark-theme text would come out white on white), and A4 pages. */}
       <style>{`@media print {
@@ -152,13 +174,24 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ m
         </Link>
         <div className="flex flex-wrap items-center gap-2">
           {/* A plain GET form keeps the page server-rendered. */}
-          <form action="/admin/vivek/report" className="flex items-center gap-2">
-            <select name="m" defaultValue={month} aria-label="Month" className="h-9 border border-line2 bg-surface px-2.5 text-[13px] text-ink">
+          <form action="/admin/vivek/report" className="flex flex-wrap items-center gap-2">
+            <select name="u" defaultValue={user?.id ?? ""} aria-label="User" className="h-9 max-w-[240px] border border-line2 bg-surface px-2.5 text-[13px] text-ink">
+              <option value="">All users</option>
+              {[...reports]
+                .sort((a, b) => a.email.localeCompare(b.email))
+                .map((r) => (
+                  <option key={r.id} value={r.id}>
+                    {r.email}
+                  </option>
+                ))}
+            </select>
+            <select name="m" defaultValue={period} aria-label="Period" className="h-9 border border-line2 bg-surface px-2.5 text-[13px] text-ink">
               {months.map((m) => (
                 <option key={m} value={m}>
-                  {monthName(m)}
+                  {periodName(m)}
                 </option>
               ))}
+              <option value="all">All time</option>
             </select>
             <button type="submit" className="h-9 border border-line2 px-3 text-[13px] text-ink hover:bg-surfaceh">
               Open
@@ -169,151 +202,322 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ m
       </div>
 
       <div className="border border-line bg-surface p-6 print:border-0 print:p-0">
-        <header className="flex flex-wrap items-end justify-between gap-3 border-b-2 border-ink pb-4">
-          <div>
-            <p className="font-mono text-[10.5px] tracking-[0.14em] text-ink3 uppercase">MNHA Financials · P&amp;L report</p>
-            <h1 className="pub-display mt-1 text-[28px] leading-tight text-ink">{monthName(month)}</h1>
-            <p className="mt-1 text-[13px] text-ink2">Till {LONG.format(noon(last))}</p>
-          </div>
-          <p className="text-[11.5px] text-ink3">Made {STAMP.format(new Date(made))} IST</p>
-        </header>
-
-        <div className="keep mt-5 grid gap-px border border-line bg-line sm:grid-cols-[120px_1fr_1fr_1fr]">
-          <Row label="This month" before={totals.monthProfit} share={totals.monthShare} after={totals.monthAfter} />
-          <Row label="Till date" before={totals.tillDate} share={totals.tillShare} after={totals.tillAfter} />
-        </div>
-
-        {reports.length === 0 ? (
-          <p className="mt-8 text-center text-[13.5px] text-ink3">No account has a balance reading for this month.</p>
+        {user ? (
+          <Statement r={user} period={period} span={span} made={made} />
+        ) : uid ? (
+          <p className="py-10 text-center text-[13.5px] text-ink3">This user has no balance reading yet.</p>
         ) : (
-          <>
-            <h2 className="mt-7 mb-2 text-[14px] font-semibold text-ink">By user</h2>
-            <div className="overflow-x-auto print:overflow-visible">
-              <table className="w-full min-w-[860px] border-collapse text-left text-[12.5px] print:min-w-0">
-                <thead>
-                  <tr className="font-mono text-[10px] tracking-[0.06em] text-ink3 uppercase">
-                    <th className={th} rowSpan={2}>User</th>
-                    <th className={`${th} text-right`} rowSpan={2}>Base capital</th>
-                    <th className={`${th} border-l border-line text-center`} colSpan={3}>This month</th>
-                    <th className={`${th} border-l border-line text-center`} colSpan={3}>Till date</th>
-                  </tr>
-                  <tr className="border-b border-ink font-mono text-[10px] tracking-[0.06em] text-ink3 uppercase">
-                    <th className={`${th} border-l border-line text-right`}>Before {OUR_SHARE_PCT}%</th>
-                    <th className={`${th} text-right`}>Our {OUR_SHARE_PCT}%</th>
-                    <th className={`${th} text-right`}>After {OUR_SHARE_PCT}%</th>
-                    <th className={`${th} border-l border-line text-right`}>Before {OUR_SHARE_PCT}%</th>
-                    <th className={`${th} text-right`}>Our {OUR_SHARE_PCT}%</th>
-                    <th className={`${th} text-right`}>After {OUR_SHARE_PCT}%</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {reports.map((r) => (
-                    <tr key={r.id} className="border-b border-line align-top">
-                      <td className="max-w-[220px] px-2.5 py-2">
-                        <p className="truncate text-ink">{r.email}</p>
-                        {r.name && <p className="truncate text-[11px] text-ink3">{r.name}</p>}
-                        {r.unsettled && <p className="text-[10.5px] text-ink3">part of the month not settled yet</p>}
-                      </td>
-                      <td className={`${td} text-ink2`}>{rs(r.rec.base!.worth)}</td>
-                      <Money v={r.monthProfit} cls={`${td} border-l border-line font-semibold`} signedTone />
-                      <Money v={r.monthProfit !== null ? shareOf(r.monthProfit, OUR_SHARE_PCT) : null} cls={`${td} text-ink`} dashZero />
-                      <Money v={afterShare(r.monthProfit)} cls={td} signedTone />
-                      <Money v={r.tillDate} cls={`${td} border-l border-line font-semibold`} signedTone />
-                      <Money v={r.tillDate !== null ? shareOf(r.tillDate, OUR_SHARE_PCT) : null} cls={`${td} text-ink`} dashZero />
-                      <Money v={afterShare(r.tillDate)} cls={td} signedTone />
-                    </tr>
-                  ))}
-                </tbody>
-                <tfoot>
-                  <tr className="border-t-2 border-ink font-semibold">
-                    <td className="px-2.5 py-2 text-ink">Total</td>
-                    <td />
-                    <Money v={totals.monthProfit} cls={`${td} border-l border-line`} signedTone />
-                    <Money v={totals.monthShare} cls={`${td} text-ink`} />
-                    <Money v={totals.monthAfter} cls={td} signedTone />
-                    <Money v={totals.tillDate} cls={`${td} border-l border-line`} signedTone />
-                    <Money v={totals.tillShare} cls={`${td} text-ink`} />
-                    <Money v={totals.tillAfter} cls={td} signedTone />
-                  </tr>
-                </tfoot>
-              </table>
-            </div>
-
-            {reports
-              .filter((r) => r.month.length)
-              .map((r) => (
-                <section key={r.id} className="keep mt-7">
-                  <h3 className="text-[13.5px] font-semibold text-ink">
-                    {r.email}
-                    {r.name && <span className="ml-2 text-[12px] font-normal text-ink3">{r.name}</span>}
-                  </h3>
-                  {(r.monthMoves.out > 0 || r.monthMoves.in > 0) && (
-                    <p className="mt-0.5 text-[11.5px] text-ink3">
-                      Kept apart this month: {r.monthMoves.out > 0 && `${rs(r.monthMoves.out)} taken out`}
-                      {r.monthMoves.out > 0 && r.monthMoves.in > 0 && " · "}
-                      {r.monthMoves.in > 0 && `${rs(r.monthMoves.in)} paid in`}
-                    </p>
-                  )}
-                  <table className="mt-2 w-full border-collapse text-left text-[12px]">
-                    <thead>
-                      <tr className="border-b border-line font-mono text-[10px] tracking-[0.06em] text-ink3 uppercase">
-                        <th className={th}>Day</th>
-                        <th className={`${th} text-right`}>Start</th>
-                        <th className={`${th} text-right`}>End</th>
-                        <th className={`${th} text-right`}>Before {OUR_SHARE_PCT}%</th>
-                        <th className={`${th} text-right`}>Our {OUR_SHARE_PCT}%</th>
-                        <th className={`${th} text-right`}>After {OUR_SHARE_PCT}%</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {r.month.map((s) => (
-                        <tr key={s.start.at} className="border-b border-line">
-                          <td className="px-2.5 py-1.5 whitespace-nowrap text-ink">
-                            {stretchLabel(s)}
-                            {s.end && !s.end.settled && <span className="ml-1.5 text-[10.5px] text-ink3">not settled</span>}
-                          </td>
-                          <td className={`${td} py-1.5 text-ink2`}>{rs(s.start.worth)}</td>
-                          <td className={`${td} py-1.5 text-ink2`}>{s.end ? rs(s.end.worth) : "open"}</td>
-                          <td className={`${td} py-1.5 font-semibold ${s.profit !== null ? tone(s.profit) : "text-ink3"}`}>{s.profit !== null ? signed(s.profit) : "—"}</td>
-                          <td className={`${td} py-1.5 text-ink`}>{s.profit !== null && s.profit > 0 ? rs(shareOf(s.profit, OUR_SHARE_PCT)) : "—"}</td>
-                          <Money v={afterShare(s.profit)} cls={`${td} py-1.5`} signedTone />
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </section>
-              ))}
-          </>
+          <AllUsers reports={reports} period={period} span={span} made={made} totals={totals} />
         )}
 
         <p className="mt-8 border-t border-line pt-3 text-[10.5px] leading-relaxed text-ink3">
-          Figures are Groww&apos;s own (clear cash, margin in use, positions), read by MNHA every 15 minutes. A day&apos;s profit is
-          the account&apos;s worth after Groww settles it, less its worth before. Money taken out or paid in is kept apart. Our share
-          is {OUR_SHARE_PCT}% of profit; nothing on a loss. &quot;After {OUR_SHARE_PCT}%&quot; is the profit less our share. A stretch of days counts in the month it ends in. &quot;Not settled&quot;:
-          before Groww&apos;s overnight settlement, so it can still move a little.
+          Figures are Groww&apos;s own (clear cash, margin in use, positions), read by MNHA every 15 minutes. A day&apos;s profit is the
+          account&apos;s worth after Groww settles it, less its worth before. Money taken out or paid in is kept apart. Our share is{" "}
+          {OUR_SHARE_PCT}% of profit; nothing on a loss. &quot;After {OUR_SHARE_PCT}%&quot; is the profit less our share. Return: a day&apos;s
+          profit on the worth it started with; a period&apos;s profit on the base capital. Days run together while a position stays open
+          across them, and count in the month they end in. &quot;Not settled&quot;: before Groww&apos;s overnight settlement, so it can still
+          move a little.
         </p>
       </div>
     </main>
   );
 }
 
-/** One summary line: the profit before our share, our share, and what is left after it. */
-function Row({ label, before, share, after }: { label: string; before: number; share: number; after: number }) {
+/* ------------------------------------------------------------------ one user */
+
+function Statement({ r, period, span, made }: { r: UserReport; period: string; span: string; made: number }) {
+  const till = period !== "all";
   return (
     <>
-      <div className="flex items-center bg-surface px-4 py-3 text-[13px] font-semibold text-ink">{label}</div>
-      <Fig label={`Profit before ${OUR_SHARE_PCT}%`} value={signed(before)} cls={tone(before)} />
-      <Fig label={`Our ${OUR_SHARE_PCT}%`} value={rs(share)} />
-      <Fig label={`After ${OUR_SHARE_PCT}%`} value={signed(after)} cls={tone(after)} />
+      <header className="flex flex-wrap items-end justify-between gap-3 border-b-2 border-ink pb-4">
+        <div className="min-w-0">
+          <p className="font-mono text-[10.5px] tracking-[0.14em] text-ink3 uppercase">MNHA Financials · Account statement</p>
+          <h1 className="pub-display mt-1 text-[26px] leading-tight break-all text-ink">{r.name ?? r.email}</h1>
+          {r.name && <p className="text-[13px] text-ink2">{r.email}</p>}
+          <p className="mt-1 text-[13px] text-ink2">
+            {periodName(period)} · {span}
+          </p>
+        </div>
+        <div className="text-right">
+          <p className="font-mono text-[10px] tracking-[0.08em] text-ink3 uppercase">Base capital</p>
+          <p className="tnum text-[20px] font-semibold text-ink">{rs(r.base)}</p>
+          <p className="text-[11.5px] text-ink3">Made {STAMP.format(new Date(made))} IST</p>
+        </div>
+      </header>
+
+      <table className="keep mt-5 w-full border-collapse text-left text-[13px]">
+        <thead>
+          <tr className="border-b border-ink font-mono text-[10px] tracking-[0.06em] text-ink3 uppercase">
+            <th className={th} />
+            <th className={`${th} text-right`}>Profit before {OUR_SHARE_PCT}%</th>
+            <th className={`${th} text-right`}>Our {OUR_SHARE_PCT}%</th>
+            <th className={`${th} text-right`}>After {OUR_SHARE_PCT}%</th>
+            <th className={`${th} text-right`}>Return before {OUR_SHARE_PCT}%</th>
+            <th className={`${th} text-right`}>Return after {OUR_SHARE_PCT}%</th>
+          </tr>
+        </thead>
+        <tbody>
+          <Totals label={periodName(period)} profit={r.periodProfit} capital={r.base} />
+          {till && <Totals label="Till date" profit={r.tillDate} capital={r.base} />}
+        </tbody>
+      </table>
+
+      <h2 className="mt-7 mb-2 text-[14px] font-semibold text-ink">Day by day</h2>
+      {r.inPeriod.length === 0 ? (
+        <p className="text-[13px] text-ink3">No trading day has ended in this period yet.</p>
+      ) : (
+        <table className="w-full border-collapse text-left text-[12.5px]">
+          <thead>
+            <tr className="border-b border-ink font-mono text-[10px] tracking-[0.06em] text-ink3 uppercase">
+              <th className={th}>Date</th>
+              <th className={`${th} text-right`}>Start</th>
+              <th className={`${th} text-right`}>End</th>
+              <th className={`${th} text-right`}>Before {OUR_SHARE_PCT}%</th>
+              <th className={`${th} text-right`}>Our {OUR_SHARE_PCT}%</th>
+              <th className={`${th} text-right`}>After {OUR_SHARE_PCT}%</th>
+              <th className={`${th} text-right`}>Return before</th>
+              <th className={`${th} text-right`}>Return after</th>
+            </tr>
+          </thead>
+          <tbody>
+            {r.inPeriod.map((s) => (
+              <tr key={s.start.at} className="border-b border-line align-top">
+                <td className="px-2.5 py-2 whitespace-nowrap text-ink">
+                  {daysOf(s)}
+                  {s.from !== s.to && <p className="text-[10.5px] text-ink3">a position stayed open</p>}
+                  {s.end && !s.end.settled && <p className="text-[10.5px] text-ink3">not settled yet</p>}
+                  {(s.takenOut > 0 || s.paidIn > 0) && (
+                    <p className="text-[10.5px] text-ink3">
+                      {s.takenOut > 0 && `${rs(s.takenOut)} taken out`}
+                      {s.takenOut > 0 && s.paidIn > 0 && " · "}
+                      {s.paidIn > 0 && `${rs(s.paidIn)} paid in`} (kept apart)
+                    </p>
+                  )}
+                </td>
+                <td className={`${td} text-ink2`}>{rs(s.start.worth)}</td>
+                <td className={`${td} text-ink2`}>{s.end ? rs(s.end.worth) : "open"}</td>
+                <Money v={s.profit} cls={`${td} font-semibold`} signedTone />
+                <Money v={s.profit !== null ? shareOf(s.profit, OUR_SHARE_PCT) : null} cls={`${td} text-ink`} dashZero />
+                <Money v={afterShare(s.profit)} cls={td} signedTone />
+                <Pct v={returnOn(s.profit, s.start.worth)} />
+                <Pct v={returnOn(afterShare(s.profit), s.start.worth)} />
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+
+      {r.moves.length > 0 && (
+        <>
+          <h2 className="mt-7 mb-2 text-[14px] font-semibold text-ink">Money taken out or paid in</h2>
+          <table className="w-full border-collapse text-left text-[12.5px]">
+            <tbody>
+              {r.moves.map((m) => (
+                <tr key={m.id} className="border-b border-line">
+                  <td className="px-2.5 py-1.5 whitespace-nowrap text-ink">{DATE.format(noon(m.date))}</td>
+                  <td className={`${td} py-1.5 font-semibold ${m.kind === "out" ? "text-down" : "text-up"}`}>
+                    {m.kind === "out" ? "Taken out" : "Paid in"} {rs(m.amount)}
+                  </td>
+                  <td className="px-2.5 py-1.5 text-ink3">{m.note}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </>
+      )}
     </>
   );
 }
 
-function Fig({ label, value, cls = "text-ink" }: { label: string; value: string; cls?: string }) {
+/** One line of a statement's summary: a period's profit before and after our share, and its return. */
+function Totals({ label, profit, capital }: { label: string; profit: number | null; capital: number }) {
+  return (
+    <tr className="border-b border-line">
+      <td className="px-2.5 py-2.5 font-semibold text-ink">{label}</td>
+      <Money v={profit} cls={`${td} text-[14px] font-semibold`} signedTone />
+      <Money v={profit !== null ? shareOf(profit, OUR_SHARE_PCT) : null} cls={`${td} text-[14px] text-ink`} dashZero />
+      <Money v={afterShare(profit)} cls={`${td} text-[14px] font-semibold`} signedTone />
+      <Pct v={returnOn(profit, capital)} strong />
+      <Pct v={returnOn(afterShare(profit), capital)} strong />
+    </tr>
+  );
+}
+
+/* ------------------------------------------------------------------ all users */
+
+function AllUsers({
+  reports,
+  period,
+  span,
+  made,
+  totals,
+}: {
+  reports: UserReport[];
+  period: string;
+  span: string;
+  made: number;
+  totals: Awaited<ReturnType<typeof load>>["totals"];
+}) {
+  const till = period !== "all";
+  const group = (label: string) => (
+    <th className={`${th} border-l border-line text-center`} colSpan={3}>
+      {label}
+    </th>
+  );
+  const cols = (
+    <>
+      <th className={`${th} border-l border-line text-right`}>Before {OUR_SHARE_PCT}%</th>
+      <th className={`${th} text-right`}>Our {OUR_SHARE_PCT}%</th>
+      <th className={`${th} text-right`}>After {OUR_SHARE_PCT}% · return</th>
+    </>
+  );
+  return (
+    <>
+      <header className="flex flex-wrap items-end justify-between gap-3 border-b-2 border-ink pb-4">
+        <div>
+          <p className="font-mono text-[10.5px] tracking-[0.14em] text-ink3 uppercase">MNHA Financials · P&amp;L report</p>
+          <h1 className="pub-display mt-1 text-[28px] leading-tight text-ink">{periodName(period)}</h1>
+          <p className="mt-1 text-[13px] text-ink2">{span}</p>
+        </div>
+        <p className="text-[11.5px] text-ink3">Made {STAMP.format(new Date(made))} IST</p>
+      </header>
+
+      <div className="keep mt-5 grid gap-px border border-line bg-line sm:grid-cols-[120px_1fr_1fr_1fr]">
+        <Row label={periodName(period)} before={totals.periodProfit} share={totals.periodShare} after={totals.periodAfter} capital={totals.base} />
+        {till && <Row label="Till date" before={totals.tillDate} share={totals.tillShare} after={totals.tillAfter} capital={totals.base} />}
+      </div>
+
+      {reports.length === 0 ? (
+        <p className="mt-8 text-center text-[13.5px] text-ink3">No account has a balance reading for this period.</p>
+      ) : (
+        <>
+          <h2 className="mt-7 mb-2 text-[14px] font-semibold text-ink">By user</h2>
+          <div className="overflow-x-auto print:overflow-visible">
+            <table className="w-full min-w-[880px] border-collapse text-left text-[12.5px] print:min-w-0">
+              <thead>
+                <tr className="font-mono text-[10px] tracking-[0.06em] text-ink3 uppercase">
+                  <th className={th} rowSpan={2}>
+                    User
+                  </th>
+                  <th className={`${th} text-right`} rowSpan={2}>
+                    Base capital
+                  </th>
+                  {group(periodName(period))}
+                  {till && group("Till date")}
+                </tr>
+                <tr className="border-b border-ink font-mono text-[10px] tracking-[0.06em] text-ink3 uppercase">
+                  {cols}
+                  {till && cols}
+                </tr>
+              </thead>
+              <tbody>
+                {reports.map((r) => (
+                  <tr key={r.id} className="border-b border-line align-top">
+                    <td className="max-w-[220px] px-2.5 py-2">
+                      <Link href={`/admin/vivek/report?u=${encodeURIComponent(r.id)}&m=${period}`} className="block truncate text-ink underline decoration-line2 underline-offset-4 hover:decoration-ink print:no-underline">
+                        {r.email}
+                      </Link>
+                      {r.name && <p className="truncate text-[11px] text-ink3">{r.name}</p>}
+                      {r.unsettled && <p className="text-[10.5px] text-ink3">part not settled yet</p>}
+                    </td>
+                    <td className={`${td} text-ink2`}>{rs(r.base)}</td>
+                    <Three profit={r.periodProfit} capital={r.base} />
+                    {till && <Three profit={r.tillDate} capital={r.base} />}
+                  </tr>
+                ))}
+              </tbody>
+              <tfoot>
+                <tr className="border-t-2 border-ink font-semibold">
+                  <td className="px-2.5 py-2 text-ink">Total</td>
+                  <td className={`${td} text-ink2`}>{rs(totals.base)}</td>
+                  <Three profit={totals.periodProfit} capital={totals.base} share={totals.periodShare} after={totals.periodAfter} />
+                  {till && <Three profit={totals.tillDate} capital={totals.base} share={totals.tillShare} after={totals.tillAfter} />}
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+
+          {reports
+            .filter((r) => r.inPeriod.length)
+            .map((r) => (
+              <section key={r.id} className="keep mt-7">
+                <h3 className="text-[13.5px] font-semibold text-ink">
+                  {r.email}
+                  {r.name && <span className="ml-2 text-[12px] font-normal text-ink3">{r.name}</span>}
+                </h3>
+                <table className="mt-2 w-full border-collapse text-left text-[12px]">
+                  <thead>
+                    <tr className="border-b border-line font-mono text-[10px] tracking-[0.06em] text-ink3 uppercase">
+                      <th className={th}>Date</th>
+                      <th className={`${th} text-right`}>Start</th>
+                      <th className={`${th} text-right`}>End</th>
+                      <th className={`${th} text-right`}>Before {OUR_SHARE_PCT}%</th>
+                      <th className={`${th} text-right`}>Our {OUR_SHARE_PCT}%</th>
+                      <th className={`${th} text-right`}>After {OUR_SHARE_PCT}%</th>
+                      <th className={`${th} text-right`}>Return after</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {r.inPeriod.map((s) => (
+                      <tr key={s.start.at} className="border-b border-line">
+                        <td className="px-2.5 py-1.5 whitespace-nowrap text-ink">
+                          {daysOf(s)}
+                          {s.end && !s.end.settled && <span className="ml-1.5 text-[10.5px] text-ink3">not settled</span>}
+                        </td>
+                        <td className={`${td} py-1.5 text-ink2`}>{rs(s.start.worth)}</td>
+                        <td className={`${td} py-1.5 text-ink2`}>{s.end ? rs(s.end.worth) : "open"}</td>
+                        <Money v={s.profit} cls={`${td} py-1.5 font-semibold`} signedTone />
+                        <Money v={s.profit !== null ? shareOf(s.profit, OUR_SHARE_PCT) : null} cls={`${td} py-1.5 text-ink`} dashZero />
+                        <Money v={afterShare(s.profit)} cls={`${td} py-1.5`} signedTone />
+                        <Pct v={returnOn(afterShare(s.profit), s.start.worth)} />
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </section>
+            ))}
+        </>
+      )}
+    </>
+  );
+}
+
+/** Before, our share, after (with its return on the capital), for one user or the total. */
+function Three({ profit, capital, share, after }: { profit: number | null; capital: number; share?: number; after?: number }) {
+  const s = share ?? (profit !== null ? shareOf(profit, OUR_SHARE_PCT) : null);
+  const a = after ?? afterShare(profit);
+  const ret = returnOn(a, capital);
+  return (
+    <>
+      <Money v={profit} cls={`${td} border-l border-line font-semibold`} signedTone />
+      <Money v={s} cls={`${td} text-ink`} dashZero={share === undefined} />
+      <td className={`${td} ${a !== null ? tone(a) : "text-ink3"}`}>
+        {a !== null ? signed(a) : "—"}
+        {ret !== null && <span className="block text-[10.5px] font-normal text-ink3">{pct(ret)}</span>}
+      </td>
+    </>
+  );
+}
+
+/** One summary line: the profit before our share, our share, and what is left after it (with its return). */
+function Row({ label, before, share, after, capital }: { label: string; before: number; share: number; after: number; capital: number }) {
+  const ret = returnOn(after, capital);
+  return (
+    <>
+      <div className="flex items-center bg-surface px-4 py-3 text-[13px] font-semibold text-ink">{label}</div>
+      <Fig label={`Profit before ${OUR_SHARE_PCT}%`} value={signed(before)} cls={tone(before)} sub={returnOn(before, capital) !== null ? `${pct(returnOn(before, capital)!)} return` : undefined} />
+      <Fig label={`Our ${OUR_SHARE_PCT}%`} value={rs(share)} />
+      <Fig label={`After ${OUR_SHARE_PCT}%`} value={signed(after)} cls={tone(after)} sub={ret !== null ? `${pct(ret)} return` : undefined} />
+    </>
+  );
+}
+
+function Fig({ label, value, cls = "text-ink", sub }: { label: string; value: string; cls?: string; sub?: string }) {
   return (
     <div className="bg-surface px-4 py-3">
       <p className="font-mono text-[10px] tracking-[0.08em] text-ink3 uppercase">{label}</p>
       <p className={`tnum mt-1.5 text-[18px] leading-none font-semibold ${cls}`}>{value}</p>
+      {sub && <p className="tnum mt-1 text-[11px] text-ink3">{sub}</p>}
     </div>
   );
 }
@@ -322,4 +526,10 @@ function Fig({ label, value, cls = "text-ink" }: { label: string; value: string;
 function Money({ v, cls, signedTone = false, dashZero = false }: { v: number | null; cls: string; signedTone?: boolean; dashZero?: boolean }) {
   if (v === null || (dashZero && v === 0)) return <td className={`${cls} text-ink3`}>—</td>;
   return <td className={`${cls} ${signedTone ? tone(v) : ""}`}>{signedTone ? signed(v) : rs(v)}</td>;
+}
+
+/** One percentage cell, coloured by sign. */
+function Pct({ v, strong = false }: { v: number | null; strong?: boolean }) {
+  if (v === null) return <td className={`${td} text-ink3`}>—</td>;
+  return <td className={`${td} ${tone(v)} ${strong ? "text-[14px] font-semibold" : ""}`}>{pct(v)}</td>;
 }
