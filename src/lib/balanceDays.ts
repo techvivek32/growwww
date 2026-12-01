@@ -112,7 +112,8 @@ export interface Stretch {
   end: Point | null;
   paidIn: number;
   takenOut: number;
-  /** end − start − paid in + taken out; null while open. */
+  /** end − start − paid in; null while open. Money taken out is not added back: it comes out of the
+   *  account's worth, so the base capital must be made good first (the owner's rule, 1 Dec 2026). */
   profit: number | null;
 }
 
@@ -126,7 +127,8 @@ export interface AccountRecord {
   /** Money moves between the base and the latest worth. */
   paidIn: number;
   takenOut: number;
-  /** latest − base − paid in + taken out: the profit above the base capital. */
+  /** latest − base − paid in: what the account really has above its base capital (money taken out is not
+   *  added back). */
   profit: number | null;
   /** True when something is open right now (the latest reading), so `latest` is from before it. */
   openNow: boolean;
@@ -186,7 +188,7 @@ export function accountRecord(rows: BalanceRow[], moves: MoneyMove[], now = Date
       const b = boundary(i);
       if (!b) continue; // still open across this boundary: the days run together
       const mv = sumMoves(moves, start.at, b.at);
-      stretches.push({ from, to: dates[i - 1], start, end: b, ...mv, profit: round2(b.worth - start.worth - mv.paidIn + mv.takenOut) });
+      stretches.push({ from, to: dates[i - 1], start, end: b, ...mv, profit: round2(b.worth - start.worth - mv.paidIn) });
       from = dates[i];
       start = b;
     }
@@ -199,11 +201,11 @@ export function accountRecord(rows: BalanceRow[], moves: MoneyMove[], now = Date
       start,
       end: tail,
       ...mv,
-      profit: tail ? round2(tail.worth - start.worth - mv.paidIn + mv.takenOut) : null,
+      profit: tail ? round2(tail.worth - start.worth - mv.paidIn) : null,
     });
   }
   const mv = sumMoves(moves, base.at, latest.at);
-  return { base, stretches, latest, ...mv, profit: round2(latest.worth - base.worth - mv.paidIn + mv.takenOut), openNow };
+  return { base, stretches, latest, ...mv, profit: round2(latest.worth - base.worth - mv.paidIn), openNow };
 }
 
 /** The owner's share of a profit: `pct` of it, nothing on a loss. */

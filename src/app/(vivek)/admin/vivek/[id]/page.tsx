@@ -115,7 +115,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                 <Fig label="Money moves">
                   {rec.takenOut > 0 && <p className="tnum text-[14px] text-ink">Taken out {rs(rec.takenOut)}</p>}
                   {rec.paidIn > 0 && <p className="tnum text-[14px] text-ink">Paid in {rs(rec.paidIn)}</p>}
-                  <p className="mt-0.5 text-[11.5px] text-ink3">Not profit or loss: kept apart.</p>
+                  <p className="mt-0.5 text-[11.5px] text-ink3">Money paid in is not profit. Money taken out lowers the account: it is made good before we share.</p>
                 </Fig>
               )}
               <Fig label="Profit above base">
@@ -166,7 +166,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                                 {s.takenOut > 0 && `${rs(s.takenOut)} taken out`}
                                 {s.takenOut > 0 && s.paidIn > 0 && " · "}
                                 {s.paidIn > 0 && `${rs(s.paidIn)} paid in`}
-                                {" kept apart"}
+                                {" (taken out lowers the account; paid in is not profit)"}
                               </p>
                             )}
                           </td>
