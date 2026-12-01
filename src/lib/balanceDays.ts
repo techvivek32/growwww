@@ -225,3 +225,22 @@ export function stretchLabel(s: Pick<Stretch, "from" | "to">): string {
 
 /** The collection row key of a stretch: "<userId>:<start of the stretch, ms>". */
 export const stretchKey = (userId: string, s: Pick<Stretch, "start">) => `${userId}:${s.start.at}`;
+
+/**
+ * Our share stretch by stretch (the owner's rule, 1 Dec 2026): a loss is first made good up to the base
+ * capital, and only what then goes above it is shared. In effect a high-water mark that starts at the base:
+ * profit that only wins back a loss is never shared, and profit already shared once is never shared again.
+ * Oldest first, aligned with `stretches`; a stretch still open owes nothing yet. Their sum is our share of
+ * the highest the account has been above its base.
+ */
+export function stretchDues(stretches: Stretch[], pct = OUR_SHARE_PCT): number[] {
+  let cum = 0;
+  let peak = 0;
+  return stretches.map((s) => {
+    if (s.profit === null) return 0;
+    cum = round2(cum + s.profit);
+    const due = shareOf(cum - peak, pct);
+    peak = Math.max(peak, cum);
+    return due;
+  });
+}

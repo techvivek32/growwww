@@ -14,7 +14,7 @@ const path = require("node:path");
 const { createJiti } = require("jiti");
 
 const jiti = createJiti(__filename, { alias: { "@": path.join(__dirname, "..", "src") } });
-const { accountRecord, istDate, shareOf, windowOf, worth } = jiti(path.join(__dirname, "..", "src", "lib", "balanceDays.ts"));
+const { accountRecord, istDate, shareOf, stretchDues, windowOf, worth } = jiti(path.join(__dirname, "..", "src", "lib", "balanceDays.ts"));
 
 const at = (iso) => Date.parse(`${iso}+05:30`); // an IST wall-clock time
 const row = (iso, cash, used, realised, pending, open, why = "watch") => ({ userId: "u1", at: at(iso), why, cash, used, realised, pending, open });
@@ -125,6 +125,17 @@ test("share: 40% of a profit, nothing on a loss or nothing known", () => {
   assert.equal(shareOf(1000, 40), 400);
   assert.equal(shareOf(-1000, 40), 0);
   assert.equal(shareOf(null, 40), 0);
+});
+
+test("a loss is made good up to the base first; profit already shared is not shared again", () => {
+  const st = (profit) => ({ profit });
+  // +10,000 (share 4,000); −10,000 (back to the base: nothing); +6,000 (6,000 above the base, but below the
+  // 10,000 already shared: nothing); +7,000 (13,000, so 3,000 above what was shared: 1,200)
+  assert.deepEqual(stretchDues([st(10000), st(-10000), st(6000), st(7000)], 40), [4000, 0, 0, 1200]);
+  // a loss first: −5,000 then +8,000 → only the 3,000 above the base is shared
+  assert.deepEqual(stretchDues([st(-5000), st(8000)], 40), [0, 1200]);
+  // an open stretch owes nothing
+  assert.deepEqual(stretchDues([st(1000), st(null)], 40), [400, 0]);
 });
 
 test("no readings: nothing", () => {

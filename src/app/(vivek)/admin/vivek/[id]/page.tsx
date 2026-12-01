@@ -6,7 +6,7 @@ import { isReservedId } from "@/lib/auth";
 import { Card } from "@/components/ui";
 import { listUsers } from "@/lib/users";
 import { kycNames } from "@/lib/kyc";
-import { accountRecord, balanceRows, istDate, OUR_SHARE_PCT, shareOf, stretchLabel, type Point } from "@/lib/balances";
+import { accountRecord, balanceRows, istDate, OUR_SHARE_PCT, stretchDues, stretchLabel, type Point } from "@/lib/balances";
 import { listMoves } from "@/lib/moneyMoves";
 import { vivekRemoveMove } from "../actions";
 import MoveForm from "./MoveForm";
@@ -62,6 +62,10 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   const data = await load(id);
   if (!data) notFound();
   const { user, name, rec, moves, linked, hasRows, today } = data;
+  // A loss is first made good up to the base capital; only what goes above it is shared (lib/balanceDays).
+  const dueList = stretchDues(rec.stretches, OUR_PCT);
+  const dueOf = new Map(rec.stretches.map((s, i) => [s, dueList[i]]));
+  const totalDue = Math.round(dueList.reduce((t, d) => t + d, 0) * 100) / 100;
   const stretches = [...rec.stretches].reverse();
 
   return (
@@ -118,7 +122,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                 <p className={`tnum text-[22px] font-semibold ${rec.profit !== null ? tone(rec.profit) : "text-ink3"}`}>{rec.profit !== null ? signed(rec.profit) : "—"}</p>
               </Fig>
               <Fig label={`Our ${OUR_PCT}%`} last>
-                <p className="tnum text-[22px] font-semibold text-ink">{rec.profit !== null ? rs(shareOf(rec.profit, OUR_PCT)) : "—"}</p>
+                <p className="tnum text-[22px] font-semibold text-ink">{rec.profit !== null ? rs(totalDue) : "—"}</p>
               </Fig>
             </Card>
           </aside>
@@ -166,7 +170,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                               </p>
                             )}
                           </td>
-                          <td className="tnum px-4 py-2.5 text-right text-[12.5px] whitespace-nowrap text-ink">{s.profit !== null && s.profit > 0 ? rs(shareOf(s.profit, OUR_PCT)) : "—"}</td>
+                          <td className="tnum px-4 py-2.5 text-right text-[12.5px] whitespace-nowrap text-ink">{dueOf.get(s) ? rs(dueOf.get(s) as number) : "—"}</td>
                         </tr>
                       ))}
                     </tbody>

@@ -5,7 +5,7 @@ import { Card, Pill } from "@/components/ui";
 import { listUsers } from "@/lib/users";
 import { orderStatsByUser } from "@/lib/ledger";
 import { kycNames } from "@/lib/kyc";
-import { accountRecord, balanceRowsByUser, OUR_SHARE_PCT, shareOf, stretchKey, stretchLabel } from "@/lib/balances";
+import { accountRecord, balanceRowsByUser, OUR_SHARE_PCT, stretchDues, stretchKey, stretchLabel } from "@/lib/balances";
 import { listMoves } from "@/lib/moneyMoves";
 import { collectionCc, listSent } from "@/lib/collectionMail";
 import SendMailButton from "./SendMailButton";
@@ -102,6 +102,8 @@ async function collection(users: { id: string; email: string }[], view: View): P
     if (!rows?.length) continue;
     const rec = accountRecord(rows, moves.filter((m) => m.userId === u.id), now);
     if (!rec.base) continue;
+    // A loss is first made good up to the base capital; only what goes above it is shared (lib/balanceDays).
+    const dues = stretchDues(rec.stretches, OUR_PCT);
     if (view === "all") {
       out.push({
         key: u.id,
@@ -109,23 +111,24 @@ async function collection(users: { id: string; email: string }[], view: View): P
         userId: u.id,
         email: u.email,
         profit: rec.profit,
-        share: shareOf(rec.profit, OUR_PCT),
+        share: round2(dues.reduce((t, d) => t + d, 0)),
         settled: !rec.openNow && Boolean(rec.latest?.settled),
         base: rec.base.worth,
         worth: rec.latest?.worth,
         sortKey: "",
       });
     } else if (view === "daily") {
-      for (const s of rec.stretches) {
+      for (const [i, s] of rec.stretches.entries()) {
         const key = stretchKey(u.id, s);
         const at = lastSent.get(key);
-        out.push({ key, label: stretchLabel(s), userId: u.id, email: u.email, profit: s.profit, share: shareOf(s.profit, OUR_PCT), settled: Boolean(s.end?.settled), sortKey: s.to, sentAt: at ? SENT_AT.format(new Date(at)) : null });
+        out.push({ key, label: stretchLabel(s), userId: u.id, email: u.email, profit: s.profit, share: dues[i], settled: Boolean(s.end?.settled), sortKey: s.to, sentAt: at ? SENT_AT.format(new Date(at)) : null });
       }
     } else {
-      const months = new Map<string, { profit: number; settled: boolean; any: boolean }>();
-      for (const s of rec.stretches) {
+      const months = new Map<string, { profit: number; due: number; settled: boolean; any: boolean }>();
+      for (const [i, s] of rec.stretches.entries()) {
         const m = s.to.slice(0, 7);
-        const cur = months.get(m) ?? { profit: 0, settled: true, any: false };
+        const cur = months.get(m) ?? { profit: 0, due: 0, settled: true, any: false };
+        cur.due = round2(cur.due + dues[i]);
         if (s.profit !== null) {
           cur.profit = round2(cur.profit + s.profit);
           cur.any = true;
@@ -135,7 +138,7 @@ async function collection(users: { id: string; email: string }[], view: View): P
       }
       for (const [m, v] of months) {
         const profit = v.any ? v.profit : null;
-        out.push({ key: `${u.id}:${m}`, label: MONTH.format(noon(`${m}-15`)), userId: u.id, email: u.email, profit, share: shareOf(profit, OUR_PCT), settled: v.settled, sortKey: m });
+        out.push({ key: `${u.id}:${m}`, label: MONTH.format(noon(`${m}-15`)), userId: u.id, email: u.email, profit, share: v.due, settled: v.settled, sortKey: m });
       }
     }
   }
@@ -285,7 +288,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
             <h2 id="collection" className="pub-display mb-1 text-[28px] leading-none text-ink sm:text-[32px]">
               Today collection
             </h2>
-            <p className="text-[13px] text-ink3">What to collect: {OUR_PCT}% of each user&apos;s profit above their base capital.</p>
+            <p className="text-[13px] text-ink3">What to collect: {OUR_PCT}% of what each account makes above its base capital. A loss is made good first.</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <Link href="/admin/vivek/report" className="inline-flex h-9 items-center border border-line2 px-3.5 text-[13px] font-medium text-ink transition-colors hover:bg-surfaceh">
