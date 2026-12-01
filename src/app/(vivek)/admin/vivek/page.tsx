@@ -291,6 +291,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
             <p className="text-[13px] text-ink3">What to collect: {OUR_PCT}% of what each account makes above its base capital. A loss is made good first.</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
+            <Link href="/admin/vivek/bill" className="inline-flex h-9 items-center border border-line2 px-3.5 text-[13px] font-medium text-ink transition-colors hover:bg-surfaceh">
+              Bill PDF
+            </Link>
             <Link href="/admin/vivek/report" className="inline-flex h-9 items-center border border-line2 px-3.5 text-[13px] font-medium text-ink transition-colors hover:bg-surfaceh">
               Monthly report
             </Link>
