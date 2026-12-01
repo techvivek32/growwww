@@ -3,6 +3,7 @@ import Link from "next/link";
 import { requireAdminPage } from "@/lib/access";
 import { liveSummary, dayToIso, type LivexDay, type LivexLeg, type Sl05Trade } from "@/lib/research";
 import PrintButton from "@/components/PrintButton";
+import { monthLabel } from "@/lib/paperMonth";
 
 export const metadata: Metadata = { title: "Daily report · Paper trading · MNHA Financials" };
 export const dynamic = "force-dynamic";
@@ -286,14 +287,13 @@ export default async function PaperReportPage({ searchParams }: { searchParams: 
           )}
         </section>
 
-        <section className="mt-6 grid grid-cols-2 gap-3 text-[12.5px] sm:grid-cols-3">
+        <section className="mt-6 grid grid-cols-2 gap-3 text-[12.5px]">
+          {/* the month of this report only (the owner's request, 1 Dec 2026: each month counts afresh) */}
           <div>
-            <p className="font-mono text-[10px] tracking-[0.08em] text-ink3 uppercase">Record to date (Book A)</p>
-            <p className={`tnum mt-0.5 font-semibold ${r.net_rs >= 0 ? "text-up" : "text-down"}`}>{inr(r.net_rs)} · {r.pct_of_book >= 0 ? "+" : "−"}{Math.abs(r.pct_of_book).toFixed(2)}%</p>
-          </div>
-          <div>
-            <p className="font-mono text-[10px] tracking-[0.08em] text-ink3 uppercase">This month ({monthKey})</p>
-            <p className="tnum mt-0.5 font-semibold text-ink">{monthPct == null ? "—" : `${monthPct >= 0 ? "+" : "−"}${Math.abs(monthPct).toFixed(2)}%`}</p>
+            <p className="font-mono text-[10px] tracking-[0.08em] text-ink3 uppercase">Book A · {monthLabel(monthKey)}</p>
+            <p className={`tnum mt-0.5 font-semibold ${(monthPct ?? 0) >= 0 ? "text-up" : "text-down"}`}>
+              {monthPct == null ? "—" : `${inr((monthPct / 100) * book)} · ${monthPct >= 0 ? "+" : "−"}${Math.abs(monthPct).toFixed(2)}%`}
+            </p>
           </div>
           <div>
             <p className="font-mono text-[10px] tracking-[0.08em] text-ink3 uppercase">Report generated</p>

@@ -4,6 +4,7 @@ import { Card, CardHead, Pill, StatTile } from "@/components/ui";
 import { AGREEMENT_VERSION, INVITE_TO_SIGN, isAcceptedVersion } from "@/lib/consent";
 import { holidayListNotice } from "@/lib/market";
 import type { LiveSummary } from "@/lib/research";
+import { istMonth, monthBooks, monthLabel } from "@/lib/paperMonth";
 import type { AdminData } from "./sections";
 
 /**
@@ -200,13 +201,16 @@ export function Money({ d }: { d: AdminData }) {
 /* ------------------------------------------------------------ paper book */
 export function PaperSnapshot({ live }: { live: { kind: "ok"; data: LiveSummary } | { kind: "unconfigured" } | { kind: "error"; message: string } }) {
   const r = live.kind === "ok" ? live.data.livex : null;
-  const ab = live.kind === "ok" ? live.data.all_books : undefined;
+  // this month only (the owner's request, 1 Dec 2026: count from the new month, on the dashboard and everywhere)
+  const month = istMonth();
+  const ab = live.kind === "ok" && live.data.all_books ? monthBooks(live.data.all_books, live.data.manual, month) : undefined;
   const t = r?.today ?? null;
   const mark = r?.mark ?? null;
   // every paper book together, as on /admin/paper; Book A's own figures only when the box cannot total them
-  const net = ab ? ab.net_rs : (r?.net_rs ?? 0);
-  const winRate = ab ? ab.win_rate : (r?.day_win_rate ?? null);
-  const worst = ab ? ab.worst_day_rs : (r?.worst_day_rs ?? null);
+  const bookAPct = r?.per_month_pct?.[month] ?? 0;
+  const net = ab ? ab.net_rs : (bookAPct / 100) * (live.kind === "ok" ? live.data.book : 500_000);
+  const winRate = ab ? ab.win_rate : null;
+  const worst = ab ? ab.worst_day_rs : null;
   // the mark is live only on a traded day that has not settled; a settled or skipped day shows no running figure
   const liveMark = mark && t && t.status !== "settled" && !t.skip ? mark : null;
   const todayNet = t ? (r?.trades ?? []).filter((x) => x.day === t.day).reduce((a, x) => a + x.net, 0) : 0;
@@ -223,12 +227,12 @@ export function PaperSnapshot({ live }: { live: { kind: "ok"; data: LiveSummary 
       {r && (
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
           <div>
-            <p className={eyebrow}>{ab ? "Net so far · all books" : "Net so far"}</p>
+            <p className={eyebrow}>{ab ? `Net · ${monthLabel(month)} · all books` : `Net · ${monthLabel(month)} · Book A`}</p>
             <p className={`tnum mt-1 text-[20px] font-semibold ${net >= 0 ? "text-up" : "text-down"}`}>{inr(net)}</p>
             <p className="text-[11.5px] text-ink3">
               {ab
                 ? `Book A ${inr(ab.book_a_rs)} · Active ${inr(ab.active_rs ?? 0)} · Manual ${inr(ab.manual_rs ?? 0)} · ${ab.sessions} sessions`
-                : `${pct(r.pct_of_book)} of ₹5 lakh · ${Object.keys(r.sessions).length ? `${r.sessions.settled ?? 0} settled` : "—"}`}
+                : `${pct(bookAPct)} of ₹5 lakh this month`}
             </p>
           </div>
           <div>
@@ -258,7 +262,7 @@ export function PaperSnapshot({ live }: { live: { kind: "ok"; data: LiveSummary 
             </p>
           </div>
           <div>
-            <p className={eyebrow}>Winning days</p>
+            <p className={eyebrow}>Winning days · this month</p>
             <p className="tnum mt-1 text-[15px] font-semibold text-ink">{winRate == null ? "—" : `${Math.round(winRate * 100)}%`}</p>
             <p className="text-[11.5px] text-ink3">worst day {worst == null ? "—" : inr(worst)}</p>
           </div>

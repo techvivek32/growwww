@@ -4,6 +4,7 @@ import Link from "next/link";
 import { requireAdminPage } from "@/lib/access";
 import { liveSummary, dayToIso, type LiveLeg, type LiveSummary, type LivexDay, type LivexLeg, type LivexMark, type LivexReport, type ManualTrade } from "@/lib/research";
 import { Card, CardHead, Pill, StatTile } from "@/components/ui";
+import { monthBooks, monthLabel, monthsWithData, pickMonth } from "@/lib/paperMonth";
 
 export const metadata: Metadata = { title: "Paper trading · MNHA Financials" };
 export const dynamic = "force-dynamic";
@@ -45,10 +46,13 @@ function statusOf(d: LivexDay, live?: { legs: LiveLeg[] | null; covered: boolean
  */
 const PER_PAGE = 10;
 
-export default async function PaperPage({ searchParams }: { searchParams: Promise<{ page?: string }> }) {
+export default async function PaperPage({ searchParams }: { searchParams: Promise<{ page?: string; m?: string }> }) {
   await requireAdminPage();
   const state = await liveSummary();
-  const page = Math.max(1, Number((await searchParams).page ?? 1) || 1);
+  const sp = await searchParams;
+  const page = Math.max(1, Number(sp.page ?? 1) || 1);
+  // The figures count one calendar month, the current one by default (the owner's request, 1 Dec 2026); ?m=all for all time.
+  const month = pickMonth(typeof sp.m === "string" ? sp.m : undefined);
 
   return (
     <div className="space-y-6">
@@ -81,7 +85,7 @@ export default async function PaperPage({ searchParams }: { searchParams: Promis
           <CardHead title="Research box unreachable" sub={state.message} />
         </Card>
       )}
-      {state.kind === "ok" && <Body data={state.data} page={page} />}
+      {state.kind === "ok" && <Body data={state.data} page={page} month={month} />}
     </div>
   );
 }
@@ -225,7 +229,7 @@ function LiveNow({ mark, marks, today, events }: { mark: LivexMark | null; marks
   );
 }
 
-function Body({ data, page }: { data: LiveSummary; page: number }) {
+function Body({ data, page, month }: { data: LiveSummary; page: number; month: string }) {
   const r = data.livex;
   const book = data.book;
   if (!r) {
@@ -236,7 +240,7 @@ function Body({ data, page }: { data: LiveSummary; page: number }) {
     );
   }
   const today = r.today;
-  const days = [...r.days_all].sort((a, b) => b.day - a.day);
+  const everyDay = [...r.days_all].sort((a, b) => b.day - a.day);
   const netByDay = new Map<number, number>();
   for (const t of r.trades) netByDay.set(t.day, (netByDay.get(t.day) ?? 0) + t.net);
   const legsByDay = new Map<number, LivexLeg[]>();
@@ -247,33 +251,62 @@ function Body({ data, page }: { data: LiveSummary; page: number }) {
   // days with only active/manual trades (no Book A record) still get a row
   for (const iso of manualByDay.keys()) {
     const n = Math.round((new Date(iso).getTime() - Date.UTC(1970, 0, 1)) / 86_400_000);
-    if (!days.some((d) => d.day === n)) days.push({ day: n, status: "no_session", skip: 0, pick: null, pick_px: null, pick_ltp: null, flip: null, flip_symbol: null, flip_px: null, decided_at: null, settled_at: null });
+    if (!everyDay.some((d) => d.day === n)) everyDay.push({ day: n, status: "no_session", skip: 0, pick: null, pick_px: null, pick_ltp: null, flip: null, flip_symbol: null, flip_px: null, decided_at: null, settled_at: null });
   }
-  days.sort((a, b) => b.day - a.day);
+  everyDay.sort((a, b) => b.day - a.day);
+  const months = monthsWithData(data.all_books, everyDay.map((d) => dayToIso(d.day)));
+  // only the selected month's sessions are listed and counted ("all": every session)
+  const inMonth = (day: number) => month === "all" || dayToIso(day).startsWith(month);
+  const days = everyDay.filter((d) => inMonth(d.day));
   const settled = days.filter((d) => d.status === "settled").length;
+  const skipDays = days.filter((d) => d.skip).length;
+  const flipDays = days.filter((d) => d.status === "settled" && d.flip).length;
   const pages = Math.max(1, Math.ceil(days.length / PER_PAGE));
   const cur = Math.min(page, pages);
-  const tone = r.net_rs > 0 ? "up" : r.net_rs < 0 ? "down" : "neutral";
-  const ab = data.all_books;
+  const ab = data.all_books ? monthBooks(data.all_books, data.manual, month) : undefined;
+  // Book A alone (when the box cannot total the books): its month figure, or its all-time record for "all"
+  const bookAPct = month === "all" ? r.pct_of_book : (r.per_month_pct[month] ?? 0);
+  const bookANet = month === "all" ? r.net_rs : (bookAPct / 100) * book;
+  const tone = bookANet > 0 ? "up" : bookANet < 0 ? "down" : "neutral";
+  // Book A's own day figures for the month (finished days: settled, or a skip at ₹0), oldest first
+  const finA = days.filter((d) => d.status === "settled" || (d.skip && d.status !== "no_session")).map((d) => netByDay.get(d.day) ?? 0).reverse();
+  let eqA = 0, peakA = 0, fallA = 0;
+  for (const v of finA) { eqA += v; peakA = Math.max(peakA, eqA); fallA = Math.max(fallA, peakA - eqA); }
+  const winA = finA.length ? finA.filter((v) => v > 0).length / finA.length : null;
+  const worstA = finA.length ? Math.min(...finA) : null;
+  const mLabel = monthLabel(month);
+  const mq = month === "all" ? "m=all" : `m=${month}`;
 
   return (
     <>
+      <div className="flex flex-wrap items-center gap-2 text-[12.5px]">
+        <span className="text-ink3">Figures for:</span>
+        {[...months, "all"].map((m) => (
+          <Link
+            key={m}
+            href={`/admin/paper?m=${m}`}
+            className={`rounded-md border px-2.5 py-1 ${m === month ? "border-ink bg-ink font-semibold text-surface" : "border-line2 text-ink2 hover:bg-surfaceh"}`}
+          >
+            {m === "all" ? "All time" : monthLabel(m)}
+          </Link>
+        ))}
+      </div>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
         {ab ? (
           <>
-            <StatTile label="Net so far · all books" value={inr(ab.net_rs)} sub={`Book A ${inr(ab.book_a_rs)} · Active (auto) ${inr(ab.active_rs ?? 0)} · Manual (admin) ${inr(ab.manual_rs ?? 0)}${ab.today_open_day ? " · today's closed trades included" : ""}`} tone={ab.net_rs > 0 ? "up" : ab.net_rs < 0 ? "down" : "neutral"} />
-            <StatTile label="Sessions" value={String(ab.sessions)} sub={`finished · ${r.skip_days} skipped · ${r.flip_days} flipped${r.admin_days ? ` · ${r.admin_days} by admin` : ""} · ${ab.active_trades ?? 0} active (auto) · ${ab.manual_trades ?? 0} manual (admin) trades${ab.open_trades ? ` · ${ab.open_trades} open` : ""}`} />
+            <StatTile label={`Net · ${mLabel} · all books`} value={inr(ab.net_rs)} sub={`Book A ${inr(ab.book_a_rs)} · Active (auto) ${inr(ab.active_rs ?? 0)} · Manual (admin) ${inr(ab.manual_rs ?? 0)}${ab.today_open_day ? " · today's closed trades included" : ""}`} tone={ab.net_rs > 0 ? "up" : ab.net_rs < 0 ? "down" : "neutral"} />
+            <StatTile label="Sessions" value={String(ab.sessions)} sub={`finished · ${skipDays} skipped · ${flipDays} flipped · ${ab.active_trades ?? 0} active (auto) · ${ab.manual_trades ?? 0} manual (admin) trades${ab.open_trades ? ` · ${ab.open_trades} open` : ""}`} />
             <StatTile label="Winning days" value={ab.win_rate == null ? "—" : `${Math.round(ab.win_rate * 100)}%`} sub="all books together" />
             <StatTile label="Worst day" value={ab.worst_day_rs == null ? "—" : inr(ab.worst_day_rs)} tone={ab.worst_day_rs != null && ab.worst_day_rs < 0 ? "down" : "neutral"} sub="all books together" />
             <StatTile label="Largest fall" value={ab.max_fall_rs == null ? "—" : inr(-ab.max_fall_rs)} sub="from the running peak, all books" />
           </>
         ) : (
           <>
-            <StatTile label="Net so far" value={inr(r.net_rs)} sub={`${pct(r.pct_of_book)} of ₹${(book / 1e5).toFixed(0)} lakh`} tone={tone} />
-            <StatTile label="Sessions" value={String(settled)} sub={`${r.skip_days} skipped · ${r.flip_days} flipped`} />
-            <StatTile label="Winning days" value={r.day_win_rate == null ? "—" : `${Math.round(r.day_win_rate * 100)}%`} />
-            <StatTile label="Worst day" value={r.worst_day_rs == null ? "—" : inr(r.worst_day_rs)} tone={r.worst_day_rs && r.worst_day_rs < 0 ? "down" : "neutral"} />
-            <StatTile label="Largest fall" value={r.max_fall_rs == null ? "—" : inr(-(r.max_fall_rs ?? 0))} sub="from the running peak" />
+            <StatTile label={`Net · ${mLabel} · Book A`} value={inr(bookANet)} sub={`${pct(bookAPct)} of ₹${(book / 1e5).toFixed(0)} lakh`} tone={tone} />
+            <StatTile label="Sessions" value={String(settled)} sub={`${skipDays} skipped · ${flipDays} flipped`} />
+            <StatTile label="Winning days" value={winA == null ? "—" : `${Math.round(winA * 100)}%`} />
+            <StatTile label="Worst day" value={worstA == null ? "—" : inr(worstA)} tone={worstA != null && worstA < 0 ? "down" : "neutral"} />
+            <StatTile label="Largest fall" value={finA.length ? inr(-fallA) : "—"} sub="from the running peak" />
           </>
         )}
       </div>
@@ -358,9 +391,9 @@ function Body({ data, page }: { data: LiveSummary; page: number }) {
           </table>
         </div>
         <div className="flex items-center justify-between border-t border-line px-4 py-2 text-[12px] sm:px-5">
-          {cur > 1 ? <Link className="font-semibold text-ink underline-offset-2 hover:underline" href={`/admin/paper?page=${cur - 1}`}>← Newer</Link> : <span className="text-ink3">← Newer</span>}
+          {cur > 1 ? <Link className="font-semibold text-ink underline-offset-2 hover:underline" href={`/admin/paper?${mq}&page=${cur - 1}`}>← Newer</Link> : <span className="text-ink3">← Newer</span>}
           <span className="text-ink3">{days.length} days · {PER_PAGE} per page</span>
-          {cur < pages ? <Link className="font-semibold text-ink underline-offset-2 hover:underline" href={`/admin/paper?page=${cur + 1}`}>Older →</Link> : <span className="text-ink3">Older →</span>}
+          {cur < pages ? <Link className="font-semibold text-ink underline-offset-2 hover:underline" href={`/admin/paper?${mq}&page=${cur + 1}`}>Older →</Link> : <span className="text-ink3">Older →</span>}
         </div>
       </Card>
     </>
