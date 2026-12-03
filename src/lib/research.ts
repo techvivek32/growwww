@@ -436,3 +436,62 @@ export async function dayLogs(day?: string): Promise<LogsState> {
     return { kind: "error", message: e instanceof Error ? e.message : String(e) };
   }
 }
+
+/** The frozen forward test's report (research/mnha_research/forward.py, served at /forward/report). Observation only. */
+export interface ForwardReport {
+  summary: Record<string, unknown> & {
+    sessions: number;
+    eligible_days: number;
+    traded_days: number;
+    legs: number;
+    observation_months?: number;
+    by_status?: Record<string, number>;
+    net_rs?: number;
+    win_rate_pct?: number;
+    profit_factor?: number | null;
+    profit_factor_ci95?: [number, number] | null;
+    expectancy_rs?: number;
+    expectancy_ci95_rs?: [number, number];
+    max_drawdown_pct?: number;
+    worst_day_rs?: number;
+    net_2x_slippage_rs?: number;
+    net_3x_slippage_rs?: number;
+    charges_rs?: number;
+    slippage_rs?: number;
+    avg_mae_rs?: number;
+    avg_mfe_rs?: number;
+    t_stat?: number | null;
+    original_book_a_net_rs: number;
+    original_book_a_net_on_eligible_days_rs: number;
+  };
+  checks: Record<string, boolean>;
+  decision: string;
+  version: { rules: string; code: string; models: string };
+  updated: string;
+  days: {
+    date: string;
+    eligible: boolean;
+    status: string;
+    pick: string;
+    net: number;
+    equity: number;
+    drawdown_pct: number;
+    original_net: number;
+    legs: { leg: string; symbol: string; entry: number; entry_time: string; exit: number; exit_time: string; why: string; gross_raw: number; slippage_rs: number; charges_rs: number; net: number; mae_rs: number; mfe_rs: number }[];
+    risk_events: string[];
+  }[];
+}
+
+export async function forwardReport(): Promise<ForwardReport | null> {
+  const url = process.env.RESEARCH_API_URL;
+  const token = process.env.RESEARCH_API_TOKEN;
+  if (!url || !token) return null;
+  try {
+    const r = await fetch(`${url.replace(/\/$/, "")}/forward/report`, { headers: { Authorization: `Bearer ${token}` }, cache: "no-store", signal: AbortSignal.timeout(6000) });
+    if (!r.ok) return null;
+    const j = (await r.json()) as ForwardReport;
+    return j && j.summary ? j : null;
+  } catch {
+    return null;
+  }
+}

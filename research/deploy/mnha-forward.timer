@@ -1,0 +1,9 @@
+[Unit]
+Description=MNHA forward test: Book A in NIFTY down-trends, the previous session (08:45 IST, Mon-Fri; observation only)
+
+[Timer]
+OnCalendar=Mon..Fri *-*-* 03:15:00 UTC
+Persistent=false
+
+[Install]
+WantedBy=timers.target

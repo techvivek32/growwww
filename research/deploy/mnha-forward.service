@@ -1,0 +1,13 @@
+[Unit]
+Description=MNHA forward test (frozen rules, research/forward/BOOKA_TREND_FORWARD_TEST.md): replay, record, report — no orders
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/mnha-research.env
+WorkingDirectory=/opt/mnha-research
+ExecStart=/opt/mnha-research/.venv/bin/python -m mnha_research forward
+StandardOutput=append:/opt/mnha-research/data/forward.out
+StandardError=append:/opt/mnha-research/data/forward.out
+TimeoutStartSec=2h

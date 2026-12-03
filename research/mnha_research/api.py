@@ -13,7 +13,7 @@ import time
 from fastapi import Body, FastAPI, Header, HTTPException, Query, Request
 from fastapi.responses import JSONResponse
 
-from . import db
+from . import config, db
 
 app = FastAPI(title="MNHA research", version="0.1.0")
 
@@ -226,6 +226,14 @@ def live_today(authorization: str | None = Header(default=None)) -> dict:
     from . import livex
 
     return livex.today_state()
+
+
+@app.get("/forward/report")
+def forward_report(authorization: str | None = Header(default=None)) -> dict:
+    """The frozen forward test's cumulative report (forward.py): observation only, no orders."""
+    _authorised(authorization)
+    p = config.DATA / "forward" / "report.json"
+    return json.loads(p.read_text()) if p.exists() else {}
 
 
 @app.get("/live/logs")
