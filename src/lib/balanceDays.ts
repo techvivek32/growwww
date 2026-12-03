@@ -11,8 +11,11 @@ import { isTradingDate } from "./market";
  *  - Worth = clear cash − margin in use + the day's intraday P&L Groww has not settled yet; see worth().
  *    It can be read only while nothing is open, and not while Groww is settling (23:50–02:45 IST).
  *    An open position, or an MTF holding, has taken money out of the cash without losing it.
- *  - Profit over a stretch = worth at its end − worth at its start − money paid in + money taken out.
- *    Groww's API does not report deposits and withdrawals, so the owner records them (MoneyMove).
+ *  - Profit over a stretch = worth at its end − worth at its start − money paid in + the money taken out of
+ *    profit already shared. Money taken out comes first out of that profit, so taking it out is not a
+ *    loss; only what goes below it, into the base capital, is made good before anything is shared again
+ *    (the owner's rules, 1 and 3 Dec 2026). Groww's API does not report deposits and withdrawals, so the
+ *    owner records them (MoneyMove).
  *  - A stretch is normally one trading day: from the last worth read before its session to the last
  *    one read before the next session. While something stays open across a day boundary, the days run
  *    together until it is closed ("27–30 Nov").
@@ -112,7 +115,12 @@ export interface Stretch {
   end: Point | null;
   paidIn: number;
   takenOut: number;
-  /** end − start − paid in + taken out; null while open. */
+  /** The part of `takenOut` that went below the profit already shared, into the base capital: it is made
+   *  good before anything is shared again. The rest came out of profit already shared. */
+  capitalOut: number;
+  /** end − start − paid in + the money taken out of profit already shared; null while open. Money taken
+   *  out of the base capital is not added back, so it is made good first (the owner's rules, 1 and 3 Dec
+   *  2026). */
   profit: number | null;
 }
 
@@ -126,7 +134,8 @@ export interface AccountRecord {
   /** Money moves between the base and the latest worth. */
   paidIn: number;
   takenOut: number;
-  /** latest − base − paid in + taken out: the profit above the base capital. */
+  /** latest − base − paid in: what the account really has above its base capital (money taken out is not
+   *  added back). */
   profit: number | null;
   /** True when something is open right now (the latest reading), so `latest` is from before it. */
   openNow: boolean;
@@ -186,7 +195,7 @@ export function accountRecord(rows: BalanceRow[], moves: MoneyMove[], now = Date
       const b = boundary(i);
       if (!b) continue; // still open across this boundary: the days run together
       const mv = sumMoves(moves, start.at, b.at);
-      stretches.push({ from, to: dates[i - 1], start, end: b, ...mv, profit: round2(b.worth - start.worth - mv.paidIn + mv.takenOut) });
+      stretches.push({ from, to: dates[i - 1], start, end: b, ...mv, capitalOut: 0, profit: round2(b.worth - start.worth - mv.paidIn) });
       from = dates[i];
       start = b;
     }
@@ -199,11 +208,35 @@ export function accountRecord(rows: BalanceRow[], moves: MoneyMove[], now = Date
       start,
       end: tail,
       ...mv,
-      profit: tail ? round2(tail.worth - start.worth - mv.paidIn + mv.takenOut) : null,
+      capitalOut: 0,
+      profit: tail ? round2(tail.worth - start.worth - mv.paidIn) : null,
     });
   }
+  addBackSharedProfit(stretches);
   const mv = sumMoves(moves, base.at, latest.at);
-  return { base, stretches, latest, ...mv, profit: round2(latest.worth - base.worth - mv.paidIn + mv.takenOut), openNow };
+  return { base, stretches, latest, ...mv, profit: round2(latest.worth - base.worth - mv.paidIn), openNow };
+}
+
+/**
+ * Money taken out comes first out of profit already shared (the owner's rule, 3 Dec 2026: on 2 Dec a
+ * member took out the profit above ₹5,00,000, and that is not a loss). So each stretch's profit gets back
+ * the part of its withdrawals that came out of that profit; only what went below it, into the base capital,
+ * stays a fall to make good (`capitalOut`). It follows the account's real worth above its base (less money
+ * paid in) and the most of it shared so far: the high-water mark of stretchDues, lowered by what is taken
+ * out of it. A withdrawal counts at the start of its stretch. In place, oldest first.
+ */
+function addBackSharedProfit(stretches: Stretch[]): void {
+  let real = 0;
+  let shared = 0;
+  for (const s of stretches) {
+    if (s.profit === null) continue;
+    const fromShared = round2(Math.min(s.takenOut, shared));
+    shared = round2(shared - fromShared);
+    real = round2(real + s.profit);
+    s.capitalOut = round2(s.takenOut - fromShared);
+    s.profit = round2(s.profit + fromShared);
+    shared = Math.max(shared, real);
+  }
 }
 
 /** The owner's share of a profit: `pct` of it, nothing on a loss. */
@@ -225,3 +258,22 @@ export function stretchLabel(s: Pick<Stretch, "from" | "to">): string {
 
 /** The collection row key of a stretch: "<userId>:<start of the stretch, ms>". */
 export const stretchKey = (userId: string, s: Pick<Stretch, "start">) => `${userId}:${s.start.at}`;
+
+/**
+ * Our share stretch by stretch (the owner's rule, 1 Dec 2026): a loss is first made good up to the base
+ * capital, and only what then goes above it is shared. In effect a high-water mark that starts at the base:
+ * profit that only wins back a loss is never shared, and profit already shared once is never shared again.
+ * Money taken out of profit already shared is not a loss (accountRecord adds it back), so the profit made
+ * after it is shared again. Oldest first, aligned with `stretches`; a stretch still open owes nothing yet.
+ */
+export function stretchDues(stretches: Stretch[], pct = OUR_SHARE_PCT): number[] {
+  let cum = 0;
+  let peak = 0;
+  return stretches.map((s) => {
+    if (s.profit === null) return 0;
+    cum = round2(cum + s.profit);
+    const due = shareOf(cum - peak, pct);
+    peak = Math.max(peak, cum);
+    return due;
+  });
+}

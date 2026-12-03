@@ -7,7 +7,7 @@ import { balanceAs } from "./api/broker";
 import type { BalanceReading } from "./api/groww";
 import { istDate, istMinute, windowOf, type BalanceRow, type ReadingWhy } from "./balanceDays";
 
-export { accountRecord, istDate, OUR_SHARE_PCT, shareOf, stretchKey, stretchLabel, worth, type AccountRecord, type BalanceRow, type MoneyMove, type Point, type ReadingWhy, type Stretch } from "./balanceDays";
+export { accountRecord, istDate, OUR_SHARE_PCT, shareOf, stretchDues, stretchKey, stretchLabel, worth, type AccountRecord, type BalanceRow, type MoneyMove, type Point, type ReadingWhy, type Stretch } from "./balanceDays";
 
 /**
  * The balance record behind each user's profit on /admin/vivek. These are Groww's own figures, read on a

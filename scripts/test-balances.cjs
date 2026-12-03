@@ -14,7 +14,7 @@ const path = require("node:path");
 const { createJiti } = require("jiti");
 
 const jiti = createJiti(__filename, { alias: { "@": path.join(__dirname, "..", "src") } });
-const { accountRecord, istDate, shareOf, windowOf, worth } = jiti(path.join(__dirname, "..", "src", "lib", "balanceDays.ts"));
+const { accountRecord, istDate, shareOf, stretchDues, windowOf, worth } = jiti(path.join(__dirname, "..", "src", "lib", "balanceDays.ts"));
 
 const at = (iso) => Date.parse(`${iso}+05:30`); // an IST wall-clock time
 const row = (iso, cash, used, realised, pending, open, why = "watch") => ({ userId: "u1", at: at(iso), why, cash, used, realised, pending, open });
@@ -44,6 +44,7 @@ const real = [
   row("2026-11-30T07:15:00", 1157.03, 2957.29, 0, 0, true),
   row("2026-11-30T09:30:00", 1157.03, 0, 29729.1, 0, null), // just sold: not known to be settled into the margin yet
   row("2026-11-30T13:15:00", 1157.03, -478299.68, 29729.1, 0, false), // sale proceeds back as negative margin
+  row("2026-12-01T02:45:00", 508885.93, 0, 0, 0, false), // Groww settled: the real balance
 ];
 const withdrawal = [{ id: "m1", userId: "u1", date: "2026-11-27", amount: 30000, kind: "out", note: "", addedAt: 0 }];
 
@@ -65,19 +66,73 @@ test("worth: cash − margin in use, plus intraday P&L not yet settled; none whi
   assert.equal(worth(real[15]), 479456.71); // MTF sale back in the margin, its P&L already inside
 });
 
-test("the real account: +4,166.15, then +5,155.51 over the MTF days, +9,321.66 above base, 40% = 3,728.66", () => {
-  const rec = accountRecord(real, withdrawal, at("2026-11-30T13:30:00"));
+test("the real account against Groww's settled balance: +4,166.15, then +8,750.88 above the base", () => {
+  // Rs 30,000 left the account on 27 Nov. Its first 4,166.15 was 26 Nov's profit, already shared: taking
+  // that out is not a loss. The other 25,833.85 came out of the base capital: it is made good first.
+  const rec = accountRecord(real, withdrawal, at("2026-12-01T08:00:00"));
   assert.equal(rec.base.worth, 500135.05);
   assert.equal(rec.stretches.length, 2);
   const [day, held] = rec.stretches;
-  assert.deepEqual([day.from, day.to, day.profit], ["2026-11-26", "2026-11-26", 4166.15]);
-  assert.equal(day.end.settled, true);
-  assert.deepEqual([held.from, held.to, held.takenOut, held.profit], ["2026-11-27", "2026-11-30", 30000, 5155.51]);
-  assert.equal(held.end.settled, false); // read before Groww settles tonight
-  assert.equal(rec.takenOut, 30000);
-  assert.equal(rec.profit, 9321.66);
-  assert.equal(shareOf(rec.profit, 40), 3728.66);
+  assert.deepEqual([day.from, day.to, day.profit, day.capitalOut], ["2026-11-26", "2026-11-26", 4166.15, 0]);
+  assert.deepEqual([held.from, held.to, held.takenOut, held.capitalOut, held.profit], ["2026-11-27", "2026-11-30", 30000, 25833.85, 8750.88]);
+  assert.equal(held.end.settled, true);
+  assert.equal(rec.latest.worth, 508885.93);
+  assert.equal(rec.profit, 8750.88); // what the account has above its base: 508,885.93 − 500,135.05
+  assert.deepEqual(stretchDues(rec.stretches, 40), [1666.46, 3500.35]);
   assert.equal(rec.openNow, false);
+});
+
+test("the real account, 1–2 Dec: 2 Dec's withdrawal of the profit above Rs 5,00,000 is not a loss", () => {
+  const rows = [
+    ...real,
+    row("2026-12-01T14:00:21", 508885.93, 2065.64, 5897.7, 5897.7, false), // 1 Dec closed: charges held in the margin
+    row("2026-12-02T00:00:23", 506820.93, 0, 5897.7, 5897.7, false), // Groww settling
+    row("2026-12-02T01:15:25", 512718.91, 0, 5897.7, 5897.7, false),
+    row("2026-12-02T02:45:08", 512718.91, 0, 0, 0, false), // 1 Dec settled
+    row("2026-12-02T10:30:17", 500000.91, 0, 0, 0, false), // Rs 12,718 taken out, nothing open
+    row("2026-12-02T13:45:18", 500000.91, 2361.44, 9747.3, 9747.3, false), // 2 Dec closed
+    row("2026-12-03T00:00:11", 497830.91, 0, 9747.3, 9747.3, false),
+    row("2026-12-03T01:15:11", 507388.58, 0, 9747.3, 9747.3, false),
+    row("2026-12-03T02:45:14", 507388.58, 0, 0, 0, false), // 2 Dec settled
+  ];
+  const moves = [...withdrawal, { id: "m2", userId: "u1", date: "2026-12-02", amount: 12718, kind: "out", note: "", addedAt: 0 }];
+  const rec = accountRecord(rows, moves, at("2026-12-03T09:00:00"));
+  assert.deepEqual(
+    rec.stretches.map((s) => [s.from, s.to, s.takenOut, s.capitalOut, s.profit, s.end.settled]),
+    [
+      ["2026-11-26", "2026-11-26", 0, 0, 4166.15, true],
+      ["2026-11-27", "2026-11-30", 30000, 25833.85, 8750.88, true],
+      ["2026-12-01", "2026-12-01", 0, 0, 3832.98, true], // 508,885.93 → 512,718.91
+      // 512,718.91 − 12,718 taken out (12,583.86 of it shared profit, 134.14 base capital) + 7,387.67 made
+      ["2026-12-02", "2026-12-02", 12718, 134.14, 7253.53, true],
+    ],
+  );
+  assert.equal(rec.profit, 7253.53); // 507,388.58 − 500,135.05: what the account has above its base now
+  assert.deepEqual(stretchDues(rec.stretches, 40), [1666.46, 3500.35, 1533.19, 2901.41]);
+  // Without the withdrawal recorded, 2 Dec would read as a loss and owe nothing.
+  const blind = accountRecord(rows, withdrawal, at("2026-12-03T09:00:00"));
+  assert.deepEqual([blind.stretches[3].profit, stretchDues(blind.stretches, 40)[3]], [-5330.33, 0]);
+});
+
+test("money taken out of profit already shared is not a loss; out of the base capital, it is made good first", () => {
+  const day = (d, cash) => row(`${d}T08:00:00`, cash, 0, 0, 0, false);
+  const out = (d, amount) => ({ id: d, userId: "u1", date: d, amount, kind: "out", note: "", addedAt: 0 });
+  // Mon +10,000 (shared); Tue 10,000 taken out and +3,000 made: 3,000 to share
+  const a = accountRecord([day("2026-12-07", 100000), day("2026-12-08", 110000), day("2026-12-09", 103000)], [out("2026-12-08", 10000)], at("2026-12-09T09:00:00"));
+  assert.deepEqual(a.stretches.map((s) => [s.profit, s.capitalOut]), [[10000, 0], [3000, 0]]);
+  assert.deepEqual(stretchDues(a.stretches, 40), [4000, 1200]);
+  // Tue 12,000 taken out (2,000 of it base capital) and +3,000 made: 1,000 above the base to share
+  const b = accountRecord([day("2026-12-07", 100000), day("2026-12-08", 110000), day("2026-12-09", 101000)], [out("2026-12-08", 12000)], at("2026-12-09T09:00:00"));
+  assert.deepEqual(b.stretches.map((s) => [s.profit, s.capitalOut]), [[10000, 0], [1000, 2000]]);
+  assert.deepEqual(stretchDues(b.stretches, 40), [4000, 400]);
+  // a loss not yet won back stays to win back after a withdrawal: +10,000, −4,000, then 6,000 taken out and +5,000
+  const c = accountRecord(
+    [day("2026-12-07", 100000), day("2026-12-08", 110000), day("2026-12-09", 106000), day("2026-12-10", 105000)],
+    [out("2026-12-09", 6000)],
+    at("2026-12-10T09:00:00"),
+  );
+  assert.deepEqual(c.stretches.map((s) => s.profit), [10000, -4000, 5000]);
+  assert.deepEqual(stretchDues(c.stretches, 40), [4000, 0, 400]); // 4,000 wins back the loss; 1,000 is new
 });
 
 test("while the MTF holding is open: the stretch has no end and the worth is the last one read", () => {
@@ -87,7 +142,7 @@ test("while the MTF holding is open: the stretch has no end and the worth is the
   const last = rec.stretches[rec.stretches.length - 1];
   assert.equal(last.end, null);
   assert.equal(last.profit, null);
-  assert.equal(rec.profit, 4166.15); // the withdrawal is after the latest worth: not counted yet
+  assert.equal(rec.profit, 4166.15); // the last worth read before the MTF holding
 });
 
 test("after the close, before Groww settles: the day ends on the provisional worth", () => {
@@ -97,7 +152,7 @@ test("after the close, before Groww settles: the day ends on the provisional wor
   assert.equal(rec.stretches[0].end.settled, false);
 });
 
-test("a deposit is not profit, a withdrawal is not a loss", () => {
+test("a deposit is not profit; a withdrawal from the base capital lowers the account", () => {
   const rows = [row("2026-12-01T08:00:00", 100000, 0, 0, 0, false), row("2026-12-02T08:00:00", 121000, 0, 0, 0, false)];
   const moves = [{ id: "a", userId: "u1", date: "2026-12-01", amount: 20000, kind: "in", note: "", addedAt: 0 }];
   const rec = accountRecord(rows, moves, at("2026-12-02T08:30:00"));
@@ -106,7 +161,7 @@ test("a deposit is not profit, a withdrawal is not a loss", () => {
   assert.equal(rec.profit, 1000);
   const out = [{ id: "b", userId: "u1", date: "2026-12-01", amount: 5000, kind: "out", note: "", addedAt: 0 }];
   const rows2 = [row("2026-12-01T08:00:00", 100000, 0, 0, 0, false), row("2026-12-02T08:00:00", 95500, 0, 0, 0, false)];
-  assert.equal(accountRecord(rows2, out, at("2026-12-02T08:30:00")).profit, 500);
+  assert.equal(accountRecord(rows2, out, at("2026-12-02T08:30:00")).profit, -4500);
 });
 
 test("weekends: Friday's stretch runs to Monday morning; interest charged on the weekend is Friday's", () => {
@@ -125,6 +180,17 @@ test("share: 40% of a profit, nothing on a loss or nothing known", () => {
   assert.equal(shareOf(1000, 40), 400);
   assert.equal(shareOf(-1000, 40), 0);
   assert.equal(shareOf(null, 40), 0);
+});
+
+test("a loss is made good up to the base first; profit already shared is not shared again", () => {
+  const st = (profit) => ({ profit });
+  // +10,000 (share 4,000); −10,000 (back to the base: nothing); +6,000 (6,000 above the base, but below the
+  // 10,000 already shared: nothing); +7,000 (13,000, so 3,000 above what was shared: 1,200)
+  assert.deepEqual(stretchDues([st(10000), st(-10000), st(6000), st(7000)], 40), [4000, 0, 0, 1200]);
+  // a loss first: −5,000 then +8,000 → only the 3,000 above the base is shared
+  assert.deepEqual(stretchDues([st(-5000), st(8000)], 40), [0, 1200]);
+  // an open stretch owes nothing
+  assert.deepEqual(stretchDues([st(1000), st(null)], 40), [400, 0]);
 });
 
 test("no readings: nothing", () => {

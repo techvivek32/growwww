@@ -4,7 +4,7 @@ import { requireAdminPage } from "@/lib/access";
 import PrintButton from "@/components/PrintButton";
 import { listUsers } from "@/lib/users";
 import { kycNames } from "@/lib/kyc";
-import { accountRecord, balanceRowsByUser, istDate, OUR_SHARE_PCT, shareOf, type AccountRecord, type Stretch } from "@/lib/balances";
+import { accountRecord, balanceRowsByUser, istDate, OUR_SHARE_PCT, stretchDues, type AccountRecord, type Stretch } from "@/lib/balances";
 import { listMoves } from "@/lib/moneyMoves";
 
 export const dynamic = "force-dynamic";
@@ -35,8 +35,8 @@ const pct = (n: number) => `${n > 0 ? "+" : n < 0 ? "−" : ""}${Math.abs(n).toF
 const tone = (n: number) => (n > 0 ? "text-up" : n < 0 ? "text-down" : "text-ink2");
 const round2 = (n: number) => Math.round(n * 100) / 100;
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
-/** What is left of a profit after our share: the profit less 40% of it (a loss stays as it is). */
-const afterShare = (p: number | null) => (p === null ? null : round2(p - shareOf(p, OUR_SHARE_PCT)));
+/** What is left of a profit after our share. */
+const afterOf = (p: number | null, share: number) => (p === null ? null : round2(p - share));
 /** A profit as a percentage of the capital it was made on. */
 const returnOn = (p: number | null, capital: number) => (p === null || capital <= 0 ? null : (p / capital) * 100);
 /** The last calendar day of a month `YYYY-MM`. */
@@ -74,6 +74,11 @@ interface UserReport {
   tillDate: number | null;
   /** The last trading day covered by a settled stretch, or null. */
   settledTo: string | null;
+  /** Our share of each settled stretch: a loss, or money taken out of the base capital, is first made good
+   *  (lib/balanceDays). */
+  due: Map<Stretch, number>;
+  periodShare: number;
+  tillShare: number;
 }
 
 async function load(period: string) {
@@ -97,6 +102,9 @@ async function load(period: string) {
     const ended = rec.stretches.filter((s) => s.to <= last && s.profit !== null && s.end?.settled === true);
     const settledTo = ended.length ? ended[ended.length - 1].to : null;
     const inPeriod = period === "all" ? ended : ended.filter((s) => s.to.startsWith(period));
+    const dueList = stretchDues(ended, OUR_SHARE_PCT);
+    const due = new Map(ended.map((s, i) => [s, dueList[i]]));
+    const shareSum = (list: Stretch[]) => round2(list.reduce((t, s) => t + (due.get(s) ?? 0), 0));
     const sum = (list: Stretch[]) => {
       const known = list.filter((s) => s.profit !== null);
       return known.length ? round2(known.reduce((t, s) => t + (s.profit as number), 0)) : null;
@@ -111,6 +119,9 @@ async function load(period: string) {
       periodProfit: sum(inPeriod),
       tillDate: sum(ended),
       settledTo,
+      due,
+      periodShare: shareSum(inPeriod),
+      tillShare: shareSum(ended),
     });
   }
   reports.sort((a, b) => (b.periodProfit ?? -Infinity) - (a.periodProfit ?? -Infinity) || a.email.localeCompare(b.email));
@@ -132,11 +143,11 @@ async function load(period: string) {
     totals: {
       base: baseTotal,
       periodProfit: total((r) => r.periodProfit),
-      periodShare: total((r) => shareOf(r.periodProfit, OUR_SHARE_PCT)),
-      periodAfter: total((r) => afterShare(r.periodProfit)),
+      periodShare: total((r) => r.periodShare),
+      periodAfter: total((r) => afterOf(r.periodProfit, r.periodShare)),
       tillDate: total((r) => r.tillDate),
-      tillShare: total((r) => shareOf(r.tillDate, OUR_SHARE_PCT)),
-      tillAfter: total((r) => afterShare(r.tillDate)),
+      tillShare: total((r) => r.tillShare),
+      tillAfter: total((r) => afterOf(r.tillDate, r.tillShare)),
     },
   };
 }
@@ -222,8 +233,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ m
 
         <p className="mt-8 border-t border-line pt-3 text-[10.5px] leading-relaxed text-ink3">
           Figures are Groww&apos;s own (clear cash, margin in use, positions), read by MNHA every 15 minutes. A day&apos;s profit is the
-          account&apos;s worth after Groww settles it, less its worth before. Money taken out or paid in is kept apart. Our share is{" "}
-          {OUR_SHARE_PCT}% of profit; nothing on a loss. &quot;After {OUR_SHARE_PCT}%&quot; is the profit less our share. Return: a day&apos;s
+          account&apos;s worth after Groww settles it, less its worth before. Money paid in is not profit. Money taken out comes first out of profit already shared, and
+          that is not a loss; what it takes from the base capital is made good before we share again. Our share is{" "}
+          {OUR_SHARE_PCT}% of what the account makes above its base capital: a loss is made good first, and profit already shared is not shared again. &quot;After {OUR_SHARE_PCT}%&quot; is the profit less our share. Return: a day&apos;s
           profit on the worth it started with; a period&apos;s profit on the base capital. Days run together while a position stays open
           across them, and count in the month they end in. Only days Groww has settled are shown: a day waiting for Groww&apos;s
           overnight settlement appears the morning after.
@@ -267,8 +279,8 @@ function Statement({ r, period, span, made }: { r: UserReport; period: string; s
           </tr>
         </thead>
         <tbody>
-          <Totals label={periodName(period)} profit={r.periodProfit} capital={r.base} />
-          {till && <Totals label="Till date" profit={r.tillDate} capital={r.base} />}
+          <Totals label={periodName(period)} profit={r.periodProfit} share={r.periodShare} capital={r.base} />
+          {till && <Totals label="Till date" profit={r.tillDate} share={r.tillShare} capital={r.base} />}
         </tbody>
       </table>
 
@@ -298,18 +310,19 @@ function Statement({ r, period, span, made }: { r: UserReport; period: string; s
                   {(s.takenOut > 0 || s.paidIn > 0) && (
                     <p className="text-[10.5px] text-ink3">
                       {s.takenOut > 0 && `${rs(s.takenOut)} taken out`}
+                      {s.capitalOut > 0 && `, ${rs(s.capitalOut)} of it from the base capital (made good first)`}
                       {s.takenOut > 0 && s.paidIn > 0 && " · "}
-                      {s.paidIn > 0 && `${rs(s.paidIn)} paid in`} (kept apart)
+                      {s.paidIn > 0 && `${rs(s.paidIn)} paid in (not profit)`}
                     </p>
                   )}
                 </td>
                 <td className={`${td} text-ink2`}>{rs(s.start.worth)}</td>
                 <td className={`${td} text-ink2`}>{s.end ? rs(s.end.worth) : "open"}</td>
                 <Money v={s.profit} cls={`${td} font-semibold`} signedTone />
-                <Money v={s.profit !== null ? shareOf(s.profit, OUR_SHARE_PCT) : null} cls={`${td} text-ink`} dashZero />
-                <Money v={afterShare(s.profit)} cls={td} signedTone />
+                <Money v={r.due.get(s) ?? null} cls={`${td} text-ink`} dashZero />
+                <Money v={afterOf(s.profit, r.due.get(s) ?? 0)} cls={td} signedTone />
                 <Pct v={returnOn(s.profit, s.start.worth)} />
-                <Pct v={returnOn(afterShare(s.profit), s.start.worth)} />
+                <Pct v={returnOn(afterOf(s.profit, r.due.get(s) ?? 0), s.start.worth)} />
               </tr>
             ))}
           </tbody>
@@ -321,15 +334,15 @@ function Statement({ r, period, span, made }: { r: UserReport; period: string; s
 }
 
 /** One line of a statement's summary: a period's profit before and after our share, and its return. */
-function Totals({ label, profit, capital }: { label: string; profit: number | null; capital: number }) {
+function Totals({ label, profit, share, capital }: { label: string; profit: number | null; share: number; capital: number }) {
   return (
     <tr className="border-b border-line">
       <td className="px-2.5 py-2.5 font-semibold text-ink">{label}</td>
       <Money v={profit} cls={`${td} text-[14px] font-semibold`} signedTone />
-      <Money v={profit !== null ? shareOf(profit, OUR_SHARE_PCT) : null} cls={`${td} text-[14px] text-ink`} dashZero />
-      <Money v={afterShare(profit)} cls={`${td} text-[14px] font-semibold`} signedTone />
+      <Money v={profit !== null ? share : null} cls={`${td} text-[14px] text-ink`} dashZero />
+      <Money v={afterOf(profit, share)} cls={`${td} text-[14px] font-semibold`} signedTone />
       <Pct v={returnOn(profit, capital)} strong />
-      <Pct v={returnOn(afterShare(profit), capital)} strong />
+      <Pct v={returnOn(afterOf(profit, share), capital)} strong />
     </tr>
   );
 }
@@ -411,8 +424,8 @@ function AllUsers({
                       {r.name && <p className="truncate text-[11px] text-ink3">{r.name}</p>}
                     </td>
                     <td className={`${td} text-ink2`}>{rs(r.base)}</td>
-                    <Three profit={r.periodProfit} capital={r.base} />
-                    {till && <Three profit={r.tillDate} capital={r.base} />}
+                    <Three profit={r.periodProfit} capital={r.base} share={r.periodShare} after={afterOf(r.periodProfit, r.periodShare) ?? undefined} />
+                    {till && <Three profit={r.tillDate} capital={r.base} share={r.tillShare} after={afterOf(r.tillDate, r.tillShare) ?? undefined} />}
                   </tr>
                 ))}
               </tbody>
@@ -456,9 +469,9 @@ function AllUsers({
                         <td className={`${td} py-1.5 text-ink2`}>{rs(s.start.worth)}</td>
                         <td className={`${td} py-1.5 text-ink2`}>{s.end ? rs(s.end.worth) : "open"}</td>
                         <Money v={s.profit} cls={`${td} py-1.5 font-semibold`} signedTone />
-                        <Money v={s.profit !== null ? shareOf(s.profit, OUR_SHARE_PCT) : null} cls={`${td} py-1.5 text-ink`} dashZero />
-                        <Money v={afterShare(s.profit)} cls={`${td} py-1.5`} signedTone />
-                        <Pct v={returnOn(afterShare(s.profit), s.start.worth)} />
+                        <Money v={r.due.get(s) ?? null} cls={`${td} py-1.5 text-ink`} dashZero />
+                        <Money v={afterOf(s.profit, r.due.get(s) ?? 0)} cls={`${td} py-1.5`} signedTone />
+                        <Pct v={returnOn(afterOf(s.profit, r.due.get(s) ?? 0), s.start.worth)} />
                       </tr>
                     ))}
                   </tbody>
@@ -472,14 +485,14 @@ function AllUsers({
 }
 
 /** Before, our share, after (with its return on the capital), for one user or the total. */
-function Three({ profit, capital, share, after }: { profit: number | null; capital: number; share?: number; after?: number }) {
-  const s = share ?? (profit !== null ? shareOf(profit, OUR_SHARE_PCT) : null);
-  const a = after ?? afterShare(profit);
+function Three({ profit, capital, share, after }: { profit: number | null; capital: number; share: number; after?: number }) {
+  const s = profit !== null ? share : null;
+  const a = after ?? afterOf(profit, share);
   const ret = returnOn(a, capital);
   return (
     <>
       <Money v={profit} cls={`${td} border-l border-line font-semibold`} signedTone />
-      <Money v={s} cls={`${td} text-ink`} dashZero={share === undefined} />
+      <Money v={s} cls={`${td} text-ink`} />
       <td className={`${td} ${a !== null ? tone(a) : "text-ink3"}`}>
         {a !== null ? signed(a) : "—"}
         {ret !== null && <span className="block text-[10.5px] font-normal text-ink3">{pct(ret)}</span>}

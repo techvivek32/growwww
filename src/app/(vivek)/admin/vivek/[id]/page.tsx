@@ -6,7 +6,7 @@ import { isReservedId } from "@/lib/auth";
 import { Card } from "@/components/ui";
 import { listUsers } from "@/lib/users";
 import { kycNames } from "@/lib/kyc";
-import { accountRecord, balanceRows, istDate, OUR_SHARE_PCT, shareOf, stretchLabel, type Point } from "@/lib/balances";
+import { accountRecord, balanceRows, istDate, OUR_SHARE_PCT, stretchDues, stretchLabel, type Point } from "@/lib/balances";
 import { listMoves } from "@/lib/moneyMoves";
 import { vivekRemoveMove } from "../actions";
 import MoveForm from "./MoveForm";
@@ -62,6 +62,11 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   const data = await load(id);
   if (!data) notFound();
   const { user, name, rec, moves, linked, hasRows, today } = data;
+  // A loss, or money taken out of the base capital, is first made good; only what goes above it is shared.
+  // Money taken out of profit already shared is not a loss (lib/balanceDays).
+  const dueList = stretchDues(rec.stretches, OUR_PCT);
+  const dueOf = new Map(rec.stretches.map((s, i) => [s, dueList[i]]));
+  const totalDue = Math.round(dueList.reduce((t, d) => t + d, 0) * 100) / 100;
   const stretches = [...rec.stretches].reverse();
 
   return (
@@ -111,14 +116,17 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                 <Fig label="Money moves">
                   {rec.takenOut > 0 && <p className="tnum text-[14px] text-ink">Taken out {rs(rec.takenOut)}</p>}
                   {rec.paidIn > 0 && <p className="tnum text-[14px] text-ink">Paid in {rs(rec.paidIn)}</p>}
-                  <p className="mt-0.5 text-[11.5px] text-ink3">Not profit or loss: kept apart.</p>
+                  <p className="mt-0.5 text-[11.5px] text-ink3">
+                    Money paid in is not profit. Money taken out comes first out of profit already shared, and that is not a loss; what it takes from the base capital
+                    is made good before we share again.
+                  </p>
                 </Fig>
               )}
               <Fig label="Profit above base">
                 <p className={`tnum text-[22px] font-semibold ${rec.profit !== null ? tone(rec.profit) : "text-ink3"}`}>{rec.profit !== null ? signed(rec.profit) : "—"}</p>
               </Fig>
               <Fig label={`Our ${OUR_PCT}%`} last>
-                <p className="tnum text-[22px] font-semibold text-ink">{rec.profit !== null ? rs(shareOf(rec.profit, OUR_PCT)) : "—"}</p>
+                <p className="tnum text-[22px] font-semibold text-ink">{rec.profit !== null ? rs(totalDue) : "—"}</p>
               </Fig>
             </Card>
           </aside>
@@ -160,13 +168,13 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                             {(s.takenOut > 0 || s.paidIn > 0) && (
                               <p className="mt-0.5 text-[11px] text-ink3">
                                 {s.takenOut > 0 && `${rs(s.takenOut)} taken out`}
+                                {s.capitalOut > 0 && `, ${rs(s.capitalOut)} of it from the base capital (made good first)`}
                                 {s.takenOut > 0 && s.paidIn > 0 && " · "}
-                                {s.paidIn > 0 && `${rs(s.paidIn)} paid in`}
-                                {" kept apart"}
+                                {s.paidIn > 0 && `${rs(s.paidIn)} paid in (not profit)`}
                               </p>
                             )}
                           </td>
-                          <td className="tnum px-4 py-2.5 text-right text-[12.5px] whitespace-nowrap text-ink">{s.profit !== null && s.profit > 0 ? rs(shareOf(s.profit, OUR_PCT)) : "—"}</td>
+                          <td className="tnum px-4 py-2.5 text-right text-[12.5px] whitespace-nowrap text-ink">{dueOf.get(s) ? rs(dueOf.get(s) as number) : "—"}</td>
                         </tr>
                       ))}
                     </tbody>
