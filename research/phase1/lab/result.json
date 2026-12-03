@@ -1,0 +1,283 @@
+{
+ "old": {
+  "net_rs": 2318352,
+  "per_month_pct": 8.92,
+  "max_dd_pct": 9.9,
+  "worst_day_rs": -42778,
+  "day_profit_factor": 1.82,
+  "winning_days_pct": 58.0,
+  "trade_days": 995,
+  "by_year_rs": {
+   "2022": 571540,
+   "2023": 345776,
+   "2024": 437199,
+   "2025": 837151,
+   "2026": 126684
+  },
+  "rows_per_day_median": 122.0,
+  "contribution": {
+   "replica_total_rs": 2318352,
+   "engine_total_rs": 2318352,
+   "by_group": {
+    "original stocks": {
+     "legs": 1146,
+     "net_rs": 2318352
+    }
+   },
+   "by_group_and_leg": {
+    "original stocks / flip_long": {
+     "legs": 151,
+     "net_rs": 323706
+    },
+    "original stocks / short": {
+     "legs": 995,
+     "net_rs": 1994646
+    }
+   }
+  }
+ },
+ "v2_identical_models": {
+  "net_rs": 2515625,
+  "per_month_pct": 9.68,
+  "max_dd_pct": 10.7,
+  "worst_day_rs": -65499,
+  "day_profit_factor": 1.85,
+  "winning_days_pct": 60.1,
+  "trade_days": 998,
+  "by_year_rs": {
+   "2022": 760651,
+   "2023": 260577,
+   "2024": 554113,
+   "2025": 779592,
+   "2026": 160690
+  },
+  "pick_changed_days": 248,
+  "of_days": 1063,
+  "new_pick_is_added_stock_days": 201,
+  "changed_days_old_net_rs": 341437,
+  "changed_days_new_net_rs": 604950,
+  "added_stock_days_net_rs": 522036,
+  "rows_per_day_median": 144.0,
+  "contribution": {
+   "replica_total_rs": 2515625,
+   "engine_total_rs": 2515625,
+   "by_group": {
+    "added stocks": {
+     "legs": 228,
+     "net_rs": 562455
+    },
+    "original stocks": {
+     "legs": 923,
+     "net_rs": 1953170
+    }
+   },
+   "by_group_and_leg": {
+    "added stocks / flip_long": {
+     "legs": 32,
+     "net_rs": 42341
+    },
+    "added stocks / short": {
+     "legs": 196,
+     "net_rs": 520113
+    },
+    "original stocks / flip_long": {
+     "legs": 121,
+     "net_rs": 226107
+    },
+    "original stocks / short": {
+     "legs": 802,
+     "net_rs": 1727062
+    }
+   }
+  }
+ },
+ "v2_retrained": {
+  "net_rs": 2160818,
+  "per_month_pct": 8.31,
+  "max_dd_pct": 15.2,
+  "worst_day_rs": -65499,
+  "day_profit_factor": 1.67,
+  "winning_days_pct": 56.8,
+  "trade_days": 998,
+  "by_year_rs": {
+   "2022": 499359,
+   "2023": 152615,
+   "2024": 732132,
+   "2025": 598293,
+   "2026": 178418
+  },
+  "pick_changed_days": 590,
+  "of_days": 1063,
+  "new_pick_is_added_stock_days": 234,
+  "changed_days_old_net_rs": 1319315,
+  "changed_days_new_net_rs": 1198850,
+  "added_stock_days_net_rs": 689865,
+  "rows_per_day_median": 144.0,
+  "contribution": {
+   "replica_total_rs": 2160818,
+   "engine_total_rs": 2160818,
+   "by_group": {
+    "added stocks": {
+     "legs": 251,
+     "net_rs": 680916
+    },
+    "original stocks": {
+     "legs": 900,
+     "net_rs": 1479902
+    }
+   },
+   "by_group_and_leg": {
+    "added stocks / flip_long": {
+     "legs": 32,
+     "net_rs": 42341
+    },
+    "added stocks / short": {
+     "legs": 219,
+     "net_rs": 638575
+    },
+    "original stocks / flip_long": {
+     "legs": 121,
+     "net_rs": 226107
+    },
+    "original stocks / short": {
+     "legs": 779,
+     "net_rs": 1253794
+    }
+   }
+  }
+ },
+ "reproduction_original_universe": {
+  "common_rows": 176224,
+  "old_rows": 176224,
+  "v2_rows": 202282,
+  "base_rows_with_identical_features_pct": 0.0,
+  "base_feature_columns_that_differ": [
+   "s1",
+   "s1_raw",
+   "r_first_rng",
+   "r_first_relvol",
+   "r_gap920",
+   "p_deliv_rel",
+   "p_deliv_chg5"
+  ],
+  "ext_rows_with_identical_features_pct": 0.0,
+  "ext_feature_columns_that_differ": [
+   "s1",
+   "s1_raw",
+   "r_first_rng",
+   "r_first_relvol",
+   "r_gap920",
+   "p_deliv_rel",
+   "p_deliv_chg5",
+   "r_first_loc",
+   "r_im5",
+   "r_im20",
+   "r_rev20",
+   "r_on5",
+   "r_on20",
+   "r_pd_last_hour",
+   "r_pd_vwap",
+   "r_pd_first_hour",
+   "m_first_med",
+   "m_first_up",
+   "m_first_disp"
+  ],
+  "fbv_rows_with_identical_features_pct": 0.0,
+  "fbv_feature_columns_that_differ": [
+   "s1",
+   "s1_raw",
+   "r_first_rng",
+   "r_first_relvol",
+   "r_gap920",
+   "p_deliv_rel",
+   "p_deliv_chg5",
+   "fb_dv_rank",
+   "fb_dv_vs_liq",
+   "r_fb_v_daily"
+  ],
+  "base_original_rows_identical_prediction_pct": 61.31,
+  "ext_original_rows_identical_prediction_pct": 38.23,
+  "fbv_original_rows_identical_prediction_pct": 49.84,
+  "refit_vs_cached_old_scores_max_abs_diff": {
+   "base": 0.0,
+   "ext": 0.0,
+   "fbv": 0.0
+  }
+ },
+ "retrained_walk_forward_windows": [
+  {
+   "test_year": 2022,
+   "train": [
+    "2020-07-01",
+    "2021-12-31"
+   ],
+   "train_rows": 48750,
+   "test": [
+    "2022-01-03",
+    "2022-12-30"
+   ],
+   "test_rows": 34670
+  },
+  {
+   "test_year": 2023,
+   "train": [
+    "2020-07-01",
+    "2022-12-30"
+   ],
+   "train_rows": 83420,
+   "test": [
+    "2023-01-02",
+    "2023-12-29"
+   ],
+   "test_rows": 34847
+  },
+  {
+   "test_year": 2024,
+   "train": [
+    "2020-07-01",
+    "2023-12-29"
+   ],
+   "train_rows": 118267,
+   "test": [
+    "2024-01-01",
+    "2024-12-31"
+   ],
+   "test_rows": 35668
+  },
+  {
+   "test_year": 2025,
+   "train": [
+    "2020-07-01",
+    "2024-12-31"
+   ],
+   "train_rows": 153935,
+   "test": [
+    "2025-01-01",
+    "2025-12-31"
+   ],
+   "test_rows": 36387
+  },
+  {
+   "test_year": 2026,
+   "train": [
+    "2020-07-01",
+    "2025-12-31"
+   ],
+   "train_rows": 190322,
+   "test": [
+    "2026-01-01",
+    "2026-04-30"
+   ],
+   "test_rows": 11960
+  }
+ ],
+ "note": "Book A's parameter vector was chosen on the OLD panel (2022-2025) and is held fixed. Every score is walk-forward (a year is predicted by models fitted on earlier years only). Sealed months (2026-05 on) are not opened.",
+ "panel_sizes": {
+  "old_rows": 176224,
+  "v2_rows": 202282,
+  "old_symbols": 201,
+  "v2_symbols": 254,
+  "added_symbols_in_v2": 53,
+  "dropped_symbols_in_v2": []
+ }
+}

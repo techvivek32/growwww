@@ -1,0 +1,65 @@
+{
+ "old": {
+  "net_rs": 2318352,
+  "per_month_pct": 8.92,
+  "max_dd_pct": 9.9,
+  "worst_day_rs": -42778,
+  "day_profit_factor": 1.82,
+  "winning_days_pct": 58.0,
+  "trade_days": 995,
+  "by_year_rs": {
+   "2022": 571540,
+   "2023": 345776,
+   "2024": 437199,
+   "2025": 837151,
+   "2026": 126684
+  }
+ },
+ "old_panel_with_v2_stage1": {
+  "net_rs": 2164116,
+  "per_month_pct": 8.32,
+  "max_dd_pct": 7.7,
+  "worst_day_rs": -42778,
+  "day_profit_factor": 1.75,
+  "winning_days_pct": 57.3,
+  "trade_days": 995,
+  "by_year_rs": {
+   "2022": 499975,
+   "2023": 303083,
+   "2024": 477908,
+   "2025": 724426,
+   "2026": 158722
+  }
+ },
+ "pick_changed_days": 139,
+ "of_days": 1063,
+ "diff_rs": -154235,
+ "prediction_identity": {
+  "common_rows": 176224,
+  "old_rows": 176224,
+  "v2_rows": 176224,
+  "base_rows_with_identical_features_pct": 0.18,
+  "base_feature_columns_that_differ": [
+   "s1",
+   "s1_raw"
+  ],
+  "ext_rows_with_identical_features_pct": 0.18,
+  "ext_feature_columns_that_differ": [
+   "s1",
+   "s1_raw"
+  ],
+  "fbv_rows_with_identical_features_pct": 0.18,
+  "fbv_feature_columns_that_differ": [
+   "s1",
+   "s1_raw"
+  ],
+  "base_original_rows_identical_prediction_pct": 51.97,
+  "ext_original_rows_identical_prediction_pct": 59.44,
+  "fbv_original_rows_identical_prediction_pct": 53.36,
+  "refit_vs_cached_old_scores_max_abs_diff": {
+   "base": 0.0,
+   "ext": 0.0,
+   "fbv": 0.0
+  }
+ }
+}

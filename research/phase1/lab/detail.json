@@ -1,0 +1,364 @@
+{
+ "old": {
+  "months": 52,
+  "positive_months_pct": 80.8,
+  "worst_month_rs": -62688,
+  "jan_apr_2026_rs": 126684,
+  "worst_days": [
+   {
+    "day": "2025-10-07",
+    "net_rs": -42778,
+    "symbols": [
+     "IDEA"
+    ]
+   },
+   {
+    "day": "2023-01-19",
+    "net_rs": -33619,
+    "symbols": [
+     "PERSISTENT"
+    ]
+   },
+   {
+    "day": "2022-02-21",
+    "net_rs": -33398,
+    "symbols": [
+     "IDEA"
+    ]
+   },
+   {
+    "day": "2026-01-01",
+    "net_rs": -32615,
+    "symbols": [
+     "IDEA"
+    ]
+   },
+   {
+    "day": "2023-08-28",
+    "net_rs": -32572,
+    "symbols": [
+     "IDEA"
+    ]
+   }
+  ]
+ },
+ "v2_identical_models": {
+  "months": 52,
+  "positive_months_pct": 80.8,
+  "worst_month_rs": -94397,
+  "jan_apr_2026_rs": 160690,
+  "worst_days": [
+   {
+    "day": "2023-08-10",
+    "net_rs": -65499,
+    "symbols": [
+     "ZEEL"
+    ]
+   },
+   {
+    "day": "2025-10-07",
+    "net_rs": -42778,
+    "symbols": [
+     "IDEA"
+    ]
+   },
+   {
+    "day": "2023-07-14",
+    "net_rs": -41491,
+    "symbols": [
+     "ZEEL"
+    ]
+   },
+   {
+    "day": "2022-05-05",
+    "net_rs": -39239,
+    "symbols": [
+     "CHAMBLFERT",
+     "FSL"
+    ]
+   },
+   {
+    "day": "2025-03-28",
+    "net_rs": -36730,
+    "symbols": [
+     "BSE"
+    ]
+   }
+  ],
+  "added_by_stock_top": [
+   {
+    "symbol": "GNFC",
+    "legs": 12,
+    "net_rs": 121511
+   },
+   {
+    "symbol": "DELTACORP",
+    "legs": 10,
+    "net_rs": 70412
+   },
+   {
+    "symbol": "INDIACEM",
+    "legs": 6,
+    "net_rs": 64468
+   },
+   {
+    "symbol": "HINDCOPPER",
+    "legs": 16,
+    "net_rs": 59218
+   },
+   {
+    "symbol": "EXIDEIND",
+    "legs": 7,
+    "net_rs": 59041
+   },
+   {
+    "symbol": "CHAMBLFERT",
+    "legs": 15,
+    "net_rs": 58199
+   },
+   {
+    "symbol": "TATACOMM",
+    "legs": 7,
+    "net_rs": 52085
+   },
+   {
+    "symbol": "BALRAMCHIN",
+    "legs": 15,
+    "net_rs": 38337
+   }
+  ],
+  "added_by_stock_bottom": [
+   {
+    "symbol": "ABFRL",
+    "legs": 4,
+    "net_rs": -13989
+   },
+   {
+    "symbol": "APOLLOTYRE",
+    "legs": 6,
+    "net_rs": -23724
+   },
+   {
+    "symbol": "ZEEL",
+    "legs": 13,
+    "net_rs": -29384
+   },
+   {
+    "symbol": "FSL",
+    "legs": 1,
+    "net_rs": -30115
+   },
+   {
+    "symbol": "GRANULES",
+    "legs": 8,
+    "net_rs": -32172
+   }
+  ],
+  "added_stocks_traded": 37,
+  "added_stocks_net_positive": 26,
+  "added_net_top3_share_pct": 45.6,
+  "by_year_added_vs_original_rs": {
+   "2022": {
+    "added": 278522,
+    "original": 482128
+   },
+   "2023": {
+    "added": 22469,
+    "original": 238107
+   },
+   "2024": {
+    "added": 234902,
+    "original": 319211
+   },
+   "2025": {
+    "added": 26560,
+    "original": 753032
+   },
+   "2026": {
+    "added": 0,
+    "original": 160690
+   }
+  },
+  "diff_vs_old": {
+   "total_rs": 197273,
+   "changed_pick_days": 248,
+   "changed_pick_days_rs": 263513,
+   "same_pick_days": 815,
+   "same_pick_days_rs": -66239,
+   "same_pick_days_with_different_pnl": 111,
+   "daily_diff_t_stat": 0.91,
+   "bootstrap_90pct_rs": [
+    -189384,
+    584789
+   ],
+   "bootstrap_prob_better": 0.8
+  },
+  "same_pick_days_why": {
+   "regime_skip_changed": 3,
+   "flip_decision_changed": 10,
+   "flip_stock_changed": 28
+  }
+ },
+ "v2_retrained": {
+  "months": 52,
+  "positive_months_pct": 84.6,
+  "worst_month_rs": -121294,
+  "jan_apr_2026_rs": 178418,
+  "worst_days": [
+   {
+    "day": "2023-08-10",
+    "net_rs": -65499,
+    "symbols": [
+     "ZEEL"
+    ]
+   },
+   {
+    "day": "2024-01-01",
+    "net_rs": -52774,
+    "symbols": [
+     "IDEA"
+    ]
+   },
+   {
+    "day": "2023-08-25",
+    "net_rs": -40591,
+    "symbols": [
+     "IDEA"
+    ]
+   },
+   {
+    "day": "2022-05-05",
+    "net_rs": -40029,
+    "symbols": [
+     "FSL",
+     "NTPC"
+    ]
+   },
+   {
+    "day": "2025-03-28",
+    "net_rs": -36730,
+    "symbols": [
+     "BSE"
+    ]
+   }
+  ],
+  "added_by_stock_top": [
+   {
+    "symbol": "GNFC",
+    "legs": 14,
+    "net_rs": 115896
+   },
+   {
+    "symbol": "INDIACEM",
+    "legs": 7,
+    "net_rs": 90087
+   },
+   {
+    "symbol": "EXIDEIND",
+    "legs": 11,
+    "net_rs": 74136
+   },
+   {
+    "symbol": "ZEEL",
+    "legs": 16,
+    "net_rs": 65489
+   },
+   {
+    "symbol": "BALRAMCHIN",
+    "legs": 12,
+    "net_rs": 52130
+   },
+   {
+    "symbol": "HINDCOPPER",
+    "legs": 16,
+    "net_rs": 46245
+   },
+   {
+    "symbol": "CHAMBLFERT",
+    "legs": 16,
+    "net_rs": 45579
+   },
+   {
+    "symbol": "MGL",
+    "legs": 4,
+    "net_rs": 43976
+   }
+  ],
+  "added_by_stock_bottom": [
+   {
+    "symbol": "ABFRL",
+    "legs": 4,
+    "net_rs": -13610
+   },
+   {
+    "symbol": "GRANULES",
+    "legs": 10,
+    "net_rs": -14639
+   },
+   {
+    "symbol": "DELTACORP",
+    "legs": 12,
+    "net_rs": -17211
+   },
+   {
+    "symbol": "FSL",
+    "legs": 1,
+    "net_rs": -30115
+   },
+   {
+    "symbol": "BALKRISIND",
+    "legs": 3,
+    "net_rs": -30870
+   }
+  ],
+  "added_stocks_traded": 38,
+  "added_stocks_net_positive": 24,
+  "added_net_top3_share_pct": 41.1,
+  "by_year_added_vs_original_rs": {
+   "2022": {
+    "added": 296840,
+    "original": 202518
+   },
+   "2023": {
+    "added": 9029,
+    "original": 143585
+   },
+   "2024": {
+    "added": 325649,
+    "original": 406482
+   },
+   "2025": {
+    "added": 49396,
+    "original": 548896
+   },
+   "2026": {
+    "added": 0,
+    "original": 178418
+   }
+  },
+  "diff_vs_old": {
+   "total_rs": -157533,
+   "changed_pick_days": 590,
+   "changed_pick_days_rs": -120465,
+   "same_pick_days": 473,
+   "same_pick_days_rs": -37067,
+   "same_pick_days_with_different_pnl": 61,
+   "daily_diff_t_stat": -0.45,
+   "bootstrap_90pct_rs": [
+    -803788,
+    487699
+   ],
+   "bootstrap_prob_better": 0.335
+  },
+  "same_pick_days_why": {
+   "regime_skip_changed": 0,
+   "flip_decision_changed": 5,
+   "flip_stock_changed": 12
+  }
+ },
+ "retrained_minus_identical": {
+  "total_rs": -354806,
+  "pick_changed_days": 493,
+  "daily_diff_t_stat": -1.22
+ }
+}

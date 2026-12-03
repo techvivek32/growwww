@@ -1,0 +1,426 @@
+{
+ "old": {
+  "net_rs": 2318352,
+  "per_month_pct": 8.92,
+  "max_dd_pct": 9.9,
+  "worst_day_rs": -42778,
+  "day_profit_factor": 1.82,
+  "winning_days_pct": 58.0,
+  "trade_days": 995,
+  "by_year_rs": {
+   "2022": 571540,
+   "2023": 345776,
+   "2024": 437199,
+   "2025": 837151,
+   "2026": 126684
+  },
+  "rows_per_day_median": 122.0,
+  "contribution": {
+   "replica_total_rs": 2318352,
+   "engine_total_rs": 2318352,
+   "by_group": {
+    "original stocks": {
+     "legs": 1146,
+     "net_rs": 2318352
+    }
+   },
+   "by_group_and_leg": {
+    "original stocks / flip_long": {
+     "legs": 151,
+     "net_rs": 323706
+    },
+    "original stocks / short": {
+     "legs": 995,
+     "net_rs": 1994646
+    }
+   }
+  }
+ },
+ "v2_identical_models": {
+  "net_rs": 2545362,
+  "per_month_pct": 9.79,
+  "max_dd_pct": 9.5,
+  "worst_day_rs": -65499,
+  "day_profit_factor": 1.85,
+  "winning_days_pct": 59.4,
+  "trade_days": 997,
+  "by_year_rs": {
+   "2022": 784702,
+   "2023": 276247,
+   "2024": 603068,
+   "2025": 729704,
+   "2026": 151638
+  },
+  "pick_changed_days": 352,
+  "of_days": 1063,
+  "new_pick_is_added_stock_days": 232,
+  "changed_days_old_net_rs": 431045,
+  "changed_days_new_net_rs": 722254,
+  "added_stock_days_net_rs": 574532,
+  "rows_per_day_median": 149.0,
+  "contribution": {
+   "replica_total_rs": 2545362,
+   "engine_total_rs": 2545362,
+   "by_group": {
+    "added former members": {
+     "legs": 207,
+     "net_rs": 485922
+    },
+    "delisted members": {
+     "legs": 3,
+     "net_rs": -1837
+    },
+    "original stocks": {
+     "legs": 890,
+     "net_rs": 1893555
+    },
+    "pre-rename history": {
+     "legs": 50,
+     "net_rs": 167721
+    }
+   },
+   "by_group_and_leg": {
+    "added former members / flip_long": {
+     "legs": 31,
+     "net_rs": 14093
+    },
+    "added former members / short": {
+     "legs": 176,
+     "net_rs": 471828
+    },
+    "delisted members / short": {
+     "legs": 3,
+     "net_rs": -1837
+    },
+    "original stocks / flip_long": {
+     "legs": 116,
+     "net_rs": 210010
+    },
+    "original stocks / short": {
+     "legs": 774,
+     "net_rs": 1683545
+    },
+    "pre-rename history / flip_long": {
+     "legs": 6,
+     "net_rs": 8831
+    },
+    "pre-rename history / short": {
+     "legs": 44,
+     "net_rs": 158890
+    }
+   }
+  }
+ },
+ "v2_retrained": {
+  "net_rs": 2543877,
+  "per_month_pct": 9.78,
+  "max_dd_pct": 10.6,
+  "worst_day_rs": -65499,
+  "day_profit_factor": 1.83,
+  "winning_days_pct": 58.4,
+  "trade_days": 997,
+  "by_year_rs": {
+   "2022": 738038,
+   "2023": 243985,
+   "2024": 696396,
+   "2025": 750881,
+   "2026": 114574
+  },
+  "pick_changed_days": 665,
+  "of_days": 1063,
+  "new_pick_is_added_stock_days": 264,
+  "changed_days_old_net_rs": 938921,
+  "changed_days_new_net_rs": 1269497,
+  "added_stock_days_net_rs": 781713,
+  "rows_per_day_median": 149.0,
+  "contribution": {
+   "replica_total_rs": 2543877,
+   "engine_total_rs": 2543877,
+   "by_group": {
+    "added former members": {
+     "legs": 237,
+     "net_rs": 633309
+    },
+    "delisted members": {
+     "legs": 3,
+     "net_rs": -7015
+    },
+    "original stocks": {
+     "legs": 862,
+     "net_rs": 1805233
+    },
+    "pre-rename history": {
+     "legs": 48,
+     "net_rs": 112349
+    }
+   },
+   "by_group_and_leg": {
+    "added former members / flip_long": {
+     "legs": 31,
+     "net_rs": 14093
+    },
+    "added former members / short": {
+     "legs": 206,
+     "net_rs": 619216
+    },
+    "delisted members / short": {
+     "legs": 3,
+     "net_rs": -7015
+    },
+    "original stocks / flip_long": {
+     "legs": 116,
+     "net_rs": 210010
+    },
+    "original stocks / short": {
+     "legs": 746,
+     "net_rs": 1595223
+    },
+    "pre-rename history / flip_long": {
+     "legs": 6,
+     "net_rs": 8831
+    },
+    "pre-rename history / short": {
+     "legs": 42,
+     "net_rs": 103518
+    }
+   }
+  }
+ },
+ "reproduction_original_universe": {
+  "common_rows": 174886,
+  "old_rows": 176224,
+  "v2_rows": 212287,
+  "base_rows_with_identical_features_pct": 0.0,
+  "base_feature_columns_that_differ": [
+   "s1",
+   "s1_raw",
+   "r_first_rng",
+   "r_first_relvol",
+   "r_gap920",
+   "p_gap",
+   "p_gap_z",
+   "p_rel_gap",
+   "p_r1",
+   "p_r5",
+   "p_r20",
+   "p_r60",
+   "p_oc1",
+   "p_gap1",
+   "p_ibs1",
+   "p_rng1",
+   "p_vol20",
+   "p_atr_pct",
+   "p_relvol1",
+   "p_streak",
+   "p_dist_ema10",
+   "p_dist_ema50",
+   "p_liq",
+   "p_deliv1",
+   "p_deliv_rel",
+   "p_deliv_chg5",
+   "p_oi_chg1",
+   "p_oi_chg5",
+   "p_pcr",
+   "p_pcr_chg5",
+   "rel_gap_raw",
+   "m_gap",
+   "m_gap_disp",
+   "m_r1",
+   "m_r5",
+   "m_r20",
+   "m_breadth",
+   "m_disp"
+  ],
+  "ext_rows_with_identical_features_pct": 0.0,
+  "ext_feature_columns_that_differ": [
+   "s1",
+   "s1_raw",
+   "r_first_rng",
+   "r_first_relvol",
+   "r_gap920",
+   "p_gap",
+   "p_gap_z",
+   "p_rel_gap",
+   "p_r1",
+   "p_r5",
+   "p_r20",
+   "p_r60",
+   "p_oc1",
+   "p_gap1",
+   "p_ibs1",
+   "p_rng1",
+   "p_vol20",
+   "p_atr_pct",
+   "p_relvol1",
+   "p_streak",
+   "p_dist_ema10",
+   "p_dist_ema50",
+   "p_liq",
+   "p_deliv1",
+   "p_deliv_rel",
+   "p_deliv_chg5",
+   "p_oi_chg1",
+   "p_oi_chg5",
+   "p_pcr",
+   "p_pcr_chg5",
+   "rel_gap_raw",
+   "m_gap",
+   "m_gap_disp",
+   "m_r1",
+   "m_r5",
+   "m_r20",
+   "m_breadth",
+   "m_disp",
+   "r_first_loc",
+   "first_relvol",
+   "im5",
+   "im20",
+   "rev20",
+   "on5",
+   "on20",
+   "pd_last_hour",
+   "pd_vwap",
+   "pd_first_hour",
+   "r_im5",
+   "r_im20",
+   "r_rev20",
+   "r_on5",
+   "r_on20",
+   "r_pd_last_hour",
+   "r_pd_vwap",
+   "r_pd_first_hour",
+   "m_first_med",
+   "m_first_up",
+   "m_first_disp"
+  ],
+  "fbv_rows_with_identical_features_pct": 0.0,
+  "fbv_feature_columns_that_differ": [
+   "s1",
+   "s1_raw",
+   "r_first_rng",
+   "r_first_relvol",
+   "r_gap920",
+   "p_gap",
+   "p_gap_z",
+   "p_rel_gap",
+   "p_r1",
+   "p_r5",
+   "p_r20",
+   "p_r60",
+   "p_oc1",
+   "p_gap1",
+   "p_ibs1",
+   "p_rng1",
+   "p_vol20",
+   "p_atr_pct",
+   "p_relvol1",
+   "p_streak",
+   "p_dist_ema10",
+   "p_dist_ema50",
+   "p_liq",
+   "p_deliv1",
+   "p_deliv_rel",
+   "p_deliv_chg5",
+   "p_oi_chg1",
+   "p_oi_chg5",
+   "p_pcr",
+   "p_pcr_chg5",
+   "rel_gap_raw",
+   "m_gap",
+   "m_gap_disp",
+   "m_r1",
+   "m_r5",
+   "m_r20",
+   "m_breadth",
+   "m_disp",
+   "fb_v_daily",
+   "fb_dv_rank",
+   "fb_dv_vs_liq",
+   "r_fb_v_daily"
+  ],
+  "base_original_rows_identical_prediction_pct": 25.83,
+  "ext_original_rows_identical_prediction_pct": 20.6,
+  "fbv_original_rows_identical_prediction_pct": 22.77,
+  "refit_vs_cached_old_scores_max_abs_diff": {
+   "base": 0.0,
+   "ext": 0.0,
+   "fbv": 0.0
+  }
+ },
+ "retrained_walk_forward_windows": [
+  {
+   "test_year": 2022,
+   "train": [
+    "2020-07-01",
+    "2021-12-31"
+   ],
+   "train_rows": 53596,
+   "test": [
+    "2022-01-03",
+    "2022-12-30"
+   ],
+   "test_rows": 36651
+  },
+  {
+   "test_year": 2023,
+   "train": [
+    "2020-07-01",
+    "2022-12-30"
+   ],
+   "train_rows": 90247,
+   "test": [
+    "2023-01-02",
+    "2023-12-29"
+   ],
+   "test_rows": 36475
+  },
+  {
+   "test_year": 2024,
+   "train": [
+    "2020-07-01",
+    "2023-12-29"
+   ],
+   "train_rows": 126722,
+   "test": [
+    "2024-01-01",
+    "2024-12-31"
+   ],
+   "test_rows": 36665
+  },
+  {
+   "test_year": 2025,
+   "train": [
+    "2020-07-01",
+    "2024-12-31"
+   ],
+   "train_rows": 163387,
+   "test": [
+    "2025-01-01",
+    "2025-12-31"
+   ],
+   "test_rows": 36900
+  },
+  {
+   "test_year": 2026,
+   "train": [
+    "2020-07-01",
+    "2025-12-31"
+   ],
+   "train_rows": 200287,
+   "test": [
+    "2026-01-01",
+    "2026-04-30"
+   ],
+   "test_rows": 12000
+  }
+ ],
+ "note": "Book A's parameter vector was chosen on the OLD panel (2022-2025) and is held fixed. Every score is walk-forward (a year is predicted by models fitted on earlier years only). Sealed months (2026-05 on) are not opened.",
+ "panel_sizes": {
+  "old_rows": 176224,
+  "v2_rows": 212287,
+  "old_symbols": 201,
+  "v2_symbols": 263,
+  "added_symbols_in_v2": 62,
+  "dropped_symbols_in_v2": []
+ }
+}

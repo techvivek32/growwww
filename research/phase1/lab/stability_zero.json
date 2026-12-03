@@ -1,0 +1,14 @@
+{
+ "score": "ens3",
+ "refit_noise_old_panel": [
+  {
+   "seed": 0,
+   "sessions_dropped": 0,
+   "pick_changed_days": 0,
+   "of_days": 1063,
+   "net_rs": 2318352,
+   "net_change_rs": 0,
+   "max_dd_pct": 9.9
+  }
+ ]
+}

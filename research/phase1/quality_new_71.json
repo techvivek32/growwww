@@ -1,0 +1,1209 @@
+[
+ {
+  "symbol": "AARTIIND",
+  "rows": 118944,
+  "sessions": 1590,
+  "completeness": 0.9974,
+  "bad_ohlc": 0,
+  "zero_volume": 167,
+  "off_session": 0,
+  "ratio_steps": 1,
+  "disagree_pct": 0.0,
+  "five_min_days": [
+   18444,
+   20790
+  ],
+  "usable": true,
+  "reason": null
+ },
+ {
+  "symbol": "ABBOTINDIA",
+  "rows": 118765,
+  "sessions": 1590,
+  "completeness": 0.9959,
+  "bad_ohlc": 0,
+  "zero_volume": 171,
+  "off_session": 0,
+  "ratio_steps": 0,
+  "disagree_pct": 0.0,
+  "five_min_days": [
+   18444,
+   20790
+  ],
+  "usable": true,
+  "reason": null
+ },
+ {
+  "symbol": "ABFRL",
+  "rows": 118948,
+  "sessions": 1590,
+  "completeness": 0.9975,
+  "bad_ohlc": 0,
+  "zero_volume": 167,
+  "off_session": 0,
+  "ratio_steps": 0,
+  "disagree_pct": 0.0,
+  "five_min_days": [
+   18444,
+   20790
+  ],
+  "usable": true,
+  "reason": null
+ },
+ {
+  "symbol": "ABREL",
+  "rows": 39671,
+  "sessions": 531,
+  "completeness": 0.9961,
+  "bad_ohlc": 0,
+  "zero_volume": 167,
+  "off_session": 0,
+  "ratio_steps": 0,
+  "disagree_pct": 0.0,
+  "five_min_days": [
+   20006,
+   20790
+  ],
+  "usable": true,
+  "reason": null
+ },
+ {
+  "symbol": "ACC",
+  "rows": 118949,
+  "sessions": 1590,
+  "completeness": 0.9975,
+  "bad_ohlc": 0,
+  "zero_volume": 167,
+  "off_session": 0,
+  "ratio_steps": 0,
+  "disagree_pct": 0.0,
+  "five_min_days": [
+   18444,
+   20790
+  ],
+  "usable": true,
+  "reason": null
+ },
+ {
+  "symbol": "APLLTD",
+  "rows": 118786,
+  "sessions": 1590,
+  "completeness": 0.9961,
+  "bad_ohlc": 0,
+  "zero_volume": 168,
+  "off_session": 0,
+  "ratio_steps": 0,
+  "disagree_pct": 0.1,
+  "five_min_days": [
+   18444,
+   20790
+  ],
+  "usable": true,
+  "reason": null
+ },
+ {
+  "symbol": "APOLLOTYRE",
+  "rows": 118950,
+  "sessions": 1590,
+  "completeness": 0.9975,
+  "bad_ohlc": 0,
+  "zero_volume": 167,
+  "off_session": 0,
+  "ratio_steps": 0,
+  "disagree_pct": 0.0,
+  "five_min_days": [
+   18444,
+   20790
+  ],
+  "usable": true,
+  "reason": null
+ },
+ {
+  "symbol": "ARE&M",
+  "rows": 57276,
+  "sessions": 767,
+  "completeness": 0.9957,
+  "bad_ohlc": 0,
+  "zero_volume": 167,
+  "off_session": 0,
+  "ratio_steps": 0,
+  "disagree_pct": 0.0,
+  "five_min_days": [
+   19657,
+   20790
+  ],
+  "usable": true,
+  "reason": null
+ },
+ {
+  "symbol": "ATGL",
+  "rows": 108749,
+  "sessions": 1454,
+  "completeness": 0.9972,
+  "bad_ohlc": 0,
+  "zero_volume": 167,
+  "off_session": 0,
+  "ratio_steps": 0,
+  "disagree_pct": 0.0,
+  "five_min_days": [
+   18640,
+   20790
+  ],
+  "usable": true,
+  "reason": null
+ },
+ {
+  "symbol": "ATUL",
+  "rows": 118738,
+  "sessions": 1590,
+  "completeness": 0.9957,
+  "bad_ohlc": 0,
+  "zero_volume": 165,
+  "off_session": 0,
+  "ratio_steps": 0,
+  "disagree_pct": 0.0,
+  "five_min_days": [
+   18444,
+   20790
+  ],
+  "usable": true,
+  "reason": null
+ },
+ {
+  "symbol": "BAJAJHLDNG",
+  "rows": 118786,
+  "sessions": 1590,
+  "completeness": 0.9961,
+  "bad_ohlc": 0,
+  "zero_volume": 207,
+  "off_session": 0,
+  "ratio_steps": 0,
+  "disagree_pct": 0.0,
+  "five_min_days": [
+   18444,
+   20790
+  ],
+  "usable": true,
+  "reason": null
+ },
+ {
+  "symbol": "BALKRISIND",
+  "rows": 119021,
+  "sessions": 1591,
+  "completeness": 0.9975,
+  "bad_ohlc": 0,
+  "zero_volume": 168,
+  "off_session": 0,
+  "ratio_steps": 0,
+  "disagree_pct": 0.0,
+  "five_min_days": [
+   18444,
+   20790
+  ],
+  "usable": true,
+  "reason": null
+ },
+ {
+  "symbol": "BALRAMCHIN",
+  "rows": 119026,
+  "sessions": 1591,
+  "completeness": 0.9975,
+  "bad_ohlc": 0,
+  "zero_volume": 167,
+  "off_session": 0,
+  "ratio_steps": 0,
+  "disagree_pct": 0.0,
+  "five_min_days": [
+   18444,
+   20790
+  ],
+  "usable": true,
+  "reason": null
+ },
+ {
+  "symbol": "BATAINDIA",
+  "rows": 118944,
+  "sessions": 1590,
+  "completeness": 0.9974,
+  "bad_ohlc": 0,
+  "zero_volume": 167,
+  "off_session": 0,
+  "ratio_steps": 0,
+  "disagree_pct": 0.0,
+  "five_min_days": [
+   18444,
+   20790
+  ],
+  "usable": true,
+  "reason": null
+ },
+ {
+  "symbol": "BERGEPAINT",
+  "rows": 119026,
+  "sessions": 1591,
+  "completeness": 0.9975,
+  "bad_ohlc": 0,
+  "zero_volume": 167,
+  "off_session": 0,
+  "ratio_steps": 1,
+  "disagree_pct": 0.0,
+  "five_min_days": [
+   18444,
+   20790
+  ],
+  "usable": true,
+  "reason": null
+ },
+ {
+  "symbol": "BSOFT",
+  "rows": 119028,
+  "sessions": 1591,
+  "completeness": 0.9975,
+  "bad_ohlc": 0,
+  "zero_volume": 167,
+  "off_session": 0,
+  "ratio_steps": 0,
+  "disagree_pct": 0.0,
+  "five_min_days": [
+   18444,
+   20790
+  ],
+  "usable": true,
+  "reason": null
+ },
+ {
+  "symbol": "CANFINHOME",
+  "rows": 119017,
+  "sessions": 1591,
+  "completeness": 0.9974,
+  "bad_ohlc": 0,
+  "zero_volume": 167,
+  "off_session": 0,
+  "ratio_steps": 0,
+  "disagree_pct": 0.0,
+  "five_min_days": [
+   18444,
+   20790
+  ],
+  "usable": true,
+  "reason": null
+ },
+ {
+  "symbol": "CESC",
+  "rows": 119024,
+  "sessions": 1591,
+  "completeness": 0.9975,
+  "bad_ohlc": 0,
+  "zero_volume": 167,
+  "off_session": 0,
+  "ratio_steps": 1,
+  "disagree_pct": 0.0,
+  "five_min_days": [
+   18444,
+   20790
+  ],
+  "usable": true,
+  "reason": null
+ },
+ {
+  "symbol": "CHAMBLFERT",
+  "rows": 119022,
+  "sessions": 1591,
+  "completeness": 0.9975,
+  "bad_ohlc": 0,
+  "zero_volume": 168,
+  "off_session": 0,
+  "ratio_steps": 0,
+  "disagree_pct": 0.0,
+  "five_min_days": [
+   18444,
+   20790
+  ],
+  "usable": true,
+  "reason": null
+ },
+ {
+  "symbol": "CYIENT",
+  "rows": 119022,
+  "sessions": 1591,
+  "completeness": 0.9975,
+  "bad_ohlc": 0,
+  "zero_volume": 167,
+  "off_session": 0,
+  "ratio_steps": 0,
+  "disagree_pct": 0.0,
+  "five_min_days": [
+   18444,
+   20790
+  ],
+  "usable": true,
+  "reason": null
+ },
+ {
+  "symbol": "DALBHARAT",
+  "rows": 119000,
+  "sessions": 1591,
+  "completeness": 0.9973,
+  "bad_ohlc": 0,
+  "zero_volume": 176,
+  "off_session": 0,
+  "ratio_steps": 0,
+  "disagree_pct": 0.0,
+  "five_min_days": [
+   18444,
+   20790
+  ],
+  "usable": true,
+  "reason": null
+ },
+ {
+  "symbol": "DEEPAKNTR",
+  "rows": 119023,
+  "sessions": 1591,
+  "completeness": 0.9975,
+  "bad_ohlc": 0,
+  "zero_volume": 168,
+  "off_session": 0,
+  "ratio_steps": 0,
+  "disagree_pct": 0.0,
+  "five_min_days": [
+   18444,
+   20790
+  ],
+  "usable": true,
+  "reason": null
+ },
+ {
+  "symbol": "DELTACORP",
+  "rows": 119026,
+  "sessions": 1591,
+  "completeness": 0.9975,
+  "bad_ohlc": 0,
+  "zero_volume": 167,
+  "off_session": 0,
+  "ratio_steps": 0,
+  "disagree_pct": 0.1,
+  "five_min_days": [
+   18444,
+   20790
+  ],
+  "usable": true,
+  "reason": null
+ },
+ {
+  "symbol": "ESCORTS",
+  "rows": 119015,
+  "sessions": 1591,
+  "completeness": 0.9974,
+  "bad_ohlc": 0,
+  "zero_volume": 168,
+  "off_session": 0,
+  "ratio_steps": 0,
+  "disagree_pct": 0.0,
+  "five_min_days": [
+   18444,
+   20790
+  ],
+  "usable": true,
+  "reason": null
+ },
+ {
+  "symbol": "EXIDEIND",
+  "rows": 119022,
+  "sessions": 1591,
+  "completeness": 0.9975,
+  "bad_ohlc": 0,
+  "zero_volume": 167,
+  "off_session": 0,
+  "ratio_steps": 0,
+  "disagree_pct": 0.0,
+  "five_min_days": [
+   18444,
+   20790
+  ],
+  "usable": true,
+  "reason": null
+ },
+ {
+  "symbol": "FSL",
+  "rows": 119023,
+  "sessions": 1591,
+  "completeness": 0.9975,
+  "bad_ohlc": 0,
+  "zero_volume": 167,
+  "off_session": 0,
+  "ratio_steps": 0,
+  "disagree_pct": 0.0,
+  "five_min_days": [
+   18444,
+   20790
+  ],
+  "usable": true,
+  "reason": null
+ },
+ {
+  "symbol": "GNFC",
+  "rows": 119022,
+  "sessions": 1591,
+  "completeness": 0.9975,
+  "bad_ohlc": 0,
+  "zero_volume": 167,
+  "off_session": 0,
+  "ratio_steps": 0,
+  "disagree_pct": 0.0,
+  "five_min_days": [
+   18444,
+   20790
+  ],
+  "usable": true,
+  "reason": null
+ },
+ {
+  "symbol": "GRANULES",
+  "rows": 118947,
+  "sessions": 1590,
+  "completeness": 0.9975,
+  "bad_ohlc": 0,
+  "zero_volume": 168,
+  "off_session": 0,
+  "ratio_steps": 0,
+  "disagree_pct": 0.0,
+  "five_min_days": [
+   18444,
+   20790
+  ],
+  "usable": true,
+  "reason": null
+ },
+ {
+  "symbol": "GUJENERGY",
+  "rows": 8017,
+  "sessions": 108,
+  "completeness": 0.9898,
+  "bad_ohlc": 0,
+  "zero_volume": 0,
+  "off_session": 0,
+  "ratio_steps": 0,
+  "disagree_pct": 0.0,
+  "five_min_days": [
+   20635,
+   20790
+  ],
+  "usable": true,
+  "reason": null
+ },
+ {
+  "symbol": "HFCL",
+  "rows": 119009,
+  "sessions": 1591,
+  "completeness": 0.9974,
+  "bad_ohlc": 0,
+  "zero_volume": 164,
+  "off_session": 0,
+  "ratio_steps": 0,
+  "disagree_pct": 0.0,
+  "five_min_days": [
+   18444,
+   20790
+  ],
+  "usable": true,
+  "reason": null
+ },
+ {
+  "symbol": "HINDCOPPER",
+  "rows": 119012,
+  "sessions": 1591,
+  "completeness": 0.9974,
+  "bad_ohlc": 0,
+  "zero_volume": 167,
+  "off_session": 0,
+  "ratio_steps": 0,
+  "disagree_pct": 0.0,
+  "five_min_days": [
+   18444,
+   20790
+  ],
+  "usable": true,
+  "reason": null
+ },
+ {
+  "symbol": "HONAUT",
+  "rows": 116526,
+  "sessions": 1591,
+  "completeness": 0.9765,
+  "bad_ohlc": 0,
+  "zero_volume": 175,
+  "off_session": 0,
+  "ratio_steps": 0,
+  "disagree_pct": 0.0,
+  "five_min_days": [
+   18444,
+   20790
+  ],
+  "usable": true,
+  "reason": null
+ },
+ {
+  "symbol": "HUDCO",
+  "rows": 119025,
+  "sessions": 1591,
+  "completeness": 0.9975,
+  "bad_ohlc": 0,
+  "zero_volume": 167,
+  "off_session": 0,
+  "ratio_steps": 0,
+  "disagree_pct": 0.0,
+  "five_min_days": [
+   18444,
+   20790
+  ],
+  "usable": true,
+  "reason": null
+ },
+ {
+  "symbol": "IGL",
+  "rows": 119023,
+  "sessions": 1591,
+  "completeness": 0.9975,
+  "bad_ohlc": 0,
+  "zero_volume": 167,
+  "off_session": 0,
+  "ratio_steps": 1,
+  "disagree_pct": 0.0,
+  "five_min_days": [
+   18444,
+   20790
+  ],
+  "usable": true,
+  "reason": null
+ },
+ {
+  "symbol": "IIFL",
+  "rows": 118922,
+  "sessions": 1591,
+  "completeness": 0.9966,
+  "bad_ohlc": 0,
+  "zero_volume": 168,
+  "off_session": 0,
+  "ratio_steps": 0,
+  "disagree_pct": 0.0,
+  "five_min_days": [
+   18444,
+   20790
+  ],
+  "usable": true,
+  "reason": null
+ },
+ {
+  "symbol": "INDIACEM",
+  "rows": 118898,
+  "sessions": 1590,
+  "completeness": 0.997,
+  "bad_ohlc": 0,
+  "zero_volume": 168,
+  "off_session": 0,
+  "ratio_steps": 0,
+  "disagree_pct": 0.1,
+  "five_min_days": [
+   18444,
+   20790
+  ],
+  "usable": true,
+  "reason": null
+ },
+ {
+  "symbol": "INDIAMART",
+  "rows": 118945,
+  "sessions": 1590,
+  "completeness": 0.9974,
+  "bad_ohlc": 0,
+  "zero_volume": 169,
+  "off_session": 0,
+  "ratio_steps": 1,
+  "disagree_pct": 0.0,
+  "five_min_days": [
+   18444,
+   20790
+  ],
+  "usable": true,
+  "reason": null
+ },
+ {
+  "symbol": "INTELLECT",
+  "rows": 118739,
+  "sessions": 1590,
+  "completeness": 0.9957,
+  "bad_ohlc": 0,
+  "zero_volume": 168,
+  "off_session": 0,
+  "ratio_steps": 0,
+  "disagree_pct": 0.0,
+  "five_min_days": [
+   18444,
+   20790
+  ],
+  "usable": true,
+  "reason": null
+ },
+ {
+  "symbol": "IPCALAB",
+  "rows": 118940,
+  "sessions": 1590,
+  "completeness": 0.9974,
+  "bad_ohlc": 0,
+  "zero_volume": 168,
+  "off_session": 0,
+  "ratio_steps": 1,
+  "disagree_pct": 0.0,
+  "five_min_days": [
+   18444,
+   20790
+  ],
+  "usable": true,
+  "reason": null
+ },
+ {
+  "symbol": "IRB",
+  "rows": 118950,
+  "sessions": 1590,
+  "completeness": 0.9975,
+  "bad_ohlc": 0,
+  "zero_volume": 167,
+  "off_session": 0,
+  "ratio_steps": 2,
+  "disagree_pct": 0.0,
+  "five_min_days": [
+   18444,
+   20790
+  ],
+  "usable": true,
+  "reason": null
+ },
+ {
+  "symbol": "IRCTC",
+  "rows": 118949,
+  "sessions": 1590,
+  "completeness": 0.9975,
+  "bad_ohlc": 0,
+  "zero_volume": 167,
+  "off_session": 0,
+  "ratio_steps": 1,
+  "disagree_pct": 0.1,
+  "five_min_days": [
+   18444,
+   20790
+  ],
+  "usable": true,
+  "reason": null
+ },
+ {
+  "symbol": "JKCEMENT",
+  "rows": 118967,
+  "sessions": 1591,
+  "completeness": 0.997,
+  "bad_ohlc": 0,
+  "zero_volume": 169,
+  "off_session": 0,
+  "ratio_steps": 0,
+  "disagree_pct": 0.0,
+  "five_min_days": [
+   18444,
+   20790
+  ],
+  "usable": true,
+  "reason": null
+ },
+ {
+  "symbol": "JSL",
+  "rows": 118972,
+  "sessions": 1591,
+  "completeness": 0.997,
+  "bad_ohlc": 0,
+  "zero_volume": 167,
+  "off_session": 0,
+  "ratio_steps": 0,
+  "disagree_pct": 0.1,
+  "five_min_days": [
+   18444,
+   20790
+  ],
+  "usable": true,
+  "reason": null
+ },
+ {
+  "symbol": "JUSTDIAL",
+  "rows": 118953,
+  "sessions": 1591,
+  "completeness": 0.9969,
+  "bad_ohlc": 0,
+  "zero_volume": 168,
+  "off_session": 0,
+  "ratio_steps": 0,
+  "disagree_pct": 0.0,
+  "five_min_days": [
+   18444,
+   20790
+  ],
+  "usable": true,
+  "reason": null
+ },
+ {
+  "symbol": "LALPATHLAB",
+  "rows": 119025,
+  "sessions": 1591,
+  "completeness": 0.9975,
+  "bad_ohlc": 0,
+  "zero_volume": 168,
+  "off_session": 0,
+  "ratio_steps": 1,
+  "disagree_pct": 0.0,
+  "five_min_days": [
+   18444,
+   20790
+  ],
+  "usable": true,
+  "reason": null
+ },
+ {
+  "symbol": "LTTS",
+  "rows": 119026,
+  "sessions": 1591,
+  "completeness": 0.9975,
+  "bad_ohlc": 0,
+  "zero_volume": 167,
+  "off_session": 0,
+  "ratio_steps": 0,
+  "disagree_pct": 0.0,
+  "five_min_days": [
+   18444,
+   20790
+  ],
+  "usable": true,
+  "reason": null
+ },
+ {
+  "symbol": "M&MFIN",
+  "rows": 119026,
+  "sessions": 1591,
+  "completeness": 0.9975,
+  "bad_ohlc": 0,
+  "zero_volume": 167,
+  "off_session": 0,
+  "ratio_steps": 1,
+  "disagree_pct": 0.0,
+  "five_min_days": [
+   18444,
+   20790
+  ],
+  "usable": true,
+  "reason": null
+ },
+ {
+  "symbol": "METROPOLIS",
+  "rows": 118877,
+  "sessions": 1591,
+  "completeness": 0.9962,
+  "bad_ohlc": 0,
+  "zero_volume": 171,
+  "off_session": 0,
+  "ratio_steps": 1,
+  "disagree_pct": 0.0,
+  "five_min_days": [
+   18444,
+   20790
+  ],
+  "usable": true,
+  "reason": null
+ },
+ {
+  "symbol": "MGL",
+  "rows": 119020,
+  "sessions": 1591,
+  "completeness": 0.9974,
+  "bad_ohlc": 0,
+  "zero_volume": 167,
+  "off_session": 0,
+  "ratio_steps": 0,
+  "disagree_pct": 0.0,
+  "five_min_days": [
+   18444,
+   20790
+  ],
+  "usable": true,
+  "reason": null
+ },
+ {
+  "symbol": "MRF",
+  "rows": 118936,
+  "sessions": 1591,
+  "completeness": 0.9967,
+  "bad_ohlc": 0,
+  "zero_volume": 168,
+  "off_session": 0,
+  "ratio_steps": 0,
+  "disagree_pct": 0.0,
+  "five_min_days": [
+   18444,
+   20790
+  ],
+  "usable": true,
+  "reason": null
+ },
+ {
+  "symbol": "NCC",
+  "rows": 119028,
+  "sessions": 1591,
+  "completeness": 0.9975,
+  "bad_ohlc": 0,
+  "zero_volume": 167,
+  "off_session": 0,
+  "ratio_steps": 0,
+  "disagree_pct": 0.0,
+  "five_min_days": [
+   18444,
+   20790
+  ],
+  "usable": true,
+  "reason": null
+ },
+ {
+  "symbol": "NUVAMA",
+  "rows": 58790,
+  "sessions": 788,
+  "completeness": 0.9948,
+  "bad_ohlc": 0,
+  "zero_volume": 167,
+  "off_session": 0,
+  "ratio_steps": 1,
+  "disagree_pct": 0.0,
+  "five_min_days": [
+   19626,
+   20790
+  ],
+  "usable": true,
+  "reason": null
+ },
+ {
+  "symbol": "PFIZER",
+  "rows": 118280,
+  "sessions": 1591,
+  "completeness": 0.9912,
+  "bad_ohlc": 0,
+  "zero_volume": 172,
+  "off_session": 0,
+  "ratio_steps": 0,
+  "disagree_pct": 0.1,
+  "five_min_days": [
+   18444,
+   20790
+  ],
+  "usable": true,
+  "reason": null
+ },
+ {
+  "symbol": "POONAWALLA",
+  "rows": 98519,
+  "sessions": 1317,
+  "completeness": 0.9974,
+  "bad_ohlc": 0,
+  "zero_volume": 167,
+  "off_session": 0,
+  "ratio_steps": 0,
+  "disagree_pct": 0.0,
+  "five_min_days": [
+   18844,
+   20790
+  ],
+  "usable": true,
+  "reason": null
+ },
+ {
+  "symbol": "PPLPHARMA",
+  "rows": 76167,
+  "sessions": 1019,
+  "completeness": 0.9966,
+  "bad_ohlc": 0,
+  "zero_volume": 168,
+  "off_session": 0,
+  "ratio_steps": 0,
+  "disagree_pct": 0.0,
+  "five_min_days": [
+   19284,
+   20790
+  ],
+  "usable": true,
+  "reason": null
+ },
+ {
+  "symbol": "PVRINOX",
+  "rows": 65899,
+  "sessions": 882,
+  "completeness": 0.9962,
+  "bad_ohlc": 0,
+  "zero_volume": 167,
+  "off_session": 0,
+  "ratio_steps": 0,
+  "disagree_pct": 0.0,
+  "five_min_days": [
+   19489,
+   20790
+  ],
+  "usable": true,
+  "reason": null
+ },
+ {
+  "symbol": "RAIN",
+  "rows": 119020,
+  "sessions": 1591,
+  "completeness": 0.9974,
+  "bad_ohlc": 0,
+  "zero_volume": 168,
+  "off_session": 0,
+  "ratio_steps": 0,
+  "disagree_pct": 0.0,
+  "five_min_days": [
+   18444,
+   20790
+  ],
+  "usable": true,
+  "reason": null
+ },
+ {
+  "symbol": "RAMCOCEM",
+  "rows": 118965,
+  "sessions": 1591,
+  "completeness": 0.997,
+  "bad_ohlc": 0,
+  "zero_volume": 168,
+  "off_session": 0,
+  "ratio_steps": 0,
+  "disagree_pct": 0.0,
+  "five_min_days": [
+   18444,
+   20790
+  ],
+  "usable": true,
+  "reason": null
+ },
+ {
+  "symbol": "SAMMAANCAP",
+  "rows": 43579,
+  "sessions": 583,
+  "completeness": 0.9967,
+  "bad_ohlc": 0,
+  "zero_volume": 168,
+  "off_session": 0,
+  "ratio_steps": 0,
+  "disagree_pct": 0.0,
+  "five_min_days": [
+   19930,
+   20790
+  ],
+  "usable": true,
+  "reason": null
+ },
+ {
+  "symbol": "SJVN",
+  "rows": 119017,
+  "sessions": 1591,
+  "completeness": 0.9974,
+  "bad_ohlc": 0,
+  "zero_volume": 167,
+  "off_session": 0,
+  "ratio_steps": 0,
+  "disagree_pct": 0.0,
+  "five_min_days": [
+   18444,
+   20790
+  ],
+  "usable": true,
+  "reason": null
+ },
+ {
+  "symbol": "STAR",
+  "rows": 118929,
+  "sessions": 1590,
+  "completeness": 0.9973,
+  "bad_ohlc": 0,
+  "zero_volume": 168,
+  "off_session": 0,
+  "ratio_steps": 0,
+  "disagree_pct": 0.0,
+  "five_min_days": [
+   18444,
+   20790
+  ],
+  "usable": true,
+  "reason": null
+ },
+ {
+  "symbol": "SUNTV",
+  "rows": 119011,
+  "sessions": 1591,
+  "completeness": 0.9974,
+  "bad_ohlc": 0,
+  "zero_volume": 166,
+  "off_session": 0,
+  "ratio_steps": 0,
+  "disagree_pct": 0.0,
+  "five_min_days": [
+   18444,
+   20790
+  ],
+  "usable": true,
+  "reason": null
+ },
+ {
+  "symbol": "SYNGENE",
+  "rows": 119021,
+  "sessions": 1591,
+  "completeness": 0.9975,
+  "bad_ohlc": 0,
+  "zero_volume": 167,
+  "off_session": 0,
+  "ratio_steps": 0,
+  "disagree_pct": 0.0,
+  "five_min_days": [
+   18444,
+   20790
+  ],
+  "usable": true,
+  "reason": null
+ },
+ {
+  "symbol": "TATACHEM",
+  "rows": 119025,
+  "sessions": 1591,
+  "completeness": 0.9975,
+  "bad_ohlc": 0,
+  "zero_volume": 167,
+  "off_session": 0,
+  "ratio_steps": 0,
+  "disagree_pct": 0.0,
+  "five_min_days": [
+   18444,
+   20790
+  ],
+  "usable": true,
+  "reason": null
+ },
+ {
+  "symbol": "TATACOMM",
+  "rows": 119010,
+  "sessions": 1591,
+  "completeness": 0.9974,
+  "bad_ohlc": 0,
+  "zero_volume": 167,
+  "off_session": 0,
+  "ratio_steps": 0,
+  "disagree_pct": 0.0,
+  "five_min_days": [
+   18444,
+   20790
+  ],
+  "usable": true,
+  "reason": null
+ },
+ {
+  "symbol": "TATATECH",
+  "rows": 55617,
+  "sessions": 745,
+  "completeness": 0.9954,
+  "bad_ohlc": 0,
+  "zero_volume": 167,
+  "off_session": 0,
+  "ratio_steps": 0,
+  "disagree_pct": 0.0,
+  "five_min_days": [
+   19691,
+   20790
+  ],
+  "usable": true,
+  "reason": null
+ },
+ {
+  "symbol": "TITAGARH",
+  "rows": 63949,
+  "sessions": 856,
+  "completeness": 0.9961,
+  "bad_ohlc": 0,
+  "zero_volume": 167,
+  "off_session": 0,
+  "ratio_steps": 0,
+  "disagree_pct": 0.0,
+  "five_min_days": [
+   19527,
+   20790
+  ],
+  "usable": true,
+  "reason": null
+ },
+ {
+  "symbol": "TORNTPOWER",
+  "rows": 119021,
+  "sessions": 1591,
+  "completeness": 0.9975,
+  "bad_ohlc": 0,
+  "zero_volume": 167,
+  "off_session": 0,
+  "ratio_steps": 0,
+  "disagree_pct": 0.0,
+  "five_min_days": [
+   18444,
+   20790
+  ],
+  "usable": true,
+  "reason": null
+ },
+ {
+  "symbol": "UBL",
+  "rows": 119003,
+  "sessions": 1591,
+  "completeness": 0.9973,
+  "bad_ohlc": 0,
+  "zero_volume": 167,
+  "off_session": 0,
+  "ratio_steps": 0,
+  "disagree_pct": 0.0,
+  "five_min_days": [
+   18444,
+   20790
+  ],
+  "usable": true,
+  "reason": null
+ },
+ {
+  "symbol": "WHIRLPOOL",
+  "rows": 118976,
+  "sessions": 1591,
+  "completeness": 0.9971,
+  "bad_ohlc": 0,
+  "zero_volume": 167,
+  "off_session": 0,
+  "ratio_steps": 0,
+  "disagree_pct": 0.0,
+  "five_min_days": [
+   18444,
+   20790
+  ],
+  "usable": true,
+  "reason": null
+ },
+ {
+  "symbol": "ZEEL",
+  "rows": 119025,
+  "sessions": 1591,
+  "completeness": 0.9975,
+  "bad_ohlc": 0,
+  "zero_volume": 167,
+  "off_session": 0,
+  "ratio_steps": 0,
+  "disagree_pct": 0.0,
+  "five_min_days": [
+   18444,
+   20790
+  ],
+  "usable": true,
+  "reason": null
+ }
+]

@@ -1,0 +1,215 @@
+{
+ "unperturbed_v3_retrained_net_rs": 2543877,
+ "refits": [
+  {
+   "seed": 1,
+   "pick_changed_days": 253,
+   "of_days": 1063,
+   "max_dd_rs": 176966,
+   "net_rs": 2249805,
+   "per_month_pct": 8.65,
+   "max_dd_pct": 13.3,
+   "worst_day_rs": -65499,
+   "worst_month_rs": -113797,
+   "positive_months_pct": 78.8,
+   "day_profit_factor": 1.68,
+   "trade_days": 997,
+   "by_year_rs": {
+    "2022": 600090,
+    "2023": 254991,
+    "2024": 783764,
+    "2025": 529429,
+    "2026": 81528
+   }
+  },
+  {
+   "seed": 2,
+   "pick_changed_days": 282,
+   "of_days": 1063,
+   "max_dd_rs": 184597,
+   "net_rs": 2016132,
+   "per_month_pct": 7.75,
+   "max_dd_pct": 12.1,
+   "worst_day_rs": -65499,
+   "worst_month_rs": -120813,
+   "positive_months_pct": 82.7,
+   "day_profit_factor": 1.62,
+   "trade_days": 997,
+   "by_year_rs": {
+    "2022": 741765,
+    "2023": 344107,
+    "2024": 408928,
+    "2025": 432222,
+    "2026": 89109
+   }
+  },
+  {
+   "seed": 3,
+   "pick_changed_days": 270,
+   "of_days": 1063,
+   "max_dd_rs": 156893,
+   "net_rs": 2221700,
+   "per_month_pct": 8.55,
+   "max_dd_pct": 10.8,
+   "worst_day_rs": -65499,
+   "worst_month_rs": -111714,
+   "positive_months_pct": 84.6,
+   "day_profit_factor": 1.68,
+   "trade_days": 997,
+   "by_year_rs": {
+    "2022": 639135,
+    "2023": 357591,
+    "2024": 659512,
+    "2025": 488371,
+    "2026": 77088
+   }
+  },
+  {
+   "seed": 4,
+   "pick_changed_days": 270,
+   "of_days": 1063,
+   "max_dd_rs": 161379,
+   "net_rs": 2200736,
+   "per_month_pct": 8.46,
+   "max_dd_pct": 12.2,
+   "worst_day_rs": -65499,
+   "worst_month_rs": -117560,
+   "positive_months_pct": 80.8,
+   "day_profit_factor": 1.68,
+   "trade_days": 997,
+   "by_year_rs": {
+    "2022": 623215,
+    "2023": 286087,
+    "2024": 732000,
+    "2025": 540170,
+    "2026": 19261
+   }
+  },
+  {
+   "seed": 5,
+   "pick_changed_days": 291,
+   "of_days": 1063,
+   "max_dd_rs": 189175,
+   "net_rs": 2263108,
+   "per_month_pct": 8.7,
+   "max_dd_pct": 12.9,
+   "worst_day_rs": -65499,
+   "worst_month_rs": -149743,
+   "positive_months_pct": 76.9,
+   "day_profit_factor": 1.7,
+   "trade_days": 997,
+   "by_year_rs": {
+    "2022": 686141,
+    "2023": 296102,
+    "2024": 730468,
+    "2025": 441740,
+    "2026": 108655
+   }
+  },
+  {
+   "seed": 6,
+   "pick_changed_days": 268,
+   "of_days": 1063,
+   "max_dd_rs": 169350,
+   "net_rs": 2404138,
+   "per_month_pct": 9.25,
+   "max_dd_pct": 12.1,
+   "worst_day_rs": -65499,
+   "worst_month_rs": -123353,
+   "positive_months_pct": 84.6,
+   "day_profit_factor": 1.75,
+   "trade_days": 997,
+   "by_year_rs": {
+    "2022": 708516,
+    "2023": 244953,
+    "2024": 646445,
+    "2025": 649391,
+    "2026": 154831
+   }
+  },
+  {
+   "seed": 7,
+   "pick_changed_days": 276,
+   "of_days": 1063,
+   "max_dd_rs": 181097,
+   "net_rs": 2213700,
+   "per_month_pct": 8.51,
+   "max_dd_pct": 13.8,
+   "worst_day_rs": -65499,
+   "worst_month_rs": -117563,
+   "positive_months_pct": 73.1,
+   "day_profit_factor": 1.68,
+   "trade_days": 997,
+   "by_year_rs": {
+    "2022": 567613,
+    "2023": 327884,
+    "2024": 745799,
+    "2025": 459660,
+    "2026": 112742
+   }
+  },
+  {
+   "seed": 8,
+   "pick_changed_days": 279,
+   "of_days": 1063,
+   "max_dd_rs": 193452,
+   "net_rs": 2095392,
+   "per_month_pct": 8.06,
+   "max_dd_pct": 15.4,
+   "worst_day_rs": -65499,
+   "worst_month_rs": -154019,
+   "positive_months_pct": 78.8,
+   "day_profit_factor": 1.62,
+   "trade_days": 997,
+   "by_year_rs": {
+    "2022": 583594,
+    "2023": 190794,
+    "2024": 683955,
+    "2025": 572751,
+    "2026": 64295
+   }
+  },
+  {
+   "seed": 9,
+   "pick_changed_days": 267,
+   "of_days": 1063,
+   "max_dd_rs": 164792,
+   "net_rs": 2051495,
+   "per_month_pct": 7.89,
+   "max_dd_pct": 12.2,
+   "worst_day_rs": -65499,
+   "worst_month_rs": -109498,
+   "positive_months_pct": 80.8,
+   "day_profit_factor": 1.62,
+   "trade_days": 997,
+   "by_year_rs": {
+    "2022": 614581,
+    "2023": 217982,
+    "2024": 572705,
+    "2025": 551341,
+    "2026": 94884
+   }
+  },
+  {
+   "seed": 10,
+   "pick_changed_days": 259,
+   "of_days": 1063,
+   "max_dd_rs": 165908,
+   "net_rs": 2402923,
+   "per_month_pct": 9.24,
+   "max_dd_pct": 12.2,
+   "worst_day_rs": -65499,
+   "worst_month_rs": -106476,
+   "positive_months_pct": 82.7,
+   "day_profit_factor": 1.76,
+   "trade_days": 997,
+   "by_year_rs": {
+    "2022": 663002,
+    "2023": 203002,
+    "2024": 713772,
+    "2025": 734831,
+    "2026": 88314
+   }
+  }
+ ]
+}

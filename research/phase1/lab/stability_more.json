@@ -1,0 +1,68 @@
+{
+ "score": "ens3",
+ "refit_noise_old_panel": [
+  {
+   "seed": 4,
+   "sessions_dropped": 28,
+   "pick_changed_days": 283,
+   "of_days": 1063,
+   "net_rs": 1669725,
+   "net_change_rs": -648627,
+   "max_dd_pct": 9.9
+  },
+  {
+   "seed": 5,
+   "sessions_dropped": 28,
+   "pick_changed_days": 291,
+   "of_days": 1063,
+   "net_rs": 2045064,
+   "net_change_rs": -273287,
+   "max_dd_pct": 14.0
+  },
+  {
+   "seed": 6,
+   "sessions_dropped": 28,
+   "pick_changed_days": 256,
+   "of_days": 1063,
+   "net_rs": 2211252,
+   "net_change_rs": -107100,
+   "max_dd_pct": 8.5
+  },
+  {
+   "seed": 7,
+   "sessions_dropped": 28,
+   "pick_changed_days": 279,
+   "of_days": 1063,
+   "net_rs": 2144754,
+   "net_change_rs": -173597,
+   "max_dd_pct": 6.7
+  },
+  {
+   "seed": 8,
+   "sessions_dropped": 28,
+   "pick_changed_days": 288,
+   "of_days": 1063,
+   "net_rs": 1988694,
+   "net_change_rs": -329657,
+   "max_dd_pct": 8.2
+  },
+  {
+   "seed": 9,
+   "sessions_dropped": 28,
+   "pick_changed_days": 266,
+   "of_days": 1063,
+   "net_rs": 1871328,
+   "net_change_rs": -447023,
+   "max_dd_pct": 9.1
+  },
+  {
+   "seed": 10,
+   "sessions_dropped": 28,
+   "pick_changed_days": 284,
+   "of_days": 1063,
+   "net_rs": 2091867,
+   "net_change_rs": -226485,
+   "max_dd_pct": 6.0
+  }
+ ]
+}

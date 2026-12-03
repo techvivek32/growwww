@@ -1,0 +1,77 @@
+{
+ "rows_checked": 212287,
+ "window": [
+  "2020-07-01",
+  "2026-04-30"
+ ],
+ "monthly_lists": 287,
+ "list_dates_after_day_7_of_month": [],
+ "rows_not_in_list_in_force": 0,
+ "examples_not_in_list": [],
+ "pre_rename_rows": 10360,
+ "pre_rename_rows_how": {
+  "member under the old ticker": 10360
+ },
+ "lists_with_two_tickers_mapped_to_one_stock": {},
+ "delisted": {
+  "HDFC": {
+   "last_trading_day": "2023-07-12",
+   "rows": 750,
+   "rows_in_window": 750,
+   "first_row": "2020-07-01",
+   "last_row": "2023-07-12",
+   "rows_after_last_trading_day": 0
+  },
+  "MINDTREE": {
+   "last_trading_day": "2022-11-22",
+   "rows": 592,
+   "rows_in_window": 592,
+   "first_row": "2020-07-01",
+   "last_row": "2022-11-22",
+   "rows_after_last_trading_day": 0
+  },
+  "IDFC": {
+   "last_trading_day": "2024-10-09",
+   "rows": 493,
+   "rows_in_window": 493,
+   "first_row": "2022-01-07",
+   "last_row": "2024-06-10",
+   "rows_after_last_trading_day": 0
+  },
+  "EQUITAS": {
+   "last_trading_day": "2020-10-28",
+   "rows": 44,
+   "rows_in_window": 44,
+   "first_row": "2020-07-01",
+   "last_row": "2020-08-31",
+   "rows_after_last_trading_day": 0
+  },
+  "UJJIVAN": {
+   "last_trading_day": "2020-10-28",
+   "rows": 44,
+   "rows_in_window": 44,
+   "first_row": "2020-07-01",
+   "last_row": "2020-08-31",
+   "rows_after_last_trading_day": 0
+  },
+  "PEL": {
+   "last_trading_day": "2025-09-22",
+   "rows": 0,
+   "rows_in_window": 0,
+   "first_row": null,
+   "last_row": null,
+   "rows_after_last_trading_day": 0
+  },
+  "GSPL": {
+   "last_trading_day": "2023-01-27",
+   "rows": 0,
+   "rows_in_window": 0,
+   "first_row": null,
+   "last_row": null,
+   "rows_after_last_trading_day": 0
+  }
+ },
+ "stocks_with_a_row_before_their_first_list": {},
+ "current_snapshot_day": "2026-11-28",
+ "current_snapshot_after_window": true
+}

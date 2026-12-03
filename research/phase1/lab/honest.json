@@ -1,0 +1,896 @@
+{
+ "fixed_variant": {
+  "auction": "off",
+  "book_score": "ens3",
+  "K": 1,
+  "sizing": "equal",
+  "min_price": 0.0,
+  "stop": 0.0,
+  "target": 0.0,
+  "market_stop": 0.005,
+  "exit": "15:15",
+  "regime": "count2",
+  "flip": "bar11>0.0025",
+  "overnight": "off"
+ },
+ "old": {
+  "time_honest_2023_2026": {
+   "net_rs": 1077228,
+   "per_month_pct": 5.39,
+   "max_dd_pct": 12.2,
+   "worst_day_rs": -32615,
+   "worst_month_rs": -99564,
+   "positive_months_pct": 75.0,
+   "day_profit_factor": 1.41,
+   "trade_days": 769,
+   "by_year_rs": {
+    "2023": 266933,
+    "2024": 319919,
+    "2025": 363691,
+    "2026": 126684
+   }
+  },
+  "fixed_vector_2023_2026": {
+   "net_rs": 1746811,
+   "per_month_pct": 8.73,
+   "max_dd_pct": 9.6,
+   "worst_day_rs": -42778,
+   "worst_month_rs": -62688,
+   "positive_months_pct": 77.5,
+   "day_profit_factor": 1.76,
+   "trade_days": 769,
+   "by_year_rs": {
+    "2023": 345776,
+    "2024": 437199,
+    "2025": 837151,
+    "2026": 126684
+   }
+  },
+  "chosen": {
+   "2023": {
+    "same_as_current_book_a": false,
+    "variant": {
+     "auction": "off",
+     "book_score": "ens3",
+     "K": 1,
+     "sizing": "equal",
+     "min_price": 0.0,
+     "stop": 0.03,
+     "target": 0.0,
+     "market_stop": 0.008,
+     "exit": "15:15",
+     "regime": "count2",
+     "flip": "bar23>0.0035",
+     "overnight": "off"
+    },
+    "vector": [
+     0,
+     0,
+     1,
+     0,
+     0,
+     4,
+     1,
+     0,
+     0,
+     4,
+     0,
+     3,
+     3,
+     1,
+     3,
+     0
+    ]
+   },
+   "2024": {
+    "same_as_current_book_a": false,
+    "variant": {
+     "auction": "off",
+     "book_score": "ens3",
+     "K": 1,
+     "sizing": "equal",
+     "min_price": 0.0,
+     "stop": 0.03,
+     "target": 0.0,
+     "market_stop": 0.008,
+     "exit": "15:15",
+     "regime": "count2",
+     "flip": "bar23>0.0035",
+     "overnight": "off"
+    },
+    "vector": [
+     0,
+     0,
+     1,
+     0,
+     0,
+     4,
+     1,
+     0,
+     0,
+     4,
+     0,
+     3,
+     3,
+     1,
+     3,
+     0
+    ]
+   },
+   "2025": {
+    "same_as_current_book_a": false,
+    "variant": {
+     "auction": "off",
+     "book_score": "base",
+     "K": 1,
+     "sizing": "equal",
+     "min_price": 0.0,
+     "stop": 0.04,
+     "target": 0.0,
+     "market_stop": 0.008,
+     "exit": "15:15",
+     "regime": "count2",
+     "flip": "bar11>0.005",
+     "overnight": "off"
+    },
+    "vector": [
+     0,
+     0,
+     1,
+     0,
+     0,
+     0,
+     1,
+     0,
+     0,
+     5,
+     0,
+     3,
+     3,
+     1,
+     2,
+     0
+    ]
+   },
+   "2026": {
+    "same_as_current_book_a": true,
+    "variant": {
+     "auction": "off",
+     "book_score": "ens3",
+     "K": 1,
+     "sizing": "equal",
+     "min_price": 0.0,
+     "stop": 0.0,
+     "target": 0.0,
+     "market_stop": 0.005,
+     "exit": "15:15",
+     "regime": "count2",
+     "flip": "bar11>0.0025",
+     "overnight": "off"
+    },
+    "vector": [
+     0,
+     0,
+     1,
+     0,
+     0,
+     4,
+     1,
+     0,
+     0,
+     0,
+     0,
+     2,
+     3,
+     1,
+     1,
+     0
+    ]
+   }
+  }
+ },
+ "v2_identical": {
+  "time_honest_2023_2026": {
+   "net_rs": 1276987,
+   "per_month_pct": 6.38,
+   "max_dd_pct": 27.2,
+   "worst_day_rs": -65499,
+   "worst_month_rs": -81990,
+   "positive_months_pct": 77.5,
+   "day_profit_factor": 1.51,
+   "trade_days": 770,
+   "by_year_rs": {
+    "2023": 62672,
+    "2024": 671118,
+    "2025": 361745,
+    "2026": 181451
+   }
+  },
+  "fixed_vector_2023_2026": {
+   "net_rs": 1754974,
+   "per_month_pct": 8.77,
+   "max_dd_pct": 20.8,
+   "worst_day_rs": -65499,
+   "worst_month_rs": -94397,
+   "positive_months_pct": 77.5,
+   "day_profit_factor": 1.72,
+   "trade_days": 770,
+   "by_year_rs": {
+    "2023": 260577,
+    "2024": 554113,
+    "2025": 779592,
+    "2026": 160690
+   }
+  },
+  "chosen": {
+   "2023": {
+    "same_as_current_book_a": false,
+    "variant": {
+     "auction": "off",
+     "book_score": "ens3",
+     "K": 1,
+     "sizing": "equal",
+     "min_price": 50.0,
+     "stop": 0.0,
+     "target": 0.0,
+     "market_stop": 0.008,
+     "exit": "15:15",
+     "regime": "count2",
+     "flip": "bar23>0.0035",
+     "overnight": "off"
+    },
+    "vector": [
+     0,
+     0,
+     1,
+     0,
+     0,
+     4,
+     1,
+     0,
+     1,
+     0,
+     0,
+     3,
+     3,
+     1,
+     3,
+     0
+    ]
+   },
+   "2024": {
+    "same_as_current_book_a": false,
+    "variant": {
+     "auction": "off",
+     "book_score": "base",
+     "K": 1,
+     "sizing": "equal",
+     "min_price": 50.0,
+     "stop": 0.0,
+     "target": 0.03,
+     "market_stop": 0.008,
+     "exit": "14:30",
+     "regime": "count2",
+     "flip": "bar23>0.0035",
+     "overnight": "off"
+    },
+    "vector": [
+     0,
+     0,
+     1,
+     0,
+     0,
+     0,
+     1,
+     0,
+     1,
+     0,
+     2,
+     3,
+     2,
+     1,
+     3,
+     0
+    ]
+   },
+   "2025": {
+    "same_as_current_book_a": false,
+    "variant": {
+     "auction": "off",
+     "book_score": "base",
+     "K": 1,
+     "sizing": "equal",
+     "min_price": 50.0,
+     "stop": 0.04,
+     "target": 0.0,
+     "market_stop": 0.008,
+     "exit": "15:15",
+     "regime": "count2",
+     "flip": "bar23>0.0035",
+     "overnight": "off"
+    },
+    "vector": [
+     0,
+     0,
+     1,
+     0,
+     0,
+     0,
+     1,
+     0,
+     1,
+     5,
+     0,
+     3,
+     3,
+     1,
+     3,
+     0
+    ]
+   },
+   "2026": {
+    "same_as_current_book_a": false,
+    "variant": {
+     "auction": "off",
+     "book_score": "ens3",
+     "K": 1,
+     "sizing": "equal",
+     "min_price": 0.0,
+     "stop": 0.0,
+     "target": 0.0,
+     "market_stop": 0.0,
+     "exit": "14:30",
+     "regime": "count2",
+     "flip": "bar11>0.0025",
+     "overnight": "off"
+    },
+    "vector": [
+     0,
+     0,
+     1,
+     0,
+     0,
+     4,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     2,
+     1,
+     1,
+     0
+    ]
+   }
+  }
+ },
+ "v2_retrained": {
+  "time_honest_2023_2026": {
+   "net_rs": 1452782,
+   "per_month_pct": 7.26,
+   "max_dd_pct": 22.2,
+   "worst_day_rs": -65499,
+   "worst_month_rs": -61108,
+   "positive_months_pct": 70.0,
+   "day_profit_factor": 1.58,
+   "trade_days": 770,
+   "by_year_rs": {
+    "2023": -38158,
+    "2024": 558407,
+    "2025": 759907,
+    "2026": 172626
+   }
+  },
+  "fixed_vector_2023_2026": {
+   "net_rs": 1661459,
+   "per_month_pct": 8.31,
+   "max_dd_pct": 24.4,
+   "worst_day_rs": -65499,
+   "worst_month_rs": -121294,
+   "positive_months_pct": 85.0,
+   "day_profit_factor": 1.66,
+   "trade_days": 770,
+   "by_year_rs": {
+    "2023": 152615,
+    "2024": 732132,
+    "2025": 598293,
+    "2026": 178418
+   }
+  },
+  "chosen": {
+   "2023": {
+    "same_as_current_book_a": false,
+    "variant": {
+     "auction": "off",
+     "book_score": "fbv",
+     "K": 1,
+     "sizing": "equal",
+     "min_price": 50.0,
+     "stop": 0.0,
+     "target": 0.0,
+     "market_stop": 0.008,
+     "exit": "15:15",
+     "regime": "count2",
+     "flip": "bar23>0.0035",
+     "overnight": "off"
+    },
+    "vector": [
+     0,
+     0,
+     1,
+     0,
+     0,
+     2,
+     1,
+     0,
+     1,
+     0,
+     0,
+     3,
+     3,
+     1,
+     3,
+     0
+    ]
+   },
+   "2024": {
+    "same_as_current_book_a": false,
+    "variant": {
+     "auction": "off",
+     "book_score": "ext",
+     "K": 1,
+     "sizing": "equal",
+     "min_price": 50.0,
+     "stop": 0.0,
+     "target": 0.0,
+     "market_stop": 0.005,
+     "exit": "14:30",
+     "regime": "count2",
+     "flip": "bar23>0.0035",
+     "overnight": "off"
+    },
+    "vector": [
+     0,
+     0,
+     1,
+     0,
+     0,
+     1,
+     1,
+     0,
+     1,
+     0,
+     0,
+     2,
+     2,
+     1,
+     3,
+     0
+    ]
+   },
+   "2025": {
+    "same_as_current_book_a": false,
+    "variant": {
+     "auction": "off",
+     "book_score": "fbv",
+     "K": 1,
+     "sizing": "equal",
+     "min_price": 0.0,
+     "stop": 0.0,
+     "target": 0.0,
+     "market_stop": 0.008,
+     "exit": "15:15",
+     "regime": "count2",
+     "flip": "bar11>0.005",
+     "overnight": "off"
+    },
+    "vector": [
+     0,
+     0,
+     1,
+     0,
+     0,
+     2,
+     1,
+     0,
+     0,
+     0,
+     0,
+     3,
+     3,
+     1,
+     2,
+     0
+    ]
+   },
+   "2026": {
+    "same_as_current_book_a": false,
+    "variant": {
+     "auction": "off",
+     "book_score": "fbv",
+     "K": 1,
+     "sizing": "equal",
+     "min_price": 0.0,
+     "stop": 0.0,
+     "target": 0.0,
+     "market_stop": 0.008,
+     "exit": "15:15",
+     "regime": "count2",
+     "flip": "bar11>0.005",
+     "overnight": "off"
+    },
+    "vector": [
+     0,
+     0,
+     1,
+     0,
+     0,
+     2,
+     1,
+     0,
+     0,
+     0,
+     0,
+     3,
+     3,
+     1,
+     2,
+     0
+    ]
+   }
+  }
+ },
+ "v3_identical": {
+  "time_honest_2023_2026": {
+   "net_rs": 937785,
+   "per_month_pct": 4.69,
+   "max_dd_pct": 32.5,
+   "worst_day_rs": -65499,
+   "worst_month_rs": -99882,
+   "positive_months_pct": 75.0,
+   "day_profit_factor": 1.34,
+   "trade_days": 780,
+   "by_year_rs": {
+    "2023": 91381,
+    "2024": 375869,
+    "2025": 302642,
+    "2026": 167892
+   }
+  },
+  "fixed_vector_2023_2026": {
+   "net_rs": 1760659,
+   "per_month_pct": 8.8,
+   "max_dd_pct": 20.6,
+   "worst_day_rs": -65499,
+   "worst_month_rs": -95091,
+   "positive_months_pct": 75.0,
+   "day_profit_factor": 1.72,
+   "trade_days": 769,
+   "by_year_rs": {
+    "2023": 276247,
+    "2024": 603068,
+    "2025": 729704,
+    "2026": 151638
+   }
+  },
+  "chosen": {
+   "2023": {
+    "same_as_current_book_a": false,
+    "variant": {
+     "auction": "off",
+     "book_score": "ens3",
+     "K": 1,
+     "sizing": "equal",
+     "min_price": 50.0,
+     "stop": 0.0,
+     "target": 0.0,
+     "market_stop": 0.008,
+     "exit": "15:15",
+     "regime": "count2",
+     "flip": "bar23>0.0035",
+     "overnight": "off"
+    },
+    "vector": [
+     0,
+     0,
+     1,
+     0,
+     0,
+     4,
+     1,
+     0,
+     1,
+     0,
+     0,
+     3,
+     3,
+     1,
+     3,
+     0
+    ]
+   },
+   "2024": {
+    "same_as_current_book_a": false,
+    "variant": {
+     "auction": "off",
+     "book_score": "fbv",
+     "K": 1,
+     "sizing": "equal",
+     "min_price": 0.0,
+     "stop": 0.04,
+     "target": 0.03,
+     "market_stop": 0.005,
+     "exit": "15:15",
+     "regime": "count2",
+     "flip": "bar23>0.0035",
+     "overnight": "off"
+    },
+    "vector": [
+     0,
+     0,
+     1,
+     0,
+     0,
+     2,
+     1,
+     0,
+     0,
+     5,
+     2,
+     2,
+     3,
+     1,
+     3,
+     0
+    ]
+   },
+   "2025": {
+    "same_as_current_book_a": false,
+    "variant": {
+     "auction": "off",
+     "book_score": "base",
+     "K": 1,
+     "sizing": "equal",
+     "min_price": 0.0,
+     "stop": 0.04,
+     "target": 0.0,
+     "market_stop": 0.008,
+     "exit": "15:15",
+     "regime": "count2",
+     "flip": "bar11>0.005",
+     "overnight": "off"
+    },
+    "vector": [
+     0,
+     0,
+     1,
+     0,
+     0,
+     0,
+     1,
+     0,
+     0,
+     5,
+     0,
+     3,
+     3,
+     1,
+     2,
+     0
+    ]
+   },
+   "2026": {
+    "same_as_current_book_a": false,
+    "variant": {
+     "auction": "off",
+     "book_score": "avg",
+     "K": 1,
+     "sizing": "equal",
+     "min_price": 50.0,
+     "stop": 0.0,
+     "target": 0.0,
+     "market_stop": 0.008,
+     "exit": "14:30",
+     "regime": "none",
+     "flip": "bar11>0.005",
+     "overnight": "off"
+    },
+    "vector": [
+     0,
+     0,
+     1,
+     0,
+     0,
+     3,
+     1,
+     0,
+     1,
+     0,
+     0,
+     3,
+     2,
+     0,
+     2,
+     0
+    ]
+   }
+  }
+ },
+ "v3_retrained": {
+  "time_honest_2023_2026": {
+   "net_rs": 1198036,
+   "per_month_pct": 5.99,
+   "max_dd_pct": 26.3,
+   "worst_day_rs": -65499,
+   "worst_month_rs": -113168,
+   "positive_months_pct": 77.5,
+   "day_profit_factor": 1.43,
+   "trade_days": 799,
+   "by_year_rs": {
+    "2023": 148201,
+    "2024": 477016,
+    "2025": 370780,
+    "2026": 202038
+   }
+  },
+  "fixed_vector_2023_2026": {
+   "net_rs": 1805838,
+   "per_month_pct": 9.03,
+   "max_dd_pct": 21.8,
+   "worst_day_rs": -65499,
+   "worst_month_rs": -107178,
+   "positive_months_pct": 80.0,
+   "day_profit_factor": 1.72,
+   "trade_days": 769,
+   "by_year_rs": {
+    "2023": 243985,
+    "2024": 696396,
+    "2025": 750881,
+    "2026": 114574
+   }
+  },
+  "chosen": {
+   "2023": {
+    "same_as_current_book_a": false,
+    "variant": {
+     "auction": "off",
+     "book_score": "ens3",
+     "K": 1,
+     "sizing": "equal",
+     "min_price": 50.0,
+     "stop": 0.0,
+     "target": 0.0,
+     "market_stop": 0.008,
+     "exit": "15:15",
+     "regime": "count2",
+     "flip": "bar23>0.0035",
+     "overnight": "off"
+    },
+    "vector": [
+     0,
+     0,
+     1,
+     0,
+     0,
+     4,
+     1,
+     0,
+     1,
+     0,
+     0,
+     3,
+     3,
+     1,
+     3,
+     0
+    ]
+   },
+   "2024": {
+    "same_as_current_book_a": false,
+    "variant": {
+     "auction": "off",
+     "book_score": "ens3",
+     "K": 1,
+     "sizing": "equal",
+     "min_price": 50.0,
+     "stop": 0.0,
+     "target": 0.03,
+     "market_stop": 0.008,
+     "exit": "14:30",
+     "regime": "count2",
+     "flip": "bar23>0.0035",
+     "overnight": "off"
+    },
+    "vector": [
+     0,
+     0,
+     1,
+     0,
+     0,
+     4,
+     1,
+     0,
+     1,
+     0,
+     2,
+     3,
+     2,
+     1,
+     3,
+     0
+    ]
+   },
+   "2025": {
+    "same_as_current_book_a": false,
+    "variant": {
+     "auction": "off",
+     "book_score": "ext",
+     "K": 1,
+     "sizing": "equal",
+     "min_price": 0.0,
+     "stop": 0.04,
+     "target": 0.0,
+     "market_stop": 0.008,
+     "exit": "15:15",
+     "regime": "none",
+     "flip": "bar11>0.005",
+     "overnight": "off"
+    },
+    "vector": [
+     0,
+     0,
+     1,
+     0,
+     0,
+     1,
+     1,
+     0,
+     0,
+     5,
+     0,
+     3,
+     3,
+     0,
+     2,
+     0
+    ]
+   },
+   "2026": {
+    "same_as_current_book_a": false,
+    "variant": {
+     "auction": "off",
+     "book_score": "ens3",
+     "K": 1,
+     "sizing": "conviction",
+     "min_price": 0.0,
+     "stop": 0.0,
+     "target": 0.0,
+     "market_stop": 0.008,
+     "exit": "14:30",
+     "regime": "none",
+     "flip": "bar11>0.005",
+     "overnight": "off"
+    },
+    "vector": [
+     0,
+     0,
+     1,
+     0,
+     0,
+     4,
+     1,
+     1,
+     0,
+     0,
+     0,
+     3,
+     2,
+     0,
+     2,
+     0
+    ]
+   }
+  }
+ }
+}

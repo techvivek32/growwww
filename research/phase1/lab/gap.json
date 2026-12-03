@@ -1,0 +1,1346 @@
+{
+ "eligible_member_sessions": 214467,
+ "in_v2_panel": 202282,
+ "missing": 12185,
+ "missing_with_no_5min_that_day": 11332,
+ "symbols_with_missing": 229,
+ "symbols_missing_5plus": {
+  "TMPV": {
+   "eligible": 1448,
+   "missing": 1322,
+   "missing_no_5min_that_day": 1322,
+   "first_5min_day": "2025-10-24",
+   "missing_from": "2020-07-01",
+   "missing_to": "2025-11-06"
+  },
+  "LTM": {
+   "eligible": 1280,
+   "missing": 1240,
+   "missing_no_5min_that_day": 1240,
+   "first_5min_day": "2026-02-27",
+   "missing_from": "2021-03-01",
+   "missing_to": "2026-02-26"
+  },
+  "ICICILIFE": {
+   "eligible": 1098,
+   "missing": 1098,
+   "missing_no_5min_that_day": 1098,
+   "first_5min_day": "2026-10-23",
+   "missing_from": "2020-07-01",
+   "missing_to": "2024-11-29"
+  },
+  "UNITDSPR": {
+   "eligible": 1336,
+   "missing": 982,
+   "missing_no_5min_that_day": 980,
+   "first_5min_day": "2024-06-07",
+   "missing_from": "2020-07-01",
+   "missing_to": "2025-11-06"
+  },
+  "LTF": {
+   "eligible": 1257,
+   "missing": 897,
+   "missing_no_5min_that_day": 894,
+   "first_5min_day": "2024-04-23",
+   "missing_from": "2020-07-01",
+   "missing_to": "2025-11-06"
+  },
+  "SAMMAANCAP": {
+   "eligible": 1007,
+   "missing": 872,
+   "missing_no_5min_that_day": 871,
+   "first_5min_day": "2024-07-26",
+   "missing_from": "2020-07-01",
+   "missing_to": "2025-11-06"
+  },
+  "GMRAIRPORT": {
+   "eligible": 940,
+   "missing": 813,
+   "missing_no_5min_that_day": 812,
+   "first_5min_day": "2024-12-11",
+   "missing_from": "2020-07-01",
+   "missing_to": "2025-01-10"
+  },
+  "GUJENERGY": {
+   "eligible": 760,
+   "missing": 760,
+   "missing_no_5min_that_day": 760,
+   "first_5min_day": "2026-07-01",
+   "missing_from": "2021-03-01",
+   "missing_to": "2024-10-11"
+  },
+  "PVRINOX": {
+   "eligible": 1006,
+   "missing": 714,
+   "missing_no_5min_that_day": 712,
+   "first_5min_day": "2023-05-12",
+   "missing_from": "2020-07-01",
+   "missing_to": "2024-05-18"
+  },
+  "MOTHERSON": {
+   "eligible": 1448,
+   "missing": 492,
+   "missing_no_5min_that_day": 487,
+   "first_5min_day": "2022-06-09",
+   "missing_from": "2020-07-01",
+   "missing_to": "2025-11-06"
+  },
+  "ZYDUSLIFE": {
+   "eligible": 985,
+   "missing": 425,
+   "missing_no_5min_that_day": 421,
+   "first_5min_day": "2022-03-07",
+   "missing_from": "2020-07-01",
+   "missing_to": "2025-01-10"
+  },
+  "ARE&M": {
+   "eligible": 420,
+   "missing": 420,
+   "missing_no_5min_that_day": 420,
+   "first_5min_day": "2023-10-27",
+   "missing_from": "2020-07-01",
+   "missing_to": "2022-03-11"
+  },
+  "SHRIRAMFIN": {
+   "eligible": 680,
+   "missing": 296,
+   "missing_no_5min_that_day": 294,
+   "first_5min_day": "2022-12-20",
+   "missing_from": "2020-07-01",
+   "missing_to": "2025-11-06"
+  },
+  "INDUSTOWER": {
+   "eligible": 1376,
+   "missing": 131,
+   "missing_no_5min_that_day": 125,
+   "first_5min_day": "2020-12-18",
+   "missing_from": "2020-07-01",
+   "missing_to": "2025-11-06"
+  },
+  "ETERNAL": {
+   "eligible": 350,
+   "missing": 91,
+   "missing_no_5min_that_day": 90,
+   "first_5min_day": "2025-04-09",
+   "missing_from": "2024-12-02",
+   "missing_to": "2025-11-06"
+  },
+  "ABREL": {
+   "eligible": 44,
+   "missing": 44,
+   "missing_no_5min_that_day": 44,
+   "first_5min_day": "2024-10-10",
+   "missing_from": "2020-07-01",
+   "missing_to": "2020-08-31"
+  },
+  "COFORGE": {
+   "eligible": 503,
+   "missing": 39,
+   "missing_no_5min_that_day": 37,
+   "first_5min_day": "2020-08-20",
+   "missing_from": "2020-07-01",
+   "missing_to": "2025-11-06"
+  },
+  "ADANIPORTS": {
+   "eligible": 1448,
+   "missing": 12,
+   "missing_no_5min_that_day": 6,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2025-11-06"
+  },
+  "AMBUJACEM": {
+   "eligible": 1341,
+   "missing": 12,
+   "missing_no_5min_that_day": 6,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2025-11-06"
+  },
+  "APOLLOHOSP": {
+   "eligible": 1448,
+   "missing": 12,
+   "missing_no_5min_that_day": 6,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2025-11-06"
+  },
+  "ASHOKLEY": {
+   "eligible": 1448,
+   "missing": 12,
+   "missing_no_5min_that_day": 6,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2025-11-06"
+  },
+  "ASIANPAINT": {
+   "eligible": 1448,
+   "missing": 12,
+   "missing_no_5min_that_day": 6,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2025-11-06"
+  },
+  "AUROPHARMA": {
+   "eligible": 1386,
+   "missing": 12,
+   "missing_no_5min_that_day": 6,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2025-11-06"
+  },
+  "AXISBANK": {
+   "eligible": 1448,
+   "missing": 12,
+   "missing_no_5min_that_day": 6,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2025-11-06"
+  },
+  "BAJAJ-AUTO": {
+   "eligible": 1448,
+   "missing": 12,
+   "missing_no_5min_that_day": 6,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2025-11-06"
+  },
+  "GRASIM": {
+   "eligible": 1448,
+   "missing": 12,
+   "missing_no_5min_that_day": 6,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2025-11-06"
+  },
+  "IDEA": {
+   "eligible": 1448,
+   "missing": 12,
+   "missing_no_5min_that_day": 5,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2025-11-06"
+  },
+  "INDIGO": {
+   "eligible": 1448,
+   "missing": 12,
+   "missing_no_5min_that_day": 6,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2025-11-06"
+  },
+  "INDUSINDBK": {
+   "eligible": 1448,
+   "missing": 12,
+   "missing_no_5min_that_day": 6,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2025-11-06"
+  },
+  "INFY": {
+   "eligible": 1448,
+   "missing": 12,
+   "missing_no_5min_that_day": 6,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2025-11-06"
+  },
+  "IOC": {
+   "eligible": 1448,
+   "missing": 12,
+   "missing_no_5min_that_day": 6,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2025-11-06"
+  },
+  "ITC": {
+   "eligible": 1448,
+   "missing": 12,
+   "missing_no_5min_that_day": 6,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2025-11-06"
+  },
+  "RELIANCE": {
+   "eligible": 1448,
+   "missing": 12,
+   "missing_no_5min_that_day": 5,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2025-11-06"
+  },
+  "AUBANK": {
+   "eligible": 1259,
+   "missing": 11,
+   "missing_no_5min_that_day": 6,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-11-04",
+   "missing_to": "2025-11-06"
+  },
+  "BAJAJFINSV": {
+   "eligible": 1373,
+   "missing": 11,
+   "missing_no_5min_that_day": 5,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2025-11-06"
+  },
+  "BAJFINANCE": {
+   "eligible": 1255,
+   "missing": 11,
+   "missing_no_5min_that_day": 6,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2025-11-06"
+  },
+  "BANKBARODA": {
+   "eligible": 1448,
+   "missing": 11,
+   "missing_no_5min_that_day": 5,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2025-11-06"
+  },
+  "BHARTIARTL": {
+   "eligible": 1448,
+   "missing": 11,
+   "missing_no_5min_that_day": 5,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2025-11-06"
+  },
+  "BHEL": {
+   "eligible": 1448,
+   "missing": 11,
+   "missing_no_5min_that_day": 5,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2025-11-06"
+  },
+  "BPCL": {
+   "eligible": 1448,
+   "missing": 11,
+   "missing_no_5min_that_day": 5,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2025-11-06"
+  },
+  "BRITANNIA": {
+   "eligible": 1448,
+   "missing": 11,
+   "missing_no_5min_that_day": 5,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2025-11-06"
+  },
+  "CHOLAFIN": {
+   "eligible": 1448,
+   "missing": 11,
+   "missing_no_5min_that_day": 5,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2025-11-06"
+  },
+  "CIPLA": {
+   "eligible": 1448,
+   "missing": 11,
+   "missing_no_5min_that_day": 5,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2025-11-06"
+  },
+  "COALINDIA": {
+   "eligible": 1448,
+   "missing": 11,
+   "missing_no_5min_that_day": 5,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2025-11-06"
+  },
+  "CUMMINSIND": {
+   "eligible": 1426,
+   "missing": 11,
+   "missing_no_5min_that_day": 5,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2025-11-06"
+  },
+  "DABUR": {
+   "eligible": 1315,
+   "missing": 11,
+   "missing_no_5min_that_day": 5,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2025-11-06"
+  },
+  "DIVISLAB": {
+   "eligible": 1448,
+   "missing": 11,
+   "missing_no_5min_that_day": 5,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2025-11-06"
+  },
+  "DLF": {
+   "eligible": 1448,
+   "missing": 11,
+   "missing_no_5min_that_day": 5,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2025-11-06"
+  },
+  "EICHERMOT": {
+   "eligible": 1448,
+   "missing": 11,
+   "missing_no_5min_that_day": 5,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2025-11-06"
+  },
+  "FEDERALBNK": {
+   "eligible": 1448,
+   "missing": 11,
+   "missing_no_5min_that_day": 5,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2025-11-06"
+  },
+  "GAIL": {
+   "eligible": 1448,
+   "missing": 11,
+   "missing_no_5min_that_day": 5,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2025-11-06"
+  },
+  "GODREJCP": {
+   "eligible": 1424,
+   "missing": 11,
+   "missing_no_5min_that_day": 5,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2025-11-06"
+  },
+  "GODREJPROP": {
+   "eligible": 1434,
+   "missing": 11,
+   "missing_no_5min_that_day": 5,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2025-11-06"
+  },
+  "HAVELLS": {
+   "eligible": 1384,
+   "missing": 11,
+   "missing_no_5min_that_day": 5,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2025-11-06"
+  },
+  "HCLTECH": {
+   "eligible": 1448,
+   "missing": 11,
+   "missing_no_5min_that_day": 5,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2025-11-06"
+  },
+  "HDFCAMC": {
+   "eligible": 1313,
+   "missing": 11,
+   "missing_no_5min_that_day": 5,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2025-11-06"
+  },
+  "HDFCBANK": {
+   "eligible": 1448,
+   "missing": 11,
+   "missing_no_5min_that_day": 5,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2025-11-06"
+  },
+  "HDFCLIFE": {
+   "eligible": 1448,
+   "missing": 11,
+   "missing_no_5min_that_day": 5,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2025-11-06"
+  },
+  "HEROMOTOCO": {
+   "eligible": 1448,
+   "missing": 11,
+   "missing_no_5min_that_day": 5,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2025-11-06"
+  },
+  "HINDALCO": {
+   "eligible": 1448,
+   "missing": 11,
+   "missing_no_5min_that_day": 5,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2025-11-06"
+  },
+  "HINDPETRO": {
+   "eligible": 1445,
+   "missing": 11,
+   "missing_no_5min_that_day": 5,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2025-11-06"
+  },
+  "HINDUNILVR": {
+   "eligible": 1448,
+   "missing": 11,
+   "missing_no_5min_that_day": 5,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2025-11-06"
+  },
+  "ICICIBANK": {
+   "eligible": 1448,
+   "missing": 11,
+   "missing_no_5min_that_day": 5,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2025-11-06"
+  },
+  "ICICIGI": {
+   "eligible": 1310,
+   "missing": 11,
+   "missing_no_5min_that_day": 5,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2025-11-06"
+  },
+  "IDFCFIRSTB": {
+   "eligible": 1448,
+   "missing": 11,
+   "missing_no_5min_that_day": 5,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2025-11-06"
+  },
+  "INDHOTEL": {
+   "eligible": 1183,
+   "missing": 11,
+   "missing_no_5min_that_day": 6,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-11-04",
+   "missing_to": "2025-11-06"
+  },
+  "JINDALSTEL": {
+   "eligible": 1448,
+   "missing": 11,
+   "missing_no_5min_that_day": 5,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2025-11-06"
+  },
+  "JSWSTEEL": {
+   "eligible": 1448,
+   "missing": 11,
+   "missing_no_5min_that_day": 5,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2025-11-06"
+  },
+  "KOTAKBANK": {
+   "eligible": 1448,
+   "missing": 11,
+   "missing_no_5min_that_day": 5,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2025-11-06"
+  },
+  "LT": {
+   "eligible": 1448,
+   "missing": 11,
+   "missing_no_5min_that_day": 5,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2025-11-06"
+  },
+  "LUPIN": {
+   "eligible": 1448,
+   "missing": 11,
+   "missing_no_5min_that_day": 5,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2025-11-06"
+  },
+  "M&M": {
+   "eligible": 1448,
+   "missing": 11,
+   "missing_no_5min_that_day": 5,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2025-11-06"
+  },
+  "MARICO": {
+   "eligible": 1448,
+   "missing": 11,
+   "missing_no_5min_that_day": 5,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2025-11-06"
+  },
+  "MARUTI": {
+   "eligible": 1448,
+   "missing": 11,
+   "missing_no_5min_that_day": 5,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2025-11-06"
+  },
+  "NATIONALUM": {
+   "eligible": 1448,
+   "missing": 11,
+   "missing_no_5min_that_day": 5,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2025-11-06"
+  },
+  "NTPC": {
+   "eligible": 1448,
+   "missing": 11,
+   "missing_no_5min_that_day": 5,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2025-11-06"
+  },
+  "ONGC": {
+   "eligible": 1448,
+   "missing": 11,
+   "missing_no_5min_that_day": 5,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2025-11-06"
+  },
+  "PNB": {
+   "eligible": 1448,
+   "missing": 11,
+   "missing_no_5min_that_day": 5,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2025-11-06"
+  },
+  "POWERGRID": {
+   "eligible": 1448,
+   "missing": 11,
+   "missing_no_5min_that_day": 5,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2025-11-06"
+  },
+  "RBLBANK": {
+   "eligible": 1448,
+   "missing": 11,
+   "missing_no_5min_that_day": 5,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2025-11-06"
+  },
+  "SAIL": {
+   "eligible": 1448,
+   "missing": 11,
+   "missing_no_5min_that_day": 5,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2025-11-06"
+  },
+  "SBILIFE": {
+   "eligible": 1448,
+   "missing": 11,
+   "missing_no_5min_that_day": 5,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2025-11-06"
+  },
+  "SBIN": {
+   "eligible": 1448,
+   "missing": 11,
+   "missing_no_5min_that_day": 5,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2025-11-06"
+  },
+  "SUNPHARMA": {
+   "eligible": 1448,
+   "missing": 11,
+   "missing_no_5min_that_day": 5,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2025-11-06"
+  },
+  "TATACONSUM": {
+   "eligible": 1397,
+   "missing": 11,
+   "missing_no_5min_that_day": 5,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2025-11-06"
+  },
+  "TATAPOWER": {
+   "eligible": 1448,
+   "missing": 11,
+   "missing_no_5min_that_day": 5,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2025-11-06"
+  },
+  "TATASTEEL": {
+   "eligible": 1448,
+   "missing": 11,
+   "missing_no_5min_that_day": 5,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2025-11-06"
+  },
+  "TCS": {
+   "eligible": 1448,
+   "missing": 11,
+   "missing_no_5min_that_day": 5,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2025-11-06"
+  },
+  "TECHM": {
+   "eligible": 1448,
+   "missing": 11,
+   "missing_no_5min_that_day": 5,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2025-11-06"
+  },
+  "TITAN": {
+   "eligible": 1448,
+   "missing": 11,
+   "missing_no_5min_that_day": 5,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2025-11-06"
+  },
+  "TVSMOTOR": {
+   "eligible": 1448,
+   "missing": 11,
+   "missing_no_5min_that_day": 5,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2025-11-06"
+  },
+  "ULTRACEMCO": {
+   "eligible": 1448,
+   "missing": 11,
+   "missing_no_5min_that_day": 5,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2025-11-06"
+  },
+  "UPL": {
+   "eligible": 1420,
+   "missing": 11,
+   "missing_no_5min_that_day": 5,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2025-11-06"
+  },
+  "VEDL": {
+   "eligible": 1448,
+   "missing": 11,
+   "missing_no_5min_that_day": 5,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2025-11-06"
+  },
+  "VOLTAS": {
+   "eligible": 1406,
+   "missing": 11,
+   "missing_no_5min_that_day": 5,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2025-11-06"
+  },
+  "WIPRO": {
+   "eligible": 1448,
+   "missing": 11,
+   "missing_no_5min_that_day": 5,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2025-11-06"
+  },
+  "ABB": {
+   "eligible": 959,
+   "missing": 10,
+   "missing_no_5min_that_day": 5,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2022-07-05",
+   "missing_to": "2025-11-06"
+  },
+  "BANDHANBNK": {
+   "eligible": 1389,
+   "missing": 10,
+   "missing_no_5min_that_day": 5,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2025-11-06"
+  },
+  "BEL": {
+   "eligible": 1336,
+   "missing": 10,
+   "missing_no_5min_that_day": 4,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2025-11-06"
+  },
+  "CANBK": {
+   "eligible": 1273,
+   "missing": 10,
+   "missing_no_5min_that_day": 4,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2025-11-06"
+  },
+  "COLPAL": {
+   "eligible": 1246,
+   "missing": 10,
+   "missing_no_5min_that_day": 4,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2025-11-06"
+  },
+  "DIXON": {
+   "eligible": 1156,
+   "missing": 10,
+   "missing_no_5min_that_day": 5,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-11-04",
+   "missing_to": "2025-11-06"
+  },
+  "HAL": {
+   "eligible": 1020,
+   "missing": 10,
+   "missing_no_5min_that_day": 5,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-11-04",
+   "missing_to": "2025-11-06"
+  },
+  "MPHASIS": {
+   "eligible": 1278,
+   "missing": 10,
+   "missing_no_5min_that_day": 5,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-11-04",
+   "missing_to": "2025-11-06"
+  },
+  "POLYCAB": {
+   "eligible": 1156,
+   "missing": 10,
+   "missing_no_5min_that_day": 5,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-11-04",
+   "missing_to": "2025-11-06"
+  },
+  "SIEMENS": {
+   "eligible": 1364,
+   "missing": 10,
+   "missing_no_5min_that_day": 4,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2025-10-21"
+  },
+  "TRENT": {
+   "eligible": 1280,
+   "missing": 10,
+   "missing_no_5min_that_day": 5,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-11-04",
+   "missing_to": "2025-11-06"
+  },
+  "AARTIIND": {
+   "eligible": 817,
+   "missing": 9,
+   "missing_no_5min_that_day": 4,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2024-11-01"
+  },
+  "APOLLOTYRE": {
+   "eligible": 1098,
+   "missing": 9,
+   "missing_no_5min_that_day": 5,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2024-11-01"
+  },
+  "BHARATFORG": {
+   "eligible": 1401,
+   "missing": 9,
+   "missing_no_5min_that_day": 4,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2025-01-10"
+  },
+  "LAURUSLABS": {
+   "eligible": 979,
+   "missing": 9,
+   "missing_no_5min_that_day": 5,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-11-04",
+   "missing_to": "2025-11-06"
+  },
+  "MANAPPURAM": {
+   "eligible": 1333,
+   "missing": 9,
+   "missing_no_5min_that_day": 4,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2025-01-10"
+  },
+  "NMDC": {
+   "eligible": 1046,
+   "missing": 9,
+   "missing_no_5min_that_day": 4,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2025-11-06"
+  },
+  "PAGEIND": {
+   "eligible": 1185,
+   "missing": 9,
+   "missing_no_5min_that_day": 4,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2025-01-10"
+  },
+  "PERSISTENT": {
+   "eligible": 1082,
+   "missing": 9,
+   "missing_no_5min_that_day": 4,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2022-07-05",
+   "missing_to": "2025-11-06"
+  },
+  "PFC": {
+   "eligible": 1252,
+   "missing": 9,
+   "missing_no_5min_that_day": 4,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2025-11-06"
+  },
+  "RECLTD": {
+   "eligible": 1220,
+   "missing": 9,
+   "missing_no_5min_that_day": 4,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2025-11-06"
+  },
+  "ACC": {
+   "eligible": 1060,
+   "missing": 8,
+   "missing_no_5min_that_day": 4,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2024-05-18"
+  },
+  "ASTRAL": {
+   "eligible": 805,
+   "missing": 8,
+   "missing_no_5min_that_day": 5,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-11-04",
+   "missing_to": "2024-11-01"
+  },
+  "BIOCON": {
+   "eligible": 1299,
+   "missing": 8,
+   "missing_no_5min_that_day": 4,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2024-11-01"
+  },
+  "BSOFT": {
+   "eligible": 796,
+   "missing": 8,
+   "missing_no_5min_that_day": 4,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-11-04",
+   "missing_to": "2025-01-10"
+  },
+  "CONCOR": {
+   "eligible": 1098,
+   "missing": 8,
+   "missing_no_5min_that_day": 4,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2024-11-01"
+  },
+  "ESCORTS": {
+   "eligible": 1089,
+   "missing": 8,
+   "missing_no_5min_that_day": 4,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2024-11-01"
+  },
+  "GLENMARK": {
+   "eligible": 1014,
+   "missing": 8,
+   "missing_no_5min_that_day": 4,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2025-11-06"
+  },
+  "IEX": {
+   "eligible": 874,
+   "missing": 8,
+   "missing_no_5min_that_day": 4,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-11-04",
+   "missing_to": "2025-01-10"
+  },
+  "IRCTC": {
+   "eligible": 975,
+   "missing": 8,
+   "missing_no_5min_that_day": 5,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-11-04",
+   "missing_to": "2024-11-01"
+  },
+  "JUBLFOOD": {
+   "eligible": 1068,
+   "missing": 8,
+   "missing_no_5min_that_day": 3,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2025-01-10"
+  },
+  "LICHSGFIN": {
+   "eligible": 1103,
+   "missing": 8,
+   "missing_no_5min_that_day": 4,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2024-11-01"
+  },
+  "M&MFIN": {
+   "eligible": 1087,
+   "missing": 8,
+   "missing_no_5min_that_day": 4,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2024-11-01"
+  },
+  "MCX": {
+   "eligible": 981,
+   "missing": 8,
+   "missing_no_5min_that_day": 4,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-11-04",
+   "missing_to": "2025-11-06"
+  },
+  "MRF": {
+   "eligible": 1058,
+   "missing": 8,
+   "missing_no_5min_that_day": 4,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2024-11-01"
+  },
+  "MUTHOOTFIN": {
+   "eligible": 1297,
+   "missing": 8,
+   "missing_no_5min_that_day": 4,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2025-11-06"
+  },
+  "OBEROIRLTY": {
+   "eligible": 876,
+   "missing": 8,
+   "missing_no_5min_that_day": 4,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-11-04",
+   "missing_to": "2025-01-10"
+  },
+  "PIDILITIND": {
+   "eligible": 1108,
+   "missing": 8,
+   "missing_no_5min_that_day": 4,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2024-11-01"
+  },
+  "PIIND": {
+   "eligible": 990,
+   "missing": 8,
+   "missing_no_5min_that_day": 4,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-11-04",
+   "missing_to": "2025-01-10"
+  },
+  "SRF": {
+   "eligible": 1268,
+   "missing": 8,
+   "missing_no_5min_that_day": 4,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2024-11-01"
+  },
+  "TATACHEM": {
+   "eligible": 1110,
+   "missing": 8,
+   "missing_no_5min_that_day": 4,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2024-11-01"
+  },
+  "ABCAPITAL": {
+   "eligible": 652,
+   "missing": 7,
+   "missing_no_5min_that_day": 4,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2023-04-11",
+   "missing_to": "2025-11-06"
+  },
+  "ABFRL": {
+   "eligible": 776,
+   "missing": 7,
+   "missing_no_5min_that_day": 4,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-11-04",
+   "missing_to": "2024-11-01"
+  },
+  "CROMPTON": {
+   "eligible": 733,
+   "missing": 7,
+   "missing_no_5min_that_day": 4,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-11-04",
+   "missing_to": "2024-11-01"
+  },
+  "LTTS": {
+   "eligible": 879,
+   "missing": 7,
+   "missing_no_5min_that_day": 4,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-11-04",
+   "missing_to": "2024-11-01"
+  },
+  "NESTLEIND": {
+   "eligible": 727,
+   "missing": 7,
+   "missing_no_5min_that_day": 2,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2025-11-06"
+  },
+  "OFSS": {
+   "eligible": 485,
+   "missing": 7,
+   "missing_no_5min_that_day": 3,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-11-04",
+   "missing_to": "2025-11-06"
+  },
+  "PETRONET": {
+   "eligible": 817,
+   "missing": 7,
+   "missing_no_5min_that_day": 3,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2024-11-01"
+  },
+  "SBICARD": {
+   "eligible": 811,
+   "missing": 7,
+   "missing_no_5min_that_day": 4,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-11-04",
+   "missing_to": "2024-11-01"
+  },
+  "SHREECEM": {
+   "eligible": 1049,
+   "missing": 7,
+   "missing_no_5min_that_day": 4,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2024-11-01"
+  },
+  "ZEEL": {
+   "eligible": 993,
+   "missing": 7,
+   "missing_no_5min_that_day": 3,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2024-05-18"
+  },
+  "BALKRISIND": {
+   "eligible": 1015,
+   "missing": 6,
+   "missing_no_5min_that_day": 2,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2024-05-18"
+  },
+  "BOSCHLTD": {
+   "eligible": 806,
+   "missing": 6,
+   "missing_no_5min_that_day": 3,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2025-11-06"
+  },
+  "EXIDEIND": {
+   "eligible": 820,
+   "missing": 6,
+   "missing_no_5min_that_day": 2,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2025-01-10"
+  },
+  "HINDCOPPER": {
+   "eligible": 679,
+   "missing": 6,
+   "missing_no_5min_that_day": 2,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2022-07-05",
+   "missing_to": "2025-01-10"
+  },
+  "MFSL": {
+   "eligible": 1018,
+   "missing": 6,
+   "missing_no_5min_that_day": 3,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2024-11-01"
+  },
+  "TATACOMM": {
+   "eligible": 617,
+   "missing": 6,
+   "missing_no_5min_that_day": 3,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2022-07-05",
+   "missing_to": "2024-11-01"
+  },
+  "BATAINDIA": {
+   "eligible": 751,
+   "missing": 5,
+   "missing_no_5min_that_day": 3,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2023-04-11"
+  },
+  "CHAMBLFERT": {
+   "eligible": 600,
+   "missing": 5,
+   "missing_no_5min_that_day": 3,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2022-07-05",
+   "missing_to": "2024-11-01"
+  },
+  "DEEPAKNTR": {
+   "eligible": 839,
+   "missing": 5,
+   "missing_no_5min_that_day": 4,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-11-04",
+   "missing_to": "2024-11-01"
+  },
+  "NAVINFLUOR": {
+   "eligible": 786,
+   "missing": 5,
+   "missing_no_5min_that_day": 3,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-11-04",
+   "missing_to": "2024-05-18"
+  },
+  "SUNTV": {
+   "eligible": 645,
+   "missing": 5,
+   "missing_no_5min_that_day": 3,
+   "first_5min_day": "2020-07-01",
+   "missing_from": "2021-02-24",
+   "missing_to": "2023-11-12"
+  }
+ },
+ "small_gaps": {
+  "ADANIENSOL": 2,
+  "ADANIGREEN": 3,
+  "ALKEM": 4,
+  "AMBER": 2,
+  "ANGELONE": 3,
+  "BALRAMCHIN": 4,
+  "BDL": 2,
+  "BERGEPAINT": 4,
+  "BSE": 3,
+  "CAMS": 3,
+  "CANFINHOME": 2,
+  "CDSL": 3,
+  "CGPOWER": 3,
+  "COROMANDEL": 2,
+  "CUB": 1,
+  "DALBHARAT": 3,
+  "DELHIVERY": 2,
+  "DELTACORP": 4,
+  "DMART": 3,
+  "DRREDDY": 4,
+  "FORTIS": 2,
+  "FSL": 1,
+  "GNFC": 4,
+  "GRANULES": 4,
+  "HFCL": 1,
+  "HINDZINC": 2,
+  "HUDCO": 1,
+  "IGL": 4,
+  "INDIACEM": 4,
+  "INDIAMART": 2,
+  "INDIANB": 2,
+  "IRFC": 2,
+  "JIOFIN": 3,
+  "JSWENERGY": 3,
+  "KALYANKJIL": 3,
+  "KAYNES": 2,
+  "KEI": 1,
+  "KFINTECH": 1,
+  "KPITTECH": 1,
+  "LALPATHLAB": 4,
+  "LICI": 1,
+  "LODHA": 3,
+  "MANKIND": 1,
+  "MAXHEALTH": 3,
+  "MAZDOCK": 2,
+  "METROPOLIS": 2,
+  "MGL": 3,
+  "NAUKRI": 3,
+  "NHPC": 1,
+  "NYKAA": 3,
+  "OIL": 1,
+  "PAYTM": 3,
+  "PGEL": 2,
+  "PNBHOUSING": 2,
+  "POLICYBZR": 3,
+  "POWERINDIA": 2,
+  "PRESTIGE": 3,
+  "RAMCOCEM": 1,
+  "RVNL": 2,
+  "SOLARINDS": 2,
+  "SONACOMS": 3,
+  "SUZLON": 2,
+  "SYNGENE": 1,
+  "TATAELXSI": 1,
+  "TORNTPHARM": 4,
+  "TORNTPOWER": 1,
+  "UBL": 3,
+  "UNIONBANK": 3,
+  "UNOMINDA": 2,
+  "VBL": 3,
+  "YESBANK": 3
+ }
+}

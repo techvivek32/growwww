@@ -1,297 +1,297 @@
-symbol,old_tickers,fo_member_from,fo_member_to,status,reason,daily_data,five_min_data
-360ONE,,2025-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-AARTIIND,,2021-01,2025-07,being added (Phase 1),former F&O member: daily data only until now; 5-minute history 2020-07 → downloading,2003-01-02-2026-12-03,
-ABB,,2022-02,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-ABBOTINDIA,,2021-10,2025-02,being added (Phase 1),former F&O member: daily data only until now; 5-minute history 2020-07 → downloading,2010-01-08-2026-12-03,
-ABCAPITAL,,2022-01,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-ABFRL,,2021-07,2025-08,being added (Phase 1),former F&O member: daily data only until now; 5-minute history 2020-07 → downloading,2013-07-17-2026-12-03,
-ABREL,CENTURYTEX,2020-07,2020-08,being added (Phase 1),former F&O member: daily data only until now; 5-minute history 2020-07 → downloading,2003-01-02-2026-12-03,
-ACC,,2020-07,2025-07,being added (Phase 1),former F&O member: daily data only until now; 5-minute history 2020-07 → downloading,2003-01-02-2026-12-03,
-ADANIENSOL,,2024-12,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-ADANIENT,,2020-07,2026-11,excluded: data-quality check,data_quality: daily unusable — daily and intraday prices disagree (see data_quality.reason); kept out until reviewed,2003-01-02-2026-12-03,2020-07-01-2026-12-02
-ADANIGREEN,,2024-12,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-ADANIPORTS,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-ADANIPOWER,,2026-04,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-ALKEM,,2021-03,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-AMBER,,2025-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-AMBUJACEM,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-ANANDRATHI,,2026-10,2026-11,joined after the panel,joined F&O after the research panel's last session (2026-04-30); in the live candidate list,,
-ANGELONE,,2024-12,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-APLAPOLLO,,2024-12,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-APLLTD,,2021-03,2022-06,being added (Phase 1),former F&O member: daily data only until now; 5-minute history 2020-07 → downloading,2011-09-20-2026-12-03,
-APOLLOHOSP,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-APOLLOTYRE,,2020-07,2025-05,being added (Phase 1),former F&O member: daily data only until now; 5-minute history 2020-07 → downloading,2003-01-02-2026-12-03,
-ARE&M,AMARAJABAT,2020-07,2022-12,being added (Phase 1),former F&O member: daily data only until now; 5-minute history 2020-07 → downloading,2003-01-02-2026-12-03,
-ASHOKLEY,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-ASIANPAINT,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-ASTRAL,,2021-08,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-ATGL,,2024-12,2025-08,being added (Phase 1),former F&O member: daily data only until now; 5-minute history 2020-07 → downloading,2018-11-05-2026-12-03,
-ATHERENERG,,2026-09,2026-11,joined after the panel,joined F&O after the research panel's last session (2026-04-30); in the live candidate list,,
-ATUL,,2021-11,2025-02,being added (Phase 1),former F&O member: daily data only until now; 5-minute history 2020-07 → downloading,2005-03-10-2026-12-03,
-AUBANK,,2021-03,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-AUROPHARMA,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-AXISBANK,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-BAJAJ-AUTO,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-BAJAJFINSV,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-BAJAJHLDNG,,2026-01,2026-10,being added (Phase 1),former F&O member: daily data only until now; 5-minute history 2020-07 → downloading,2003-01-02-2026-12-03,
-BAJFINANCE,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-BALKRISIND,,2020-07,2025-07,being added (Phase 1),former F&O member: daily data only until now; 5-minute history 2020-07 → downloading,2006-01-27-2026-12-03,
-BALRAMCHIN,,2022-01,2024-10,being added (Phase 1),former F&O member: daily data only until now; 5-minute history 2020-07 → downloading,2003-01-02-2026-12-03,
-BANDHANBNK,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-BANKBARODA,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-BANKINDIA,,2024-12,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-BATAINDIA,,2020-07,2025-02,being added (Phase 1),former F&O member: daily data only until now; 5-minute history 2020-07 → downloading,2003-01-02-2026-12-03,
-BDL,,2025-06,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-BEL,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-BERGEPAINT,,2020-07,2025-04,being added (Phase 1),former F&O member: daily data only until now; 5-minute history 2020-07 → downloading,2003-01-02-2026-12-03,
-BHARATFORG,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-BHARTIARTL,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-BHEL,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-BIOCON,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-BLUESTARCO,,2025-06,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-BOSCHLTD,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-BPCL,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-BRITANNIA,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-BSE,,2024-12,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-BSOFT,,2021-11,2025-07,being added (Phase 1),former F&O member: daily data only until now; 5-minute history 2020-07 → downloading,2003-01-02-2026-12-03,
-CAMS,,2024-12,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-CANBK,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-CANFINHOME,,2021-09,2025-02,being added (Phase 1),former F&O member: daily data only until now; 5-minute history 2020-07 → downloading,2003-01-02-2026-12-03,
-CDSL,,2024-12,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-CESC,,2024-12,2025-08,being added (Phase 1),former F&O member: daily data only until now; 5-minute history 2020-07 → downloading,2003-01-02-2026-12-03,
-CGPOWER,,2024-12,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-CHAMBLFERT,,2021-11,2025-07,being added (Phase 1),former F&O member: daily data only until now; 5-minute history 2020-07 → downloading,2003-01-02-2026-12-03,
-CHOLAFIN,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-CIPLA,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-COALINDIA,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-COCHINSHIP,,2026-04,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-COFORGE,NIITTECH,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-COLPAL,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-CONCOR,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-COROMANDEL,,2021-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-CROMPTON,,2021-10,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-CUB,,2021-03,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-CUMMINSIND,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-CYIENT,,2024-12,2025-12,being added (Phase 1),former F&O member: daily data only until now; 5-minute history 2020-07 → downloading,2003-01-02-2026-12-03,
-DABUR,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-DALBHARAT,,2021-10,2026-08,being added (Phase 1),former F&O member: daily data only until now; 5-minute history 2020-07 → downloading,2018-12-21-2026-12-03,
-DATAPATTNS,,2026-11,2026-11,joined after the panel,joined F&O after the research panel's last session (2026-04-30); in the live candidate list,,
-DEEPAKNTR,,2021-03,2025-05,being added (Phase 1),former F&O member: daily data only until now; 5-minute history 2020-07 → downloading,2010-09-29-2026-12-03,
-DELHIVERY,,2024-12,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-DELTACORP,,2021-10,2024-02,being added (Phase 1),former F&O member: daily data only until now; 5-minute history 2020-07 → downloading,2007-11-02-2026-12-03,
-DIVISLAB,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-DIXON,,2021-09,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-DLF,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-DMART,,2024-12,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-DRREDDY,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-EICHERMOT,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-ENRIN,,2026-10,2026-11,joined after the panel,joined F&O after the research panel's last session (2026-04-30); in the live candidate list,,
-EQUITAS,,2020-07,2020-08,unavailable (merged / delisted),merged into EQUITASBNK,,
-ESCORTS,,2020-07,2025-05,being added (Phase 1),former F&O member: daily data only until now; 5-minute history 2020-07 → downloading,2003-01-02-2026-12-03,
-ETERNAL,ZOMATO,2024-12,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-EXIDEIND,,2020-07,2026-07,being added (Phase 1),former F&O member: daily data only until now; 5-minute history 2020-07 → downloading,2005-09-12-2026-12-03,
-FEDERALBNK,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-FORCEMOT,,2026-04,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-FORTIS,,2025-06,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-FSL,,2021-11,2023-03,being added (Phase 1),former F&O member: daily data only until now; 5-minute history 2020-07 → downloading,2007-02-22-2026-12-03,
-GAIL,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-GLENMARK,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-GMRAIRPORT,GMRINFRA,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-GNFC,,2022-01,2025-02,being added (Phase 1),former F&O member: daily data only until now; 5-minute history 2020-07 → downloading,2003-01-02-2026-12-03,
-GODFRYPHLP,,2026-04,2026-11,liquidity rule,data present and usable; never among the 150 most liquid F&O members on a day it was a member (the panel's stated rule),2003-01-02-2026-12-03,2020-07-01-2026-12-02
-GODREJCP,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-GODREJPROP,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-GRANULES,,2021-03,2025-08,being added (Phase 1),former F&O member: daily data only until now; 5-minute history 2020-07 → downloading,2005-06-20-2026-12-03,
-GRASIM,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-GSPL,,2021-11,2022-11,unavailable (merged / delisted),no longer listed on Groww; successor not mapped,,
-GUJENERGY,GUJGASLTD,2021-03,2025-02,being added (Phase 1),former F&O member: daily data only until now; 5-minute history 2020-07 → downloading,2015-09-15-2026-12-03,
-GVT&D,,2026-06,2026-11,joined after the panel,joined F&O after the research panel's last session (2026-04-30); in the live candidate list,,
-HAL,,2021-09,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-HAVELLS,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-HCLTECH,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-HDFC,,2020-07,2023-07,unavailable (merged / delisted),merged into HDFCBANK,,
-HDFCAMC,,2021-01,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-HDFCBANK,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-HDFCLIFE,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-HEROMOTOCO,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-HFCL,,2024-12,2025-12,being added (Phase 1),former F&O member: daily data only until now; 5-minute history 2020-07 → downloading,2003-01-02-2026-12-03,
-HINDALCO,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-HINDCOPPER,,2022-01,2025-07,being added (Phase 1),former F&O member: daily data only until now; 5-minute history 2020-07 → downloading,2010-01-08-2026-12-03,
-HINDPETRO,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-HINDUNILVR,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-HINDZINC,,2025-04,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-HONAUT,,2022-01,2023-04,being added (Phase 1),former F&O member: daily data only until now; 5-minute history 2020-07 → downloading,2003-01-02-2026-12-03,
-HUDCO,,2024-12,2026-04,being added (Phase 1),former F&O member: daily data only until now; 5-minute history 2020-07 → downloading,2017-05-19-2026-12-03,
-HYUNDAI,,2026-04,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-ICICIBANK,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-ICICIGI,,2020-11,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-ICICILIFE,ICICIPRULI,2020-07,2026-11,liquidity rule,data present and usable; never among the 150 most liquid F&O members on a day it was a member (the panel's stated rule); renamed from ICICIPRULI — 5-minute history under the new ticker only from 2026-10-23,2016-09-29-2026-12-03,2026-10-23-2026-12-02
-IDEA,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-IDFC,,2022-01,2024-10,unavailable (merged / delisted),merged into IDFCFIRSTB,,
-IDFCFIRSTB,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-IEX,,2021-09,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-IGL,,2020-07,2025-11,being added (Phase 1),former F&O member: daily data only until now; 5-minute history 2020-07 → downloading,2003-12-26-2026-12-03,
-IIFL,,2025-03,2026-01,being added (Phase 1),former F&O member: daily data only until now; 5-minute history 2020-07 → downloading,2005-05-17-2026-12-03,
-INDHOTEL,,2021-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-INDIACEM,,2021-10,2024-08,being added (Phase 1),former F&O member: daily data only until now; 5-minute history 2020-07 → downloading,2003-01-02-2026-12-03,
-INDIAMART,,2021-09,2025-02,being added (Phase 1),former F&O member: daily data only until now; 5-minute history 2020-07 → downloading,2019-07-04-2026-12-03,
-INDIANB,,2024-12,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-INDIGO,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-INDUSINDBK,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-INDUSTOWER,INFRATEL,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-INFY,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-INOXWIND,,2025-04,2026-11,excluded: data-quality check,data_quality: daily unusable — daily and intraday prices disagree (see data_quality.reason); kept out until reviewed,2015-04-09-2026-12-03,2020-07-01-2026-12-02
-INTELLECT,,2022-02,2023-07,being added (Phase 1),former F&O member: daily data only until now; 5-minute history 2020-07 → downloading,2014-12-18-2026-12-03,
-IOC,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-IPCALAB,,2021-09,2025-02,being added (Phase 1),former F&O member: daily data only until now; 5-minute history 2020-07 → downloading,2003-01-02-2026-12-03,
-IRB,,2024-12,2025-08,being added (Phase 1),former F&O member: daily data only until now; 5-minute history 2020-07 → downloading,2008-02-25-2026-12-03,
-IRCTC,,2021-03,2026-02,being added (Phase 1),former F&O member: daily data only until now; 5-minute history 2020-07 → downloading,2019-10-14-2026-12-03,
-IREDA,,2025-03,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-IRFC,,2024-12,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-ITC,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-JINDALSTEL,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-JIOFIN,,2024-12,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-JKCEMENT,,2021-10,2025-03,being added (Phase 1),former F&O member: daily data only until now; 5-minute history 2020-07 → downloading,2006-03-14-2026-12-03,
-JSL,,2024-12,2025-08,being added (Phase 1),former F&O member: daily data only until now; 5-minute history 2020-07 → downloading,2003-11-17-2026-12-03,
-JSWENERGY,,2024-12,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-JSWSTEEL,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-JUBLFOOD,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-JUSTDIAL,,2020-07,2020-07,being added (Phase 1),former F&O member: daily data only until now; 5-minute history 2020-07 → downloading,2013-06-05-2026-12-03,
-KALYANKJIL,,2024-12,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-KARURVYSYA,,2026-11,2026-11,joined after the panel,joined F&O after the research panel's last session (2026-04-30); in the live candidate list,,
-KAYNES,,2025-06,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-KEI,,2024-12,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-KFINTECH,,2025-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-KOTAKBANK,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-KPITTECH,,2024-12,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-LALPATHLAB,,2021-01,2025-02,being added (Phase 1),former F&O member: daily data only until now; 5-minute history 2020-07 → downloading,2015-12-23-2026-12-03,
-LAURUSLABS,,2021-11,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-LICHSGFIN,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-LICI,,2024-12,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-LODHA,,2024-12,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-LT,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-LTF,L&TFH,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-LTM,LTI;LTIM,2021-03,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-LTTS,,2021-03,2025-03,being added (Phase 1),former F&O member: daily data only until now; 5-minute history 2020-07 → downloading,2016-09-23-2026-12-03,
-LUPIN,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-M&M,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-M&MFIN,,2020-07,2025-07,being added (Phase 1),former F&O member: daily data only until now; 5-minute history 2020-07 → downloading,2006-03-17-2026-12-03,
-MAHABANK,,2026-09,2026-11,joined after the panel,joined F&O after the research panel's last session (2026-04-30); in the live candidate list,,
-MANAPPURAM,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-MANKIND,,2025-06,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-MARICO,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-MARUTI,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-MAXHEALTH,,2024-12,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-MAZDOCK,,2025-06,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-MCX,,2021-09,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-METROPOLIS,,2021-07,2025-02,being added (Phase 1),former F&O member: daily data only until now; 5-minute history 2020-07 → downloading,2019-04-15-2026-12-03,
-MFSL,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-MGL,,2020-07,2025-07,being added (Phase 1),former F&O member: daily data only until now; 5-minute history 2020-07 → downloading,2016-07-01-2026-12-03,
-MINDTREE,,2020-07,2022-11,unavailable (merged / delisted),merged into LTIM,,
-MOTHERSON,MOTHERSUMI,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-MOTILALOFS,,2026-04,2026-11,liquidity rule,data present and usable; never among the 150 most liquid F&O members on a day it was a member (the panel's stated rule),2007-09-11-2026-12-03,2020-07-01-2026-12-02
-MPHASIS,,2021-03,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-MRF,,2020-07,2025-05,being added (Phase 1),former F&O member: daily data only until now; 5-minute history 2020-07 → downloading,2003-01-02-2026-12-03,
-MUTHOOTFIN,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-NAM-INDIA,,2021-03,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-NATIONALUM,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-NAUKRI,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-NAVINFLUOR,,2021-03,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-NBCC,,2022-01,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-NCC,,2020-07,2025-12,being added (Phase 1),former F&O member: daily data only until now; 5-minute history 2020-07 → downloading,2003-10-14-2026-12-03,
-NESTLEIND,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-NHPC,,2024-12,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-NMDC,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-NTPC,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-NUVAMA,,2025-08,2026-07,being added (Phase 1),former F&O member: daily data only until now; 5-minute history 2020-07 → downloading,2023-09-26-2026-12-03,
-NYKAA,,2024-12,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-OBEROIRLTY,,2021-10,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-OFSS,,2021-09,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-OIL,,2024-12,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-ONGC,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-PAGEIND,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-PATANJALI,,2025-03,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-PAYTM,,2024-12,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-PEL,,2020-07,2025-07,unavailable (merged / delisted),merged into PIRAMALFIN (Piramal Finance),,
-PERSISTENT,,2021-10,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-PETRONET,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-PFC,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-PFIZER,,2021-03,2022-04,being added (Phase 1),former F&O member: daily data only until now; 5-minute history 2020-07 → downloading,2003-01-02-2026-12-03,
-PGEL,,2025-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-PHOENIXLTD,,2025-02,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-PIDILITIND,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-PIIND,,2021-03,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-PNB,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-PNBHOUSING,,2025-04,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-POLICYBZR,,2024-12,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-POLYCAB,,2021-09,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-POONAWALLA,,2024-12,2025-08,being added (Phase 1),former F&O member: daily data only until now; 5-minute history 2020-07 → downloading,2004-04-27-2026-12-03,
-POWERGRID,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-POWERINDIA,,2025-10,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-PPLPHARMA,,2025-06,2026-04,being added (Phase 1),former F&O member: daily data only until now; 5-minute history 2020-07 → downloading,2022-10-19-2026-12-03,
-PREMIERENE,,2026-01,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-PRESTIGE,,2024-12,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-PVRINOX,PVR,2020-07,2025-02,being added (Phase 1),former F&O member: daily data only until now; 5-minute history 2020-07 → downloading,2006-01-04-2026-12-03,
-RADICO,,2026-06,2026-11,joined after the panel,joined F&O after the research panel's last session (2026-04-30); in the live candidate list,,
-RAIN,,2022-01,2023-06,being added (Phase 1),former F&O member: daily data only until now; 5-minute history 2020-07 → downloading,2008-03-03-2026-12-03,
-RAMCOCEM,,2020-07,2025-05,being added (Phase 1),former F&O member: daily data only until now; 5-minute history 2020-07 → downloading,2003-01-02-2026-12-03,
-RBLBANK,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-RECLTD,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-RELIANCE,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-RVNL,,2025-06,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-SAGILITY,,2026-09,2026-11,joined after the panel,joined F&O after the research panel's last session (2026-04-30); in the live candidate list,,
-SAIL,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-SAMMAANCAP,IBULHSGFIN,2020-07,2026-06,being added (Phase 1),former F&O member: daily data only until now; 5-minute history 2020-07 → downloading,2013-07-23-2026-12-03,
-SBICARD,,2021-11,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-SBILIFE,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-SBIN,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-SHREECEM,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-SHRIRAMFIN,SRTRANSFIN,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-SIEMENS,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-SJVN,,2024-12,2025-08,being added (Phase 1),former F&O member: daily data only until now; 5-minute history 2020-07 → downloading,2010-05-20-2026-12-03,
-SOLARINDS,,2025-02,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-SONACOMS,,2024-12,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-SRF,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-STAR,,2021-08,2022-06,being added (Phase 1),former F&O member: daily data only until now; 5-minute history 2020-07 → downloading,2003-08-19-2026-12-03,
-SUNPHARMA,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-SUNTV,,2020-07,2025-02,being added (Phase 1),former F&O member: daily data only until now; 5-minute history 2020-07 → downloading,2006-04-24-2026-12-03,
-SUPREMEIND,,2024-12,2026-11,liquidity rule,data present and usable; never among the 150 most liquid F&O members on a day it was a member (the panel's stated rule),2003-01-02-2026-12-03,2020-07-01-2026-12-02
-SUZLON,,2025-08,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-SWIGGY,,2026-01,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-SYNGENE,,2021-09,2026-03,being added (Phase 1),former F&O member: daily data only until now; 5-minute history 2020-07 → downloading,2015-08-11-2026-12-03,
-SYRMA,,2026-11,2026-11,joined after the panel,joined F&O after the research panel's last session (2026-04-30); in the live candidate list,,
-TATACHEM,,2020-07,2025-09,being added (Phase 1),former F&O member: daily data only until now; 5-minute history 2020-07 → downloading,2003-01-02-2026-12-03,
-TATACOMM,,2022-01,2025-07,being added (Phase 1),former F&O member: daily data only until now; 5-minute history 2020-07 → downloading,2003-01-02-2026-12-03,
-TATACONSUM,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-TATAELXSI,,2024-12,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-TATAPOWER,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-TATASTEEL,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-TATATECH,,2025-03,2026-04,being added (Phase 1),former F&O member: daily data only until now; 5-minute history 2020-07 → downloading,2023-11-30-2026-12-03,
-TCS,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-TECHM,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-TIINDIA,,2024-12,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-TITAGARH,,2025-03,2025-12,being added (Phase 1),former F&O member: daily data only until now; 5-minute history 2020-07 → downloading,2008-04-21-2026-12-03,
-TITAN,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-TMPV,TATAMOTORS,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-TORNTPHARM,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-TORNTPOWER,,2020-07,2026-04,being added (Phase 1),former F&O member: daily data only until now; 5-minute history 2020-07 → downloading,2006-11-28-2026-12-03,
-TRENT,,2021-03,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-TVSMOTOR,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-UBL,,2020-07,2025-02,being added (Phase 1),former F&O member: daily data only until now; 5-minute history 2020-07 → downloading,2008-07-28-2026-12-03,
-UJJIVAN,,2020-07,2020-08,unavailable (merged / delisted),merged into UJJIVANSFB,,
-UJJIVANSFB,,2026-10,2026-11,joined after the panel,joined F&O after the research panel's last session (2026-04-30); in the live candidate list,,
-ULTRACEMCO,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-UNIONBANK,,2024-12,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-UNITDSPR,MCDOWELL-N,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-UNOMINDA,,2025-06,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-UPL,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-VBL,,2024-12,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-VEDL,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-VMM,,2026-04,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-VOLTAS,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-WAAREEENER,,2026-01,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-WHIRLPOOL,,2021-11,2023-05,being added (Phase 1),former F&O member: daily data only until now; 5-minute history 2020-07 → downloading,2010-01-08-2026-12-03,
-WIPRO,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-YESBANK,,2024-12,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
-ZEEL,,2020-07,2024-06,being added (Phase 1),former F&O member: daily data only until now; 5-minute history 2020-07 → downloading,2007-02-28-2026-12-03,
-ZYDUSLIFE,CADILAHC,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes
+symbol,old_tickers,fo_member_from,fo_member_to,status,reason,daily_data,five_min_data,in_panel_v2,in_panel_v3
+360ONE,,2025-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2026-02-03..2026-03-05 (15 sessions),2026-02-03..2026-03-05 (15 sessions)
+AARTIIND,,2021-01,2025-07,added (Phase 1),"former F&O member; 5-minute history downloaded 3 Dec 2026 and passed the full quality check (completeness 0.997, 1 ratio steps, 0.0% days off)",2003-01-02-2026-12-03,2020-07-01..2026-12-03,2021-01-01..2024-11-29 (808 sessions),2021-01-01..2024-11-29 (722 sessions)
+ABB,,2022-02,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2022-02-01..2026-04-30 (949 sessions),2022-02-02..2026-04-30 (940 sessions)
+ABBOTINDIA,,2021-10,2025-02,liquidity rule,former F&O member; 5-minute history downloaded 3 Dec 2026 and passed the quality check; never among the 150 most liquid F&O members on a day it was a member (best rank 159 over 849 member sessions),2010-01-08-2026-12-03,2020-07-01..2026-12-03,,
+ABCAPITAL,,2022-01,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2022-01-18..2026-04-30 (645 sessions),2022-01-19..2026-04-30 (610 sessions)
+ABFRL,,2021-07,2025-08,added (Phase 1),"former F&O member; 5-minute history downloaded 3 Dec 2026 and passed the full quality check (completeness 0.998, 0 ratio steps, 0.0% days off)",2013-07-17-2026-12-03,2020-07-01..2026-12-03,2021-07-01..2024-12-24 (769 sessions),2021-07-01..2024-12-24 (766 sessions)
+ABREL,CENTURYTEX,2020-07,2020-08,"added (Phase 1b, pre-rename history)","former F&O member; 5-minute history under ABREL exists only from 2024-10-10, after its membership; the old ticker's bars (CENTURYTEX) were joined in v3 and the joined series passed the quality check (0 ratio steps, 0.0% days off)",2003-01-02-2026-12-03,2024-10-10..2026-12-03,,2020-07-01..2020-08-31 (44 sessions)
+ACC,,2020-07,2025-07,added (Phase 1),"former F&O member; 5-minute history downloaded 3 Dec 2026 and passed the full quality check (completeness 0.998, 0 ratio steps, 0.0% days off)",2003-01-02-2026-12-03,2020-07-01..2026-12-03,2020-07-01..2024-10-22 (1052 sessions),2020-07-01..2024-10-22 (1044 sessions)
+ADANIENSOL,,2024-12,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2024-12-02..2026-04-30 (311 sessions),2024-12-02..2026-04-30 (311 sessions)
+ADANIENT,,2020-07,2026-11,excluded: data-quality check,data_quality: daily unusable — daily and intraday prices disagree (see data_quality.reason); kept out until reviewed,2003-01-02-2026-12-03,2020-07-01-2026-12-02,,
+ADANIGREEN,,2024-12,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2024-12-02..2026-04-30 (347 sessions),2024-12-02..2026-04-30 (347 sessions)
+ADANIPORTS,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2020-07-01..2026-04-30 (1436 sessions),2020-07-01..2026-04-30 (1436 sessions)
+ADANIPOWER,,2026-04,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2026-04-01..2026-04-30 (20 sessions),2026-04-01..2026-04-30 (20 sessions)
+ALKEM,,2021-03,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2021-03-01..2025-01-13 (566 sessions),2021-03-01..2025-01-13 (551 sessions)
+AMBER,,2025-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2025-07-01..2026-04-30 (204 sessions),2025-07-01..2026-04-30 (204 sessions)
+AMBUJACEM,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2020-07-01..2026-02-26 (1329 sessions),2020-07-01..2026-02-26 (1329 sessions)
+ANANDRATHI,,2026-10,2026-11,joined after the panel,joined F&O after the research panel's last session (2026-04-30); in the live candidate list,,,,
+ANGELONE,,2024-12,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2024-12-02..2026-04-30 (347 sessions),2024-12-02..2026-04-30 (347 sessions)
+APLAPOLLO,,2024-12,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2026-01-13..2026-04-30 (72 sessions),2026-01-13..2026-04-30 (72 sessions)
+APLLTD,,2021-03,2022-06,added (Phase 1),"former F&O member; 5-minute history downloaded 3 Dec 2026 and passed the full quality check (completeness 0.996, 0 ratio steps, 0.1% days off)",2011-09-20-2026-12-03,2020-07-01..2026-12-03,2021-03-01..2021-06-30 (82 sessions),2021-03-01..2021-06-21 (59 sessions)
+APOLLOHOSP,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2020-07-01..2026-04-30 (1436 sessions),2020-07-01..2026-04-30 (1436 sessions)
+APOLLOTYRE,,2020-07,2025-05,added (Phase 1),"former F&O member; 5-minute history downloaded 3 Dec 2026 and passed the full quality check (completeness 0.998, 0 ratio steps, 0.0% days off)",2003-01-02-2026-12-03,2020-07-01..2026-12-03,2020-07-01..2024-11-29 (1089 sessions),2020-07-01..2024-11-29 (1089 sessions)
+ARE&M,AMARAJABAT,2020-07,2022-12,"added (Phase 1b, pre-rename history)","former F&O member; 5-minute history under ARE&M exists only from 2023-10-27, after its membership; the old ticker's bars (AMARAJABAT) were joined in v3 and the joined series passed the quality check (0 ratio steps, 0.0% days off)",2003-01-02-2026-12-03,2023-10-27..2026-12-03,,2020-07-01..2022-02-22 (410 sessions)
+ASHOKLEY,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2020-07-01..2026-04-30 (1436 sessions),2020-07-01..2026-04-30 (1436 sessions)
+ASIANPAINT,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2020-07-01..2026-04-30 (1436 sessions),2020-07-01..2026-04-30 (1436 sessions)
+ASTRAL,,2021-08,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2021-08-02..2025-01-24 (797 sessions),2021-08-13..2025-01-24 (778 sessions)
+ATGL,,2024-12,2025-08,liquidity rule,former F&O member; 5-minute history downloaded 3 Dec 2026 and passed the quality check; never among the 150 most liquid F&O members on a day it was a member (best rank 180 over 186 member sessions),2018-11-05-2026-12-03,2021-01-13..2026-12-03,,
+ATHERENERG,,2026-09,2026-11,joined after the panel,joined F&O after the research panel's last session (2026-04-30); in the live candidate list,,,,
+ATUL,,2021-11,2025-02,liquidity rule,former F&O member; 5-minute history downloaded 3 Dec 2026 and passed the quality check; never among the 150 most liquid F&O members on a day it was a member (best rank 154 over 829 member sessions),2005-03-10-2026-12-03,2020-07-01..2026-12-03,,
+AUBANK,,2021-03,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2021-03-01..2026-04-30 (1248 sessions),2021-03-01..2026-04-30 (1240 sessions)
+AUROPHARMA,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2020-07-01..2026-04-30 (1374 sessions),2020-07-01..2026-04-30 (1374 sessions)
+AXISBANK,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2020-07-01..2026-04-30 (1436 sessions),2020-07-01..2026-04-30 (1436 sessions)
+BAJAJ-AUTO,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2020-07-01..2026-04-30 (1436 sessions),2020-07-01..2026-04-30 (1436 sessions)
+BAJAJFINSV,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2020-07-01..2026-04-30 (1362 sessions),2020-07-01..2026-04-30 (1266 sessions)
+BAJAJHLDNG,,2026-01,2026-10,liquidity rule,former F&O member; 5-minute history downloaded 3 Dec 2026 and passed the quality check; never among the 150 most liquid F&O members on a day it was a member (best rank 175 over 80 member sessions),2003-01-02-2026-12-03,2020-07-01..2026-12-03,,
+BAJFINANCE,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2020-07-01..2026-04-30 (1244 sessions),2020-07-01..2026-04-30 (1243 sessions)
+BALKRISIND,,2020-07,2025-07,added (Phase 1),"former F&O member; 5-minute history downloaded 3 Dec 2026 and passed the full quality check (completeness 0.998, 0 ratio steps, 0.0% days off)",2006-01-27-2026-12-03,2020-07-01..2026-12-03,2020-07-01..2024-10-25 (1009 sessions),2020-07-01..2024-10-23 (977 sessions)
+BALRAMCHIN,,2022-01,2024-10,added (Phase 1),"former F&O member; 5-minute history downloaded 3 Dec 2026 and passed the full quality check (completeness 0.998, 0 ratio steps, 0.0% days off)",2003-01-02-2026-12-03,2020-07-01..2026-12-03,2022-01-31..2024-10-31 (581 sessions),2022-01-31..2024-10-31 (579 sessions)
+BANDHANBNK,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2020-07-01..2026-04-30 (1379 sessions),2020-07-01..2026-04-30 (1379 sessions)
+BANKBARODA,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2020-07-01..2026-04-30 (1437 sessions),2020-07-01..2026-04-30 (1437 sessions)
+BANKINDIA,,2024-12,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2025-04-08..2026-04-30 (155 sessions),2025-04-08..2026-04-30 (155 sessions)
+BATAINDIA,,2020-07,2025-02,added (Phase 1),"former F&O member; 5-minute history downloaded 3 Dec 2026 and passed the full quality check (completeness 0.997, 0 ratio steps, 0.0% days off)",2003-01-02-2026-12-03,2020-07-01..2026-12-03,2020-07-01..2023-07-07 (746 sessions),2020-07-01..2023-06-21 (730 sessions)
+BDL,,2025-06,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2025-06-02..2026-04-30 (225 sessions),2025-06-02..2026-04-30 (225 sessions)
+BEL,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2020-07-01..2026-04-30 (1326 sessions),2020-07-01..2026-04-30 (1320 sessions)
+BERGEPAINT,,2020-07,2025-04,added (Phase 1),"former F&O member; 5-minute history downloaded 3 Dec 2026 and passed the full quality check (completeness 0.998, 1 ratio steps, 0.0% days off)",2003-01-02-2026-12-03,2020-07-01..2026-12-03,2020-07-01..2024-10-24 (470 sessions),2020-07-01..2024-10-08 (443 sessions)
+BHARATFORG,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2020-07-01..2026-04-30 (1392 sessions),2020-07-01..2026-04-30 (1392 sessions)
+BHARTIARTL,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2020-07-01..2026-04-30 (1437 sessions),2020-07-01..2026-04-30 (1437 sessions)
+BHEL,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2020-07-01..2026-04-30 (1437 sessions),2020-07-01..2026-04-30 (1437 sessions)
+BIOCON,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2020-07-01..2026-03-16 (1291 sessions),2020-07-01..2026-03-16 (1290 sessions)
+BLUESTARCO,,2025-06,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2025-06-02..2025-08-14 (51 sessions),2025-06-02..2025-08-14 (51 sessions)
+BOSCHLTD,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2020-07-01..2025-11-14 (800 sessions),2020-07-01..2025-11-14 (741 sessions)
+BPCL,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2020-07-01..2026-04-30 (1437 sessions),2020-07-01..2026-04-30 (1437 sessions)
+BRITANNIA,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2020-07-01..2026-04-30 (1437 sessions),2020-07-01..2026-04-30 (1437 sessions)
+BSE,,2024-12,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2024-12-02..2026-04-30 (347 sessions),2024-12-02..2026-04-30 (347 sessions)
+BSOFT,,2021-11,2025-07,added (Phase 1),"former F&O member; 5-minute history downloaded 3 Dec 2026 and passed the full quality check (completeness 0.998, 0 ratio steps, 0.0% days off)",2003-01-02-2026-12-03,2020-07-01..2026-12-03,2021-11-01..2025-01-14 (788 sessions),2021-11-01..2025-01-14 (785 sessions)
+CAMS,,2024-12,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2024-12-02..2026-01-27 (284 sessions),2024-12-02..2026-01-27 (284 sessions)
+CANBK,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2020-07-01..2026-04-30 (1263 sessions),2020-07-01..2026-04-30 (1162 sessions)
+CANFINHOME,,2021-09,2025-02,added (Phase 1),"former F&O member; 5-minute history downloaded 3 Dec 2026 and passed the full quality check (completeness 0.997, 0 ratio steps, 0.0% days off)",2003-01-02-2026-12-03,2020-07-01..2026-12-03,2021-09-27..2023-09-06 (213 sessions),2021-09-27..2023-09-01 (167 sessions)
+CDSL,,2024-12,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2024-12-02..2026-04-30 (347 sessions),2024-12-02..2026-04-30 (347 sessions)
+CESC,,2024-12,2025-08,added (Phase 1),"former F&O member; 5-minute history downloaded 3 Dec 2026 and passed the full quality check (completeness 0.998, 1 ratio steps, 0.0% days off)",2003-01-02-2026-12-03,2020-07-01..2026-12-03,2025-01-27..2025-01-30 (4 sessions),2025-01-27..2025-01-30 (4 sessions)
+CGPOWER,,2024-12,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2024-12-02..2026-04-30 (347 sessions),2024-12-02..2026-04-30 (347 sessions)
+CHAMBLFERT,,2021-11,2025-07,added (Phase 1),"former F&O member; 5-minute history downloaded 3 Dec 2026 and passed the full quality check (completeness 0.998, 0 ratio steps, 0.0% days off)",2003-01-02-2026-12-03,2020-07-01..2026-12-03,2021-12-17..2025-07-16 (595 sessions),2021-12-20..2025-07-16 (586 sessions)
+CHOLAFIN,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2020-07-01..2026-04-30 (1437 sessions),2020-07-01..2026-04-30 (1437 sessions)
+CIPLA,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2020-07-01..2026-04-30 (1437 sessions),2020-07-01..2026-04-30 (1437 sessions)
+COALINDIA,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2020-07-01..2026-04-30 (1437 sessions),2020-07-01..2026-04-30 (1437 sessions)
+COCHINSHIP,,2026-04,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2026-04-01..2026-04-30 (20 sessions),2026-04-01..2026-04-30 (20 sessions)
+COFORGE,NIITTECH,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days); pre-rename 5-minute history (NIITTECH) joined in v3: passed the quality check,yes,2020-07-01..2026-12-02 (joined),2020-08-20..2026-04-30 (464 sessions),2020-07-01..2026-04-30 (426 sessions)
+COLPAL,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2020-07-01..2025-11-27 (1236 sessions),2020-07-01..2025-11-27 (1184 sessions)
+CONCOR,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2020-07-01..2024-11-29 (1090 sessions),2020-07-01..2024-11-29 (1089 sessions)
+COROMANDEL,,2021-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2021-07-01..2023-02-14 (194 sessions),2021-07-26..2022-10-27 (116 sessions)
+CROMPTON,,2021-10,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2021-10-01..2024-11-29 (726 sessions),2021-10-01..2024-11-29 (694 sessions)
+CUB,,2021-03,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2021-03-01..2024-01-15 (323 sessions),2021-03-01..2024-01-08 (284 sessions)
+CUMMINSIND,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2020-07-01..2026-04-30 (1415 sessions),2020-07-01..2026-04-30 (1405 sessions)
+CYIENT,,2024-12,2025-12,liquidity rule,former F&O member; 5-minute history downloaded 3 Dec 2026 and passed the quality check; never among the 150 most liquid F&O members on a day it was a member (best rank 168 over 270 member sessions),2003-01-02-2026-12-03,2020-07-01..2026-12-03,,
+DABUR,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2020-07-01..2026-01-14 (1304 sessions),2020-07-01..2026-01-14 (1304 sessions)
+DALBHARAT,,2021-10,2026-08,added (Phase 1),"former F&O member; 5-minute history downloaded 3 Dec 2026 and passed the full quality check (completeness 0.997, 0 ratio steps, 0.0% days off)",2018-12-21-2026-12-03,2020-07-01..2026-12-03,2021-10-01..2024-09-17 (451 sessions),2021-10-01..2024-09-17 (363 sessions)
+DATAPATTNS,,2026-11,2026-11,joined after the panel,joined F&O after the research panel's last session (2026-04-30); in the live candidate list,,,,
+DEEPAKNTR,,2021-03,2025-05,added (Phase 1),"former F&O member; 5-minute history downloaded 3 Dec 2026 and passed the full quality check (completeness 0.998, 0 ratio steps, 0.0% days off)",2010-09-29-2026-12-03,2020-07-01..2026-12-03,2021-03-01..2024-11-26 (834 sessions),2021-03-01..2024-11-25 (818 sessions)
+DELHIVERY,,2024-12,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2025-08-14..2026-01-08 (90 sessions),2025-08-14..2026-01-08 (90 sessions)
+DELTACORP,,2021-10,2024-02,added (Phase 1),"former F&O member; 5-minute history downloaded 3 Dec 2026 and passed the full quality check (completeness 0.998, 0 ratio steps, 0.1% days off)",2007-11-02-2026-12-03,2020-07-01..2026-12-03,2021-10-07..2024-01-31 (571 sessions),2021-10-07..2024-01-30 (570 sessions)
+DIVISLAB,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2020-07-01..2026-04-30 (1437 sessions),2020-07-01..2026-04-30 (1437 sessions)
+DIXON,,2021-09,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2021-09-01..2026-04-30 (1146 sessions),2021-09-01..2026-04-30 (1146 sessions)
+DLF,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2020-07-01..2026-04-30 (1437 sessions),2020-07-01..2026-04-30 (1437 sessions)
+DMART,,2024-12,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2024-12-02..2026-04-30 (347 sessions),2024-12-02..2026-04-30 (347 sessions)
+DRREDDY,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2020-07-01..2026-04-30 (695 sessions),2020-07-01..2026-04-30 (673 sessions)
+EICHERMOT,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2020-07-01..2026-04-30 (1437 sessions),2020-07-01..2026-04-30 (1437 sessions)
+ENRIN,,2026-10,2026-11,joined after the panel,joined F&O after the research panel's last session (2026-04-30); in the live candidate list,,,,
+EQUITAS,,2020-07,2020-08,"added (Phase 1b, delisted)","merged into EQUITASBNK; Groww still serves its history under its own ticker: daily 2016-04-21..2020-10-28, 5-minute 2020-07-01..2020-10-28, passed the quality check; in v3 as a stock of its own",2016-04-21..2020-10-28,2020-07-01..2020-10-28,,2020-07-01..2020-08-31 (44 sessions)
+ESCORTS,,2020-07,2025-05,added (Phase 1),"former F&O member; 5-minute history downloaded 3 Dec 2026 and passed the full quality check (completeness 0.997, 0 ratio steps, 0.0% days off)",2003-01-02-2026-12-03,2020-07-01..2026-12-03,2020-07-01..2024-11-29 (1081 sessions),2020-07-01..2024-11-29 (1069 sessions)
+ETERNAL,ZOMATO,2024-12,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days); pre-rename 5-minute history (ZOMATO) joined in v3: passed the quality check,yes,2021-07-23..2026-12-02 (joined),2025-04-09..2026-04-30 (259 sessions),2024-12-02..2026-04-30 (347 sessions)
+EXIDEIND,,2020-07,2026-07,added (Phase 1),"former F&O member; 5-minute history downloaded 3 Dec 2026 and passed the full quality check (completeness 0.998, 0 ratio steps, 0.0% days off)",2005-09-12-2026-12-03,2020-07-01..2026-12-03,2020-07-01..2025-02-25 (814 sessions),2020-07-01..2025-02-25 (800 sessions)
+FEDERALBNK,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2020-07-01..2026-04-30 (1437 sessions),2020-07-01..2026-04-30 (1437 sessions)
+FORCEMOT,,2026-04,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2026-04-01..2026-04-30 (20 sessions),2026-04-01..2026-04-30 (20 sessions)
+FORTIS,,2025-06,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2025-06-13..2026-04-30 (198 sessions),2025-06-13..2026-04-30 (198 sessions)
+FSL,,2021-11,2023-03,added (Phase 1),"former F&O member; 5-minute history downloaded 3 Dec 2026 and passed the full quality check (completeness 0.998, 0 ratio steps, 0.0% days off)",2007-02-22-2026-12-03,2020-07-01..2026-12-03,2021-11-01..2022-07-06 (158 sessions),2021-11-01..2022-05-23 (137 sessions)
+GAIL,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2020-07-01..2026-04-30 (1437 sessions),2020-07-01..2026-04-30 (1437 sessions)
+GLENMARK,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2020-07-01..2026-02-19 (1006 sessions),2020-07-01..2026-02-19 (1004 sessions)
+GMRAIRPORT,GMRINFRA,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days); pre-rename 5-minute history (GMRINFRA) joined in v3: passed the quality check,yes,2020-07-01..2026-12-02 (joined),2024-12-11..2026-04-16 (127 sessions),2020-07-01..2026-04-16 (870 sessions)
+GNFC,,2022-01,2025-02,added (Phase 1),"former F&O member; 5-minute history downloaded 3 Dec 2026 and passed the full quality check (completeness 0.998, 0 ratio steps, 0.0% days off)",2003-01-02-2026-12-03,2020-07-01..2026-12-03,2022-02-17..2024-10-16 (538 sessions),2022-02-18..2024-10-15 (520 sessions)
+GODFRYPHLP,,2026-04,2026-11,liquidity rule,data present and usable; never among the 150 most liquid F&O members on a day it was a member (the panel's stated rule),2003-01-02-2026-12-03,2020-07-01-2026-12-02,,
+GODREJCP,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2020-07-01..2026-04-30 (1413 sessions),2020-07-01..2026-04-30 (1413 sessions)
+GODREJPROP,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2020-07-01..2026-04-30 (1423 sessions),2020-07-01..2026-04-30 (1423 sessions)
+GRANULES,,2021-03,2025-08,added (Phase 1),"former F&O member; 5-minute history downloaded 3 Dec 2026 and passed the full quality check (completeness 0.998, 0 ratio steps, 0.0% days off)",2005-06-20-2026-12-03,2020-07-01..2026-12-03,2021-03-01..2025-02-11 (408 sessions),2021-03-01..2025-02-11 (386 sessions)
+GRASIM,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2020-07-01..2026-04-30 (1436 sessions),2020-07-01..2026-04-30 (1436 sessions)
+GSPL,,2021-11,2022-11,liquidity rule,"former F&O member (2021-11..2022-11); Groww still serves its history under its own ticker (daily 2006-02-16..2023-01-27, 5-minute 2020-07-01..2023-01-27), which passed the quality check; never eligible while a member (not among the 150 most liquid F&O members with 260 sessions of history)",2006-02-16..2023-01-27,2020-07-01..2023-01-27,,
+GUJENERGY,GUJGASLTD,2021-03,2025-02,"added (Phase 1b, pre-rename history)","former F&O member; 5-minute history under GUJENERGY exists only from 2026-07-01, after its membership; the old ticker's bars (GUJGASLTD) were joined in v3 and the joined series passed the quality check (0 ratio steps, 0.0% days off)",2015-09-15-2026-12-03,2026-07-01..2026-12-03,,2021-03-01..2024-09-20 (720 sessions)
+GVT&D,,2026-06,2026-11,joined after the panel,joined F&O after the research panel's last session (2026-04-30); in the live candidate list,,,,
+HAL,,2021-09,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2021-09-23..2026-04-30 (1010 sessions),2021-09-24..2026-04-30 (994 sessions)
+HAVELLS,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2020-07-01..2026-02-04 (1373 sessions),2020-07-01..2026-02-04 (1373 sessions)
+HCLTECH,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2020-07-01..2026-04-30 (1437 sessions),2020-07-01..2026-04-30 (1437 sessions)
+HDFC,,2020-07,2023-07,"added (Phase 1b, delisted)","merged into HDFCBANK; Groww still serves its history under its own ticker: daily 2003-01-02..2023-07-12, 5-minute 2020-07-01..2023-07-12, passed the quality check; in v3 as a stock of its own",2003-01-02..2023-07-12,2020-07-01..2023-07-12,,2020-07-01..2023-07-12 (750 sessions)
+HDFCAMC,,2021-01,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2021-01-01..2026-04-30 (1302 sessions),2021-01-01..2026-04-30 (1282 sessions)
+HDFCBANK,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2020-07-01..2026-04-30 (1437 sessions),2020-07-01..2026-04-30 (1437 sessions)
+HDFCLIFE,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2020-07-01..2026-04-30 (1437 sessions),2020-07-01..2026-04-30 (1437 sessions)
+HEROMOTOCO,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2020-07-01..2026-04-30 (1437 sessions),2020-07-01..2026-04-30 (1437 sessions)
+HFCL,,2024-12,2025-12,added (Phase 1),"former F&O member; 5-minute history downloaded 3 Dec 2026 and passed the full quality check (completeness 0.997, 0 ratio steps, 0.0% days off)",2003-01-02-2026-12-03,2020-07-01..2026-12-03,2024-12-02..2025-06-23 (134 sessions),2024-12-02..2025-06-23 (134 sessions)
+HINDALCO,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2020-07-01..2026-04-30 (1437 sessions),2020-07-01..2026-04-30 (1437 sessions)
+HINDCOPPER,,2022-01,2025-07,added (Phase 1),"former F&O member; 5-minute history downloaded 3 Dec 2026 and passed the full quality check (completeness 0.997, 0 ratio steps, 0.0% days off)",2010-01-08-2026-12-03,2020-07-01..2026-12-03,2022-01-13..2025-07-31 (673 sessions),2022-02-08..2025-07-31 (634 sessions)
+HINDPETRO,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2020-07-01..2026-04-30 (1434 sessions),2020-07-01..2026-04-30 (1434 sessions)
+HINDUNILVR,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2020-07-01..2026-04-30 (1437 sessions),2020-07-01..2026-04-30 (1437 sessions)
+HINDZINC,,2025-04,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2025-07-02..2026-04-30 (178 sessions),2025-07-02..2026-04-30 (178 sessions)
+HONAUT,,2022-01,2023-04,liquidity rule,former F&O member; 5-minute history downloaded 3 Dec 2026 and passed the quality check; never among the 150 most liquid F&O members on a day it was a member (best rank 171 over 327 member sessions),2003-01-02-2026-12-03,2020-07-01..2026-12-03,,
+HUDCO,,2024-12,2026-04,added (Phase 1),"former F&O member; 5-minute history downloaded 3 Dec 2026 and passed the full quality check (completeness 0.998, 0 ratio steps, 0.0% days off)",2017-05-19-2026-12-03,2020-07-01..2026-12-03,2024-12-02..2025-08-05 (169 sessions),2024-12-02..2025-08-05 (169 sessions)
+HYUNDAI,,2026-04,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2026-04-09..2026-04-27 (12 sessions),2026-04-09..2026-04-27 (12 sessions)
+ICICIBANK,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2020-07-01..2026-04-30 (1437 sessions),2020-07-01..2026-04-30 (1437 sessions)
+ICICIGI,,2020-11,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2020-11-02..2026-04-01 (1299 sessions),2020-11-02..2026-04-01 (1299 sessions)
+ICICILIFE,ICICIPRULI,2020-07,2026-11,"added (Phase 1b, pre-rename history)",renamed from ICICIPRULI; 5-minute history under the new ticker only from 2026-10-23; the old ticker's bars were joined in v3 and passed the quality check. (The earlier 'liquidity rule' entry was wrong: it was eligible on 1098 sessions.),2016-09-29-2026-12-03,2020-07-01..2026-12-02 (joined),,2020-07-01..2024-11-29 (1090 sessions)
+IDEA,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2020-07-01..2026-04-30 (1436 sessions),2020-07-01..2026-04-30 (1436 sessions)
+IDFC,,2022-01,2024-10,"added (Phase 1b, delisted)","merged into IDFCFIRSTB; Groww still serves its history under its own ticker: daily 2005-08-12..2024-10-09, 5-minute 2020-07-01..2024-10-09, passed the quality check; in v3 as a stock of its own",2005-08-12..2024-10-09,2020-07-01..2024-10-09,,2022-01-07..2024-06-10 (493 sessions)
+IDFCFIRSTB,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2020-07-01..2026-04-30 (1437 sessions),2020-07-01..2026-04-30 (1437 sessions)
+IEX,,2021-09,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2021-09-17..2026-02-16 (866 sessions),2021-09-17..2026-02-16 (866 sessions)
+IGL,,2020-07,2025-11,added (Phase 1),"former F&O member; 5-minute history downloaded 3 Dec 2026 and passed the full quality check (completeness 0.998, 1 ratio steps, 0.0% days off)",2003-12-26-2026-12-03,2020-07-01..2026-12-03,2020-07-01..2025-02-12 (559 sessions),2020-07-01..2025-02-12 (508 sessions)
+IIFL,,2025-03,2026-01,liquidity rule,former F&O member; 5-minute history downloaded 3 Dec 2026 and passed the quality check; never among the 150 most liquid F&O members on a day it was a member (best rank 176 over 227 member sessions),2005-05-17-2026-12-03,2020-07-01..2026-12-03,,
+INDHOTEL,,2021-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2021-07-01..2026-04-30 (1172 sessions),2021-07-01..2026-04-30 (1157 sessions)
+INDIACEM,,2021-10,2024-08,added (Phase 1),"former F&O member; 5-minute history downloaded 3 Dec 2026 and passed the full quality check (completeness 0.997, 0 ratio steps, 0.1% days off)",2003-01-02-2026-12-03,2020-07-01..2026-12-03,2021-11-12..2024-08-30 (536 sessions),2021-11-30..2024-08-30 (512 sessions)
+INDIAMART,,2021-09,2025-02,added (Phase 1),"former F&O member; 5-minute history downloaded 3 Dec 2026 and passed the full quality check (completeness 0.997, 1 ratio steps, 0.0% days off)",2019-07-04-2026-12-03,2020-07-01..2026-12-03,2021-10-25..2024-11-29 (117 sessions),2021-10-26..2024-11-29 (97 sessions)
+INDIANB,,2024-12,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2025-02-10..2026-04-30 (184 sessions),2025-02-10..2026-04-30 (184 sessions)
+INDIGO,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2020-07-01..2026-04-30 (1436 sessions),2020-07-01..2026-04-30 (1436 sessions)
+INDUSINDBK,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2020-07-01..2026-04-30 (1436 sessions),2020-07-01..2026-04-30 (1436 sessions)
+INDUSTOWER,INFRATEL,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days); pre-rename 5-minute history (INFRATEL) joined in v3: passed the quality check,yes,2020-07-01..2026-12-02 (joined),2020-12-18..2026-04-30 (1245 sessions),2020-07-01..2026-04-30 (1350 sessions)
+INFY,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2020-07-01..2026-04-30 (1436 sessions),2020-07-01..2026-04-30 (1436 sessions)
+INOXWIND,,2025-04,2026-11,excluded: data-quality check,data_quality: daily unusable — daily and intraday prices disagree (see data_quality.reason); kept out until reviewed,2015-04-09-2026-12-03,2020-07-01-2026-12-02,,
+INTELLECT,,2022-02,2023-07,added (Phase 1),"former F&O member; 5-minute history downloaded 3 Dec 2026 and passed the full quality check (completeness 0.996, 0 ratio steps, 0.0% days off)",2014-12-18-2026-12-03,2020-07-01..2026-12-03,2022-05-12..2022-06-30 (36 sessions),2022-05-19..2022-06-23 (26 sessions)
+IOC,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2020-07-01..2026-04-30 (1436 sessions),2020-07-01..2026-04-30 (1436 sessions)
+IPCALAB,,2021-09,2025-02,liquidity rule,former F&O member; 5-minute history downloaded 3 Dec 2026 and passed the quality check; never among the 150 most liquid F&O members on a day it was a member (best rank 152 over 870 member sessions),2003-01-02-2026-12-03,2020-07-01..2026-12-03,,
+IRB,,2024-12,2025-08,liquidity rule,former F&O member; 5-minute history downloaded 3 Dec 2026 and passed the quality check; never among the 150 most liquid F&O members on a day it was a member (best rank 153 over 186 member sessions),2008-02-25-2026-12-03,2020-07-01..2026-12-03,,
+IRCTC,,2021-03,2026-02,added (Phase 1),"former F&O member; 5-minute history downloaded 3 Dec 2026 and passed the full quality check (completeness 0.998, 1 ratio steps, 0.1% days off)",2019-10-14-2026-12-03,2020-07-01..2026-12-03,2021-03-01..2025-02-21 (967 sessions),2021-03-01..2025-02-21 (965 sessions)
+IREDA,,2025-03,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2025-03-03..2026-04-01 (157 sessions),2025-03-03..2026-04-01 (157 sessions)
+IRFC,,2024-12,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2024-12-02..2026-04-30 (288 sessions),2024-12-02..2026-04-30 (288 sessions)
+ITC,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2020-07-01..2026-04-30 (1436 sessions),2020-07-01..2026-04-30 (1436 sessions)
+JINDALSTEL,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2020-07-01..2026-04-30 (1437 sessions),2020-07-01..2026-04-30 (1437 sessions)
+JIOFIN,,2024-12,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2024-12-02..2026-04-30 (347 sessions),2024-12-02..2026-04-30 (347 sessions)
+JKCEMENT,,2021-10,2025-03,added (Phase 1),"former F&O member; 5-minute history downloaded 3 Dec 2026 and passed the full quality check (completeness 0.997, 0 ratio steps, 0.0% days off)",2006-03-14-2026-12-03,2020-07-01..2026-12-03,2022-05-27..2024-06-24 (11 sessions),2024-06-10..2024-06-24 (9 sessions)
+JSL,,2024-12,2025-08,liquidity rule,former F&O member; 5-minute history downloaded 3 Dec 2026 and passed the quality check; never among the 150 most liquid F&O members on a day it was a member (best rank 194 over 186 member sessions),2003-11-17-2026-12-03,2020-07-01..2026-12-03,,
+JSWENERGY,,2024-12,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2024-12-02..2026-04-30 (311 sessions),2024-12-02..2026-04-30 (311 sessions)
+JSWSTEEL,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2020-07-01..2026-04-30 (1437 sessions),2020-07-01..2026-04-30 (1437 sessions)
+JUBLFOOD,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2020-07-01..2026-02-16 (1060 sessions),2020-07-01..2026-02-16 (1031 sessions)
+JUSTDIAL,,2020-07,2020-07,added (Phase 1),"former F&O member; 5-minute history downloaded 3 Dec 2026 and passed the full quality check (completeness 0.997, 0 ratio steps, 0.0% days off)",2013-06-05-2026-12-03,2020-07-01..2026-12-03,2020-07-01..2020-07-31 (23 sessions),2020-07-01..2020-07-31 (23 sessions)
+KALYANKJIL,,2024-12,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2024-12-02..2026-04-30 (347 sessions),2024-12-02..2026-04-30 (347 sessions)
+KARURVYSYA,,2026-11,2026-11,joined after the panel,joined F&O after the research panel's last session (2026-04-30); in the live candidate list,,,,
+KAYNES,,2025-06,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2025-06-02..2026-04-30 (225 sessions),2025-06-02..2026-04-30 (225 sessions)
+KEI,,2024-12,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2024-12-02..2026-04-30 (237 sessions),2024-12-02..2026-04-30 (237 sessions)
+KFINTECH,,2025-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2025-07-01..2026-01-22 (66 sessions),2025-07-01..2026-01-22 (66 sessions)
+KOTAKBANK,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2020-07-01..2026-04-30 (1437 sessions),2020-07-01..2026-04-30 (1437 sessions)
+KPITTECH,,2024-12,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2024-12-02..2026-04-30 (186 sessions),2024-12-02..2026-04-30 (186 sessions)
+LALPATHLAB,,2021-01,2025-02,added (Phase 1),"former F&O member; 5-minute history downloaded 3 Dec 2026 and passed the full quality check (completeness 0.998, 1 ratio steps, 0.0% days off)",2015-12-23-2026-12-03,2020-07-01..2026-12-03,2021-01-01..2023-12-26 (603 sessions),2021-01-01..2023-12-26 (560 sessions)
+LAURUSLABS,,2021-11,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2021-11-01..2026-04-30 (970 sessions),2021-11-01..2026-04-30 (957 sessions)
+LICHSGFIN,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2020-07-01..2024-12-06 (1095 sessions),2020-07-01..2024-12-06 (1095 sessions)
+LICI,,2024-12,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2024-12-09..2026-01-23 (94 sessions),2024-12-09..2026-01-23 (94 sessions)
+LODHA,,2024-12,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2024-12-02..2026-04-30 (347 sessions),2024-12-02..2026-04-30 (347 sessions)
+LT,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2020-07-01..2026-04-30 (1437 sessions),2020-07-01..2026-04-30 (1437 sessions)
+LTF,L&TFH,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days); pre-rename 5-minute history (L&TFH) joined in v3: passed the quality check,yes,2020-07-01..2026-12-02 (joined),2024-04-23..2026-04-30 (360 sessions),2020-07-01..2026-04-30 (1200 sessions)
+LTM,LTI;LTIM,2021-03,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days); pre-rename 5-minute history (LTI+LTIM) joined in v3: passed the quality check,yes,2020-07-01..2026-12-02 (joined),2026-02-27..2026-04-30 (40 sessions),2021-03-01..2026-04-30 (1270 sessions)
+LTTS,,2021-03,2025-03,added (Phase 1),"former F&O member; 5-minute history downloaded 3 Dec 2026 and passed the full quality check (completeness 0.998, 0 ratio steps, 0.0% days off)",2016-09-23-2026-12-03,2020-07-01..2026-12-03,2021-03-01..2024-11-29 (872 sessions),2021-03-01..2024-11-14 (859 sessions)
+LUPIN,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2020-07-01..2026-04-30 (1437 sessions),2020-07-01..2026-04-30 (1437 sessions)
+M&M,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2020-07-01..2026-04-30 (1437 sessions),2020-07-01..2026-04-30 (1437 sessions)
+M&MFIN,,2020-07,2025-07,added (Phase 1),"former F&O member; 5-minute history downloaded 3 Dec 2026 and passed the full quality check (completeness 0.998, 1 ratio steps, 0.0% days off)",2006-03-17-2026-12-03,2020-07-01..2026-12-03,2020-07-01..2024-11-29 (1079 sessions),2020-07-01..2024-11-29 (1076 sessions)
+MAHABANK,,2026-09,2026-11,joined after the panel,joined F&O after the research panel's last session (2026-04-30); in the live candidate list,,,,
+MANAPPURAM,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2020-07-01..2026-04-30 (1324 sessions),2020-07-01..2026-04-30 (1324 sessions)
+MANKIND,,2025-06,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2025-08-13..2026-01-01 (53 sessions),2025-08-13..2026-01-01 (53 sessions)
+MARICO,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2020-07-01..2026-04-30 (1437 sessions),2020-07-01..2026-04-30 (1436 sessions)
+MARUTI,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2020-07-01..2026-04-30 (1437 sessions),2020-07-01..2026-04-30 (1437 sessions)
+MAXHEALTH,,2024-12,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2024-12-02..2026-04-30 (347 sessions),2024-12-02..2026-04-30 (347 sessions)
+MAZDOCK,,2025-06,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2025-06-02..2026-04-30 (225 sessions),2025-06-02..2026-04-30 (225 sessions)
+MCX,,2021-09,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2021-09-01..2026-04-30 (973 sessions),2021-09-01..2026-04-30 (929 sessions)
+METROPOLIS,,2021-07,2025-02,added (Phase 1),"former F&O member; 5-minute history downloaded 3 Dec 2026 and passed the full quality check (completeness 0.996, 1 ratio steps, 0.0% days off)",2019-04-15-2026-12-03,2020-07-01..2026-12-03,2021-07-19..2022-09-19 (286 sessions),2021-07-30..2022-09-15 (269 sessions)
+MFSL,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2020-07-01..2026-04-30 (1012 sessions),2020-07-01..2026-04-30 (950 sessions)
+MGL,,2020-07,2025-07,added (Phase 1),"former F&O member; 5-minute history downloaded 3 Dec 2026 and passed the full quality check (completeness 0.997, 0 ratio steps, 0.0% days off)",2016-07-01-2026-12-03,2020-07-01..2026-12-03,2020-07-01..2025-01-23 (483 sessions),2020-07-01..2025-01-23 (434 sessions)
+MINDTREE,,2020-07,2022-11,"added (Phase 1b, delisted)","merged into LTIM; Groww still serves its history under its own ticker: daily 2007-03-07..2022-11-22, 5-minute 2020-07-01..2022-11-22, passed the quality check; in v3 as a stock of its own",2007-03-07..2022-11-22,2020-07-01..2022-11-22,,2020-07-01..2022-11-22 (592 sessions)
+MOTHERSON,MOTHERSUMI,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days); pre-rename 5-minute history (MOTHERSUMI) joined in v3: passed the quality check,yes,2020-07-01..2026-12-02 (joined),2022-06-09..2026-04-30 (956 sessions),2020-07-01..2026-04-30 (1436 sessions)
+MOTILALOFS,,2026-04,2026-11,liquidity rule,data present and usable; never among the 150 most liquid F&O members on a day it was a member (the panel's stated rule),2007-09-11-2026-12-03,2020-07-01-2026-12-02,,
+MPHASIS,,2021-03,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2021-03-01..2026-04-30 (1268 sessions),2021-03-01..2026-04-30 (1268 sessions)
+MRF,,2020-07,2025-05,added (Phase 1),"former F&O member; 5-minute history downloaded 3 Dec 2026 and passed the full quality check (completeness 0.997, 0 ratio steps, 0.0% days off)",2003-01-02-2026-12-03,2020-07-01..2026-12-03,2020-07-01..2024-11-29 (1050 sessions),2020-07-01..2024-11-29 (1029 sessions)
+MUTHOOTFIN,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2020-07-01..2026-04-30 (1289 sessions),2020-07-01..2026-04-30 (1267 sessions)
+NAM-INDIA,,2021-03,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2021-03-01..2021-11-02 (148 sessions),2021-03-01..2021-11-01 (109 sessions)
+NATIONALUM,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2020-07-01..2026-04-30 (1437 sessions),2020-07-01..2026-04-30 (1437 sessions)
+NAUKRI,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2020-07-01..2026-04-30 (525 sessions),2020-07-01..2026-04-30 (511 sessions)
+NAVINFLUOR,,2021-03,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2021-03-01..2024-09-02 (781 sessions),2021-03-12..2024-08-29 (747 sessions)
+NBCC,,2022-01,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2025-02-24..2026-03-25 (174 sessions),2025-02-24..2026-03-25 (174 sessions)
+NCC,,2020-07,2025-12,added (Phase 1),"former F&O member; 5-minute history downloaded 3 Dec 2026 and passed the full quality check (completeness 0.998, 0 ratio steps, 0.0% days off)",2003-10-14-2026-12-03,2020-07-01..2026-12-03,2020-07-01..2025-05-30 (92 sessions),2020-07-01..2025-05-30 (92 sessions)
+NESTLEIND,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2020-07-01..2026-04-30 (720 sessions),2020-07-01..2026-04-30 (705 sessions)
+NHPC,,2024-12,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2024-12-02..2025-11-12 (169 sessions),2024-12-02..2025-11-12 (169 sessions)
+NMDC,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2020-07-01..2026-04-30 (1037 sessions),2020-07-01..2026-04-30 (963 sessions)
+NTPC,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2020-07-01..2026-04-30 (1437 sessions),2020-07-01..2026-04-30 (1437 sessions)
+NUVAMA,,2025-08,2026-07,liquidity rule,former F&O member; 5-minute history downloaded 3 Dec 2026 and passed the quality check; never among the 150 most liquid F&O members on a day it was a member (best rank 160 over 183 member sessions),2023-09-26-2026-12-03,2023-09-26..2026-12-03,,
+NYKAA,,2024-12,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2024-12-02..2026-04-08 (288 sessions),2024-12-02..2026-04-08 (288 sessions)
+OBEROIRLTY,,2021-10,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2021-10-06..2025-04-23 (868 sessions),2021-10-06..2025-04-23 (848 sessions)
+OFSS,,2021-09,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2021-09-01..2025-12-31 (478 sessions),2021-09-01..2025-12-31 (472 sessions)
+OIL,,2024-12,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2024-12-02..2026-04-30 (172 sessions),2024-12-02..2026-04-30 (172 sessions)
+ONGC,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2020-07-01..2026-04-30 (1437 sessions),2020-07-01..2026-04-30 (1437 sessions)
+PAGEIND,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2020-07-01..2026-01-06 (1176 sessions),2020-07-01..2026-01-06 (1169 sessions)
+PATANJALI,,2025-03,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2025-03-03..2026-03-13 (149 sessions),2025-03-03..2026-03-13 (149 sessions)
+PAYTM,,2024-12,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2024-12-02..2026-04-30 (347 sessions),2024-12-02..2026-04-30 (347 sessions)
+PEL,,2020-07,2025-07,unavailable: no 5-minute history while eligible,"merged into PIRAMALFIN (Piramal Finance). Groww serves its daily history (2003-01-02..2025-09-22) but 5-minute bars only from 2025-01-01, after its last eligible session (2024-12-31): 1,107 eligible member-sessions (2020-07-01..2024-12-31) have no intraday data. Probed 3 Dec 2026.",2003-01-02..2025-09-22,2025-01-01..2025-09-22,,
+PERSISTENT,,2021-10,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2021-12-20..2026-04-30 (1073 sessions),2021-12-22..2026-04-30 (1071 sessions)
+PETRONET,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2020-07-01..2024-11-29 (810 sessions),2020-07-01..2024-11-29 (794 sessions)
+PFC,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2020-07-01..2026-04-30 (1243 sessions),2020-07-01..2026-04-30 (1200 sessions)
+PFIZER,,2021-03,2022-04,added (Phase 1),"former F&O member; 5-minute history downloaded 3 Dec 2026 and passed the full quality check (completeness 0.991, 0 ratio steps, 0.1% days off)",2003-01-02-2026-12-03,2020-07-01..2026-12-03,2021-03-01..2021-07-30 (103 sessions),2021-03-01..2021-07-23 (54 sessions)
+PGEL,,2025-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2025-07-01..2026-04-30 (200 sessions),2025-07-01..2026-04-30 (200 sessions)
+PHOENIXLTD,,2025-02,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2025-02-03..2025-09-26 (73 sessions),2025-02-03..2025-09-26 (73 sessions)
+PIDILITIND,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2020-07-01..2025-03-28 (1100 sessions),2020-07-01..2025-03-28 (1100 sessions)
+PIIND,,2021-03,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2021-03-01..2025-04-02 (982 sessions),2021-03-01..2025-04-02 (982 sessions)
+PNB,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2020-07-01..2026-04-30 (1437 sessions),2020-07-01..2026-04-30 (1437 sessions)
+PNBHOUSING,,2025-04,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2025-05-30..2025-12-04 (71 sessions),2025-05-30..2025-12-04 (71 sessions)
+POLICYBZR,,2024-12,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2024-12-02..2026-04-30 (347 sessions),2024-12-02..2026-04-30 (347 sessions)
+POLYCAB,,2021-09,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2021-09-01..2026-04-30 (1146 sessions),2021-09-01..2026-04-30 (1146 sessions)
+POONAWALLA,,2024-12,2025-08,liquidity rule,former F&O member; 5-minute history downloaded 3 Dec 2026 and passed the quality check; never among the 150 most liquid F&O members on a day it was a member (best rank 186 over 186 member sessions),2004-04-27-2026-12-03,2021-08-05..2026-12-03,,
+POWERGRID,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2020-07-01..2026-04-30 (1437 sessions),2020-07-01..2026-04-30 (1437 sessions)
+POWERINDIA,,2025-10,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2025-10-01..2026-04-30 (140 sessions),2025-10-01..2026-04-30 (140 sessions)
+PPLPHARMA,,2025-06,2026-04,liquidity rule,former F&O member; 5-minute history downloaded 3 Dec 2026 and passed the quality check; never among the 150 most liquid F&O members on a day it was a member (best rank 164 over 227 member sessions),2022-10-19-2026-12-03,2022-10-19..2026-12-03,,
+PREMIERENE,,2026-01,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2026-01-08..2026-04-30 (73 sessions),2026-01-08..2026-04-30 (73 sessions)
+PRESTIGE,,2024-12,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2024-12-02..2026-03-23 (205 sessions),2024-12-02..2026-03-23 (205 sessions)
+PVRINOX,PVR,2020-07,2025-02,added (Phase 1),"former F&O member; 5-minute history downloaded 3 Dec 2026 and passed the full quality check (completeness 0.996, 0 ratio steps, 0.0% days off)",2006-01-04-2026-12-03,2023-05-12..2026-12-03,2023-05-12..2024-07-18 (292 sessions),2020-07-01..2024-07-16 (996 sessions)
+RADICO,,2026-06,2026-11,joined after the panel,joined F&O after the research panel's last session (2026-04-30); in the live candidate list,,,,
+RAIN,,2022-01,2023-06,added (Phase 1),"former F&O member; 5-minute history downloaded 3 Dec 2026 and passed the full quality check (completeness 0.997, 0 ratio steps, 0.0% days off)",2008-03-03-2026-12-03,2020-07-01..2026-12-03,2022-02-23..2022-10-07 (40 sessions),2022-02-23..2022-10-04 (32 sessions)
+RAMCOCEM,,2020-07,2025-05,added (Phase 1),"former F&O member; 5-minute history downloaded 3 Dec 2026 and passed the full quality check (completeness 0.997, 0 ratio steps, 0.0% days off)",2003-01-02-2026-12-03,2020-07-01..2026-12-03,2020-07-01..2024-08-27 (305 sessions),2020-07-01..2024-08-27 (296 sessions)
+RBLBANK,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2020-07-01..2026-04-30 (1437 sessions),2020-07-01..2026-04-30 (1437 sessions)
+RECLTD,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2020-07-01..2026-04-30 (1211 sessions),2020-07-01..2026-04-30 (1194 sessions)
+RELIANCE,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2020-07-01..2026-04-30 (1436 sessions),2020-07-01..2026-04-30 (1436 sessions)
+RVNL,,2025-06,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2025-06-02..2026-04-30 (225 sessions),2025-06-02..2026-04-30 (225 sessions)
+SAGILITY,,2026-09,2026-11,joined after the panel,joined F&O after the research panel's last session (2026-04-30); in the live candidate list,,,,
+SAIL,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2020-07-01..2026-04-30 (1437 sessions),2020-07-01..2026-04-30 (1437 sessions)
+SAMMAANCAP,IBULHSGFIN,2020-07,2026-06,added (Phase 1),"former F&O member; 5-minute history downloaded 3 Dec 2026 and passed the full quality check (completeness 0.997, 0 ratio steps, 0.0% days off)",2013-07-23-2026-12-03,2024-07-26..2026-12-03,2025-09-05..2026-04-30 (135 sessions),2020-07-01..2026-04-30 (1000 sessions)
+SBICARD,,2021-11,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2021-11-01..2025-05-23 (804 sessions),2021-11-01..2025-05-23 (801 sessions)
+SBILIFE,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2020-07-01..2026-04-30 (1437 sessions),2020-07-01..2026-04-30 (1437 sessions)
+SBIN,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2020-07-01..2026-04-30 (1437 sessions),2020-07-01..2026-04-30 (1437 sessions)
+SHREECEM,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2020-07-01..2024-11-29 (1042 sessions),2020-07-01..2024-11-29 (1033 sessions)
+SHRIRAMFIN,SRTRANSFIN,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days); pre-rename 5-minute history (SRTRANSFIN) joined in v3: passed the quality check,yes,2020-07-01..2026-12-02 (joined),2024-03-28..2026-04-30 (384 sessions),2020-07-01..2026-04-30 (643 sessions)
+SIEMENS,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2020-07-01..2026-02-18 (1354 sessions),2020-07-01..2026-02-18 (1350 sessions)
+SJVN,,2024-12,2025-08,liquidity rule,former F&O member; 5-minute history downloaded 3 Dec 2026 and passed the quality check; never among the 150 most liquid F&O members on a day it was a member (best rank 167 over 186 member sessions),2010-05-20-2026-12-03,2020-07-01..2026-12-03,,
+SOLARINDS,,2025-02,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2025-04-25..2026-04-30 (250 sessions),2025-04-25..2026-04-30 (250 sessions)
+SONACOMS,,2024-12,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2024-12-02..2025-12-03 (153 sessions),2024-12-02..2025-12-03 (153 sessions)
+SRF,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2020-07-01..2026-04-24 (1260 sessions),2020-07-01..2026-04-24 (1229 sessions)
+STAR,,2021-08,2022-06,added (Phase 1),"former F&O member; 5-minute history downloaded 3 Dec 2026 and passed the full quality check (completeness 0.997, 0 ratio steps, 0.0% days off)",2003-08-19-2026-12-03,2020-07-01..2026-12-03,2021-08-02..2021-08-31 (21 sessions),2021-08-02..2021-08-31 (21 sessions)
+SUNPHARMA,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2020-07-01..2026-04-30 (1437 sessions),2020-07-01..2026-04-30 (1437 sessions)
+SUNTV,,2020-07,2025-02,added (Phase 1),"former F&O member; 5-minute history downloaded 3 Dec 2026 and passed the full quality check (completeness 0.997, 0 ratio steps, 0.0% days off)",2006-04-24-2026-12-03,2020-07-01..2026-12-03,2020-07-01..2024-09-11 (640 sessions),2020-07-01..2024-09-10 (593 sessions)
+SUPREMEIND,,2024-12,2026-11,liquidity rule,data present and usable; never among the 150 most liquid F&O members on a day it was a member (the panel's stated rule),2003-01-02-2026-12-03,2020-07-01-2026-12-02,,
+SUZLON,,2025-08,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2025-08-01..2026-04-30 (181 sessions),2025-08-01..2026-04-30 (181 sessions)
+SWIGGY,,2026-01,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2026-01-01..2026-04-30 (80 sessions),2026-01-01..2026-04-30 (80 sessions)
+SYNGENE,,2021-09,2026-03,added (Phase 1),"former F&O member; 5-minute history downloaded 3 Dec 2026 and passed the full quality check (completeness 0.998, 0 ratio steps, 0.0% days off)",2015-08-11-2026-12-03,2020-07-01..2026-12-03,2023-10-04..2024-10-01 (90 sessions),2023-10-25..2024-09-30 (66 sessions)
+SYRMA,,2026-11,2026-11,joined after the panel,joined F&O after the research panel's last session (2026-04-30); in the live candidate list,,,,
+TATACHEM,,2020-07,2025-09,added (Phase 1),"former F&O member; 5-minute history downloaded 3 Dec 2026 and passed the full quality check (completeness 0.998, 0 ratio steps, 0.0% days off)",2003-01-02-2026-12-03,2020-07-01..2026-12-03,2020-07-01..2024-12-26 (1102 sessions),2020-07-01..2024-12-26 (1101 sessions)
+TATACOMM,,2022-01,2025-07,added (Phase 1),"former F&O member; 5-minute history downloaded 3 Dec 2026 and passed the full quality check (completeness 0.997, 0 ratio steps, 0.0% days off)",2003-01-02-2026-12-03,2020-07-01..2026-12-03,2022-01-07..2024-11-29 (611 sessions),2022-01-07..2024-11-29 (604 sessions)
+TATACONSUM,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2020-07-01..2026-04-30 (1386 sessions),2020-07-01..2026-04-30 (1386 sessions)
+TATAELXSI,,2024-12,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2024-12-02..2026-04-15 (150 sessions),2024-12-02..2026-04-15 (150 sessions)
+TATAPOWER,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2020-07-01..2026-04-30 (1437 sessions),2020-07-01..2026-04-30 (1437 sessions)
+TATASTEEL,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2020-07-01..2026-04-30 (1437 sessions),2020-07-01..2026-04-30 (1437 sessions)
+TATATECH,,2025-03,2026-04,added (Phase 1),"former F&O member; 5-minute history downloaded 3 Dec 2026 and passed the full quality check (completeness 0.995, 0 ratio steps, 0.0% days off)",2023-11-30-2026-12-03,2023-11-30..2026-12-03,2025-05-07..2025-08-05 (64 sessions),2025-05-07..2025-08-05 (64 sessions)
+TCS,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2020-07-01..2026-04-30 (1437 sessions),2020-07-01..2026-04-30 (1437 sessions)
+TECHM,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2020-07-01..2026-04-30 (1437 sessions),2020-07-01..2026-04-30 (1437 sessions)
+TIINDIA,,2024-12,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2024-12-06..2026-03-19 (47 sessions),2024-12-06..2026-03-19 (46 sessions)
+TITAGARH,,2025-03,2025-12,added (Phase 1),"former F&O member; 5-minute history downloaded 3 Dec 2026 and passed the full quality check (completeness 0.996, 0 ratio steps, 0.0% days off)",2008-04-21-2026-12-03,2023-06-19..2026-12-03,2025-03-03..2025-09-29 (139 sessions),2025-03-03..2025-09-29 (139 sessions)
+TITAN,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2020-07-01..2026-04-30 (1437 sessions),2020-07-01..2026-04-30 (1437 sessions)
+TMPV,TATAMOTORS,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days); pre-rename 5-minute history (TATAMOTORS) joined in v3: passed the quality check,yes,2020-07-01..2026-12-02 (joined),2025-10-24..2026-04-30 (126 sessions),2020-07-01..2026-04-30 (1437 sessions)
+TORNTPHARM,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2020-07-01..2026-04-30 (632 sessions),2020-07-01..2026-04-30 (585 sessions)
+TORNTPOWER,,2020-07,2026-04,added (Phase 1),"former F&O member; 5-minute history downloaded 3 Dec 2026 and passed the full quality check (completeness 0.998, 0 ratio steps, 0.0% days off)",2006-11-28-2026-12-03,2020-07-01..2026-12-03,2020-07-01..2022-01-24 (347 sessions),2020-07-01..2021-12-20 (319 sessions)
+TRENT,,2021-03,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2021-03-01..2026-04-30 (1270 sessions),2021-03-01..2026-04-30 (1270 sessions)
+TVSMOTOR,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2020-07-01..2026-04-30 (1437 sessions),2020-07-01..2026-04-30 (1437 sessions)
+UBL,,2020-07,2025-02,added (Phase 1),"former F&O member; 5-minute history downloaded 3 Dec 2026 and passed the full quality check (completeness 0.997, 0 ratio steps, 0.0% days off)",2008-07-28-2026-12-03,2020-07-01..2026-12-03,2020-07-01..2022-09-12 (432 sessions),2020-07-01..2022-09-09 (409 sessions)
+UJJIVAN,,2020-07,2020-08,"added (Phase 1b, delisted)","merged into UJJIVANSFB; Groww still serves its history under its own ticker: daily 2016-05-10..2020-10-28, 5-minute 2020-07-01..2020-10-28, passed the quality check; in v3 as a stock of its own",2016-05-10..2020-10-28,2020-07-01..2020-10-28,,2020-07-01..2020-08-31 (44 sessions)
+UJJIVANSFB,,2026-10,2026-11,joined after the panel,joined F&O after the research panel's last session (2026-04-30); in the live candidate list,,,,
+ULTRACEMCO,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2020-07-01..2026-04-30 (1437 sessions),2020-07-01..2026-04-30 (1437 sessions)
+UNIONBANK,,2024-12,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2024-12-02..2026-04-30 (347 sessions),2024-12-02..2026-04-30 (347 sessions)
+UNITDSPR,MCDOWELL-N,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days); pre-rename 5-minute history (MCDOWELL-N) joined in v3: passed the quality check,yes,2020-07-01..2026-12-02 (joined),2024-06-07..2026-03-30 (354 sessions),2020-07-01..2026-03-30 (1325 sessions)
+UNOMINDA,,2025-06,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2025-10-15..2025-12-31 (51 sessions),2025-10-15..2025-12-31 (51 sessions)
+UPL,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2020-07-01..2026-04-30 (1409 sessions),2020-07-01..2026-04-30 (1409 sessions)
+VBL,,2024-12,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2024-12-02..2026-04-30 (347 sessions),2024-12-02..2026-04-30 (347 sessions)
+VEDL,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2020-07-01..2026-04-30 (1437 sessions),2020-07-01..2026-04-30 (1437 sessions)
+VMM,,2026-04,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2026-04-02..2026-04-30 (19 sessions),2026-04-02..2026-04-30 (19 sessions)
+VOLTAS,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2020-07-01..2026-04-30 (1395 sessions),2020-07-01..2026-04-30 (1395 sessions)
+WAAREEENER,,2026-01,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2026-01-01..2026-04-30 (80 sessions),2026-01-01..2026-04-30 (80 sessions)
+WHIRLPOOL,,2021-11,2023-05,liquidity rule,former F&O member; 5-minute history downloaded 3 Dec 2026 and passed the quality check; never among the 150 most liquid F&O members on a day it was a member (best rank 156 over 392 member sessions),2010-01-08-2026-12-03,2020-07-01..2026-12-03,,
+WIPRO,,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2020-07-01..2026-04-30 (1437 sessions),2020-07-01..2026-04-30 (1437 sessions)
+YESBANK,,2024-12,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days),yes,yes,2024-12-02..2026-04-30 (347 sessions),2024-12-02..2026-04-30 (347 sessions)
+ZEEL,,2020-07,2024-06,added (Phase 1),"former F&O member; 5-minute history downloaded 3 Dec 2026 and passed the full quality check (completeness 0.998, 0 ratio steps, 0.0% days off)",2007-02-28-2026-12-03,2020-07-01..2026-12-03,2020-07-01..2024-06-28 (986 sessions),2020-07-01..2024-06-28 (986 sessions)
+ZYDUSLIFE,CADILAHC,2020-07,2026-11,included,in the research panel (top-150 liquid F&O members on its eligible days); pre-rename 5-minute history (CADILAHC) joined in v3: passed the quality check,yes,2020-07-01..2026-12-02 (joined),2022-03-07..2025-05-30 (560 sessions),2020-07-01..2025-05-30 (947 sessions)

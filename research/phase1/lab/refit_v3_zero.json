@@ -1,0 +1,41 @@
+{
+ "unperturbed_v3_retrained": {
+  "net_rs": 2543877,
+  "per_month_pct": 9.78,
+  "max_dd_pct": 10.6,
+  "worst_day_rs": -65499,
+  "worst_month_rs": -107178,
+  "positive_months_pct": 82.7,
+  "day_profit_factor": 1.83,
+  "trade_days": 997,
+  "by_year_rs": {
+   "2022": 738038,
+   "2023": 243985,
+   "2024": 696396,
+   "2025": 750881,
+   "2026": 114574
+  }
+ },
+ "refits": [
+  {
+   "seed": 0,
+   "pick_changed_days": 0,
+   "of_days": 1063,
+   "net_rs": 2543877,
+   "per_month_pct": 9.78,
+   "max_dd_pct": 10.6,
+   "worst_day_rs": -65499,
+   "worst_month_rs": -107178,
+   "positive_months_pct": 82.7,
+   "day_profit_factor": 1.83,
+   "trade_days": 997,
+   "by_year_rs": {
+    "2022": 738038,
+    "2023": 243985,
+    "2024": 696396,
+    "2025": 750881,
+    "2026": 114574
+   }
+  }
+ ]
+}

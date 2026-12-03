@@ -1,0 +1,110 @@
+{
+ "TATAMOTORS": {
+  "new": "TMPV",
+  "bars": 98552,
+  "from": "2020-07-01",
+  "to": "2025-10-23"
+ },
+ "LTI": {
+  "new": "LTM",
+  "bars": 45103,
+  "from": "2020-07-01",
+  "to": "2022-12-02"
+ },
+ "LTIM": {
+  "new": "LTM",
+  "bars": 59905,
+  "from": "2022-12-05",
+  "to": "2026-02-26"
+ },
+ "ICICIPRULI": {
+  "new": "ICICILIFE",
+  "bars": 116877,
+  "from": "2020-07-01",
+  "to": "2026-10-22"
+ },
+ "MCDOWELL-N": {
+  "new": "UNITDSPR",
+  "bars": 72971,
+  "from": "2020-07-01",
+  "to": "2024-06-06"
+ },
+ "L&TFH": {
+  "new": "LTF",
+  "bars": 70626,
+  "from": "2020-07-01",
+  "to": "2024-04-22"
+ },
+ "IBULHSGFIN": {
+  "new": "SAMMAANCAP",
+  "bars": 75445,
+  "from": "2020-07-01",
+  "to": "2024-07-25"
+ },
+ "GMRINFRA": {
+  "new": "GMRAIRPORT",
+  "bars": 82414,
+  "from": "2020-07-01",
+  "to": "2024-12-10"
+ },
+ "GUJGASLTD": {
+  "new": "GUJENERGY",
+  "bars": 110999,
+  "from": "2020-07-01",
+  "to": "2026-06-30"
+ },
+ "PVR": {
+  "new": "PVRINOX",
+  "bars": 53128,
+  "from": "2020-07-01",
+  "to": "2023-05-11"
+ },
+ "MOTHERSUMI": {
+  "new": "MOTHERSON",
+  "bars": 36097,
+  "from": "2020-07-01",
+  "to": "2022-06-08"
+ },
+ "CADILAHC": {
+  "new": "ZYDUSLIFE",
+  "bars": 31305,
+  "from": "2020-07-01",
+  "to": "2022-03-04"
+ },
+ "AMARAJABAT": {
+  "new": "ARE&M",
+  "bars": 61676,
+  "from": "2020-07-01",
+  "to": "2023-10-26"
+ },
+ "SRTRANSFIN": {
+  "new": "SHRIRAMFIN",
+  "bars": 45925,
+  "from": "2020-07-01",
+  "to": "2022-12-19"
+ },
+ "INFRATEL": {
+  "new": "INDUSTOWER",
+  "bars": 8925,
+  "from": "2020-07-01",
+  "to": "2020-12-17"
+ },
+ "ZOMATO": {
+  "new": "ETERNAL",
+  "bars": 68734,
+  "from": "2021-07-23",
+  "to": "2025-04-08"
+ },
+ "CENTURYTEX": {
+  "new": "ABREL",
+  "bars": 79320,
+  "from": "2020-07-01",
+  "to": "2024-10-09"
+ },
+ "NIITTECH": {
+  "new": "COFORGE",
+  "bars": 2700,
+  "from": "2020-07-01",
+  "to": "2020-08-19"
+ }
+}
