@@ -33,3 +33,16 @@ def test_depth_impact_walks_the_bids_for_a_5L_short():
     thin = {"depth": {"buy": [{"price": 999.5, "quantity": 10}], "sell": [{"price": 1000.5, "quantity": 10}]}}
     assert shadow.depth_impact(thin, 500_000.0, -1)["beyond_visible_depth"] is True
     assert shadow.depth_impact({"depth": {}}, 500_000.0, -1)["visible"] is False
+
+
+def test_survey_report_by_size(tmp_path, monkeypatch):
+    monkeypatch.setattr(shadow, "DIR", tmp_path)
+    book = {"depth": {"buy": [{"price": 999.5, "quantity": 600}], "sell": [{"price": 1000.5, "quantity": 50}]}}
+    rows = {"X": {"at": "09:21:40", "spread_bps": 10.0, "short": {str(int(v)): shadow.depth_impact(book, v, -1) for v in shadow.SURVEY_VALUES},
+                  "buy": {str(int(v)): shadow.depth_impact(book, v, 1) for v in shadow.SURVEY_VALUES}}}
+    (tmp_path / "survey-2026-12-04.json").write_text(json.dumps({"date": "2026-12-04", "rows": rows}))
+    r = shadow.survey_report()
+    assert r["days"] == 1 and r["timestamps"]["earliest"] == "09:21:40"
+    assert r["by_size"]["short ₹500,000"]["fully_covered_by_visible_depth_pct"] == 100.0  # 500 shares needed, 600 bid
+    assert r["by_size"]["buy ₹500,000"]["fully_covered_by_visible_depth_pct"] == 0.0  # only 50 offered
+    assert r["per_stock_short_5L"]["X"]["covered_pct"] == 100.0 and "ESTIMATES" in r["note"]

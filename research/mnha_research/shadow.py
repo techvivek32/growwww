@@ -169,6 +169,48 @@ def survey(wait: bool = True) -> dict:
     return {"date": rec["date"], "stocks": len(rows), "errors": errors}
 
 
+def survey_report() -> dict:
+    """Every survey day together, per order size and side: spread, the share of orders the visible book covers in full,
+    the estimated fill's slippage against the mid (bps) and its average price, with the survey's timestamps. ESTIMATES
+    from the visible book at one moment, not guaranteed executions. Writes data/shadow/survey_report.json."""
+    files = sorted(DIR.glob("survey-*.json")) if DIR.exists() else []
+    recs = []
+    for f in files:
+        r = json.loads(f.read_text())
+        for sym, x in r["rows"].items():
+            for side in ("short", "buy"):
+                for size, im in (x.get(side) or {}).items():
+                    recs.append({"date": r["date"], "at": x.get("at"), "symbol": sym, "side": side, "order_rs": int(size), "spread_bps": x.get("spread_bps"),
+                                 "visible": bool(im.get("visible")), "covered": bool(im.get("visible")) and not im.get("beyond_visible_depth"),
+                                 "filled_pct": im.get("filled_pct"), "avg_px": im.get("avg_px"), "mid": im.get("mid"), "slippage_bps": im.get("cost_vs_mid_bps")})
+    import pandas as pd
+
+    out: dict = {"note": "ESTIMATES from the visible 5-level book at one moment (09:21 IST); the book changes within seconds, hidden and new orders "
+                         "can fill more or less, and latency moves the price. Not guaranteed executions.",
+                 "days": len(files), "first": files[0].stem[7:] if files else None, "last": files[-1].stem[7:] if files else None}
+    if not recs:
+        return out
+    df = pd.DataFrame(recs)
+    out["timestamps"] = {"earliest": df["at"].min(), "latest": df["at"].max()}
+    vis = df[df.visible]
+    out["by_size"] = {}
+    for (side, size), g in vis.groupby(["side", "order_rs"]):
+        sl = g.slippage_bps.dropna()
+        out["by_size"][f"{side} ₹{size:,}"] = {
+            "quotes": int(len(g)), "visible_book_pct": round(100 * len(g) / max(1, len(df[(df.side == side) & (df.order_rs == size)])), 1),
+            "fully_covered_by_visible_depth_pct": round(100 * float(g.covered.mean()), 1), "median_filled_pct": float(g.filled_pct.median()),
+            "slippage_vs_mid_bps": {"median": round(float(sl.median()), 2), "mean": round(float(sl.mean()), 2), "p90": round(float(sl.quantile(0.9)), 2)} if len(sl) else None,
+            "spread_bps": {"median": round(float(g.spread_bps.median()), 2), "p90": round(float(g.spread_bps.quantile(0.9)), 2)}}
+    per = vis[(vis.side == "short") & (vis.order_rs == 500_000)].groupby("symbol").agg(days=("date", "nunique"), spread_bps=("spread_bps", "median"),
+                                                                                        slippage_bps=("slippage_bps", "median"), covered_pct=("covered", "mean"))
+    out["per_stock_short_5L"] = {k: {"days": int(r.days), "spread_bps": round(float(r.spread_bps), 2) if r.spread_bps == r.spread_bps else None,
+                                     "slippage_bps": round(float(r.slippage_bps), 2) if r.slippage_bps == r.slippage_bps else None,
+                                     "covered_pct": round(100 * float(r.covered_pct), 1)} for k, r in per.iterrows()}
+    DIR.mkdir(parents=True, exist_ok=True)
+    (DIR / "survey_report.json").write_text(json.dumps(out, indent=1, default=str))
+    return out
+
+
 def report() -> dict:
     """Live (shadow) against the frozen forward test's replay, for the days both have."""
     rows = []

@@ -168,6 +168,10 @@ def main(argv: list[str] | None = None) -> int:
         from . import shadow
 
         print(json.dumps(shadow.survey(), default=str, indent=1))
+    elif cmd == "survey-report":
+        from . import shadow
+
+        print(json.dumps({k: v for k, v in shadow.survey_report().items() if k != "per_stock_short_5L"}, default=str, indent=1))
     elif cmd in ("forward", "forward-report"):
         from . import forward
 
