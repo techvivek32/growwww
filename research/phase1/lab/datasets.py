@@ -20,9 +20,17 @@ MD5 = {"old": ("1a35b8cb857585b624d5e451064bf124", "91459b6b49a9b1096eaf8e9dba0f
        "v3": ("cc35945e54a946f22d72b208dc5ee132", "f19195b0bbe65060daae54f96e981b8e")}
 
 
+_VERIFIED: set[str] = set()
+
+
 def load(name: str = DEFAULT) -> lab.Lab:
+    """The dataset, after checking its files against the checksums recorded at approval (once per process)."""
     if name not in DATASETS:
         raise ValueError(f"unknown dataset {name!r}; one of {sorted(DATASETS)}")
+    if name not in _VERIFIED:
+        if not verify(name):
+            raise RuntimeError(f"dataset {name} no longer matches its recorded checksums: it was modified. Do not use it; report it.")
+        _VERIFIED.add(name)
     before = lab.LAB
     lab.LAB = ROOT / DATASETS[name]
     try:
@@ -35,5 +43,11 @@ def verify(name: str = DEFAULT) -> bool:
     """True when the dataset's files still match the checksums recorded at approval."""
     import hashlib
     d = ROOT / DATASETS[name]
-    got = tuple(hashlib.md5((d / f).read_bytes()).hexdigest() for f in ("panel.parquet", "paths.npz"))
+    def md5(p):
+        h = hashlib.md5()
+        with open(p, "rb") as fh:
+            for chunk in iter(lambda: fh.read(1 << 22), b""):
+                h.update(chunk)
+        return h.hexdigest()
+    got = tuple(md5(d / f) for f in ("panel.parquet", "paths.npz"))
     return got == MD5[name]

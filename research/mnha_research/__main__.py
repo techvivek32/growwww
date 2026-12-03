@@ -36,6 +36,8 @@
   daylists / daylists-now  the day's watchlists (top 5 gainers / losers, the morning's news stocks, yesterday's big
                  movers) in the website's watchlist file (daylists.py; no orders)
   news / news-check  09:14: the morning news list: Business Today company news before the open, per stock (no trades)
+  incidents / incidents-summary  09:50: record deviations of the observation period (forward version, missing or
+                 differing records, survey gaps, paper-policy breaches, dataset checksums) as incidents; never corrects
   livex-train / livex-decide / livex-flip / livex-mark / livex-settle / livex-report / livex-replay (--days)
                 the 2026 strategy: ENS3 one-stock short, regime skip, 0.5% market stop, 10:15 flip (paper, no orders)
   all         universe → probe → ingest → quality → research → alpha
@@ -172,6 +174,10 @@ def main(argv: list[str] | None = None) -> int:
         from . import shadow
 
         print(json.dumps({k: v for k, v in shadow.survey_report().items() if k != "per_stock_short_5L"}, default=str, indent=1))
+    elif cmd in ("incidents", "incidents-summary"):
+        from . import incidents
+
+        print(json.dumps(incidents.check() if cmd == "incidents" else incidents.summary(), default=str, indent=1))
     elif cmd in ("forward", "forward-report"):
         from . import forward
 

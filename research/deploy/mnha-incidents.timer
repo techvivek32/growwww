@@ -1,0 +1,9 @@
+[Unit]
+Description=MNHA incident log: after the forward test (08:45), the snapshot (09:10) and the survey (09:21) — 09:50 IST, Mon-Fri
+
+[Timer]
+OnCalendar=Mon..Fri *-*-* 04:20:00 UTC
+Persistent=false
+
+[Install]
+WantedBy=timers.target
