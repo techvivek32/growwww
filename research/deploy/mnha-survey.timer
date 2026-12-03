@@ -1,0 +1,9 @@
+[Unit]
+Description=MNHA order-book survey of every F&O stock (09:21 IST, Mon-Fri; estimates only, no orders)
+
+[Timer]
+OnCalendar=Mon..Fri *-*-* 03:50:30 UTC
+Persistent=false
+
+[Install]
+WantedBy=timers.target

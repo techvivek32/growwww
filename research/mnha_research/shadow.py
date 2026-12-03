@@ -5,8 +5,10 @@ Each weekday (timer mnha-shadow, 09:10 IST):
   - builds the pre-open context (livex.prepare_ctx), waits for the 09:15-09:20 bar, and fetches the first bars live,
     exactly as livex.decide does;
   - scores the candidates and records the ranking, Book A's pick and its regime flags;
-  - right after, takes a live quote of the top 3 (best bid / ask, LTP, last trade time). A short would sell at the bid,
-    so the realistic entry is the bid, against the 09:20 close the backtest and the forward test assume.
+  - right after, takes a live quote of the top 10, with the full 5-level book. A short would sell at the bid, so the
+    realistic entry is the bid, against the 09:20 close the backtest and the forward test assume. depth_impact walks the
+    visible bids for a ₹5L short and gives its average fill, its cost against the mid in bps, and whether the visible
+    depth even covers it.
 Writes data/shadow/<date>.json. `report()` compares each day with the frozen forward test's replay of it (read-only):
   - how often the live pick differs from the replay's pick;
   - the real entry gap (the bid at 09:20 against the 09:20 close, in bps) against the modelled slippage.
@@ -44,6 +46,33 @@ def quote_fill(q: dict, ref: float) -> dict:
             "last_trade_time": q.get("last_trade_time")}
 
 
+def depth_impact(q: dict, value: float = 500_000.0, side: int = -1) -> dict:
+    """What a market order of `value` rupees would fill at, walking the visible book: a short sells into the bids, a
+    buy lifts the asks. Returns the filled share of the order, the average price, and its cost against the mid in bps.
+    The visible book shows at most 5 levels; an order larger than them is marked, not extrapolated."""
+    dep = q.get("depth") or {}
+    bids = [(float(x.get("price") or 0), int(x.get("quantity") or 0)) for x in dep.get("buy") or []]
+    asks = [(float(x.get("price") or 0), int(x.get("quantity") or 0)) for x in dep.get("sell") or []]
+    levels = [lv for lv in (bids if side < 0 else asks) if lv[0] > 0 and lv[1] > 0]
+    if not bids or not asks or not bids[0][0] or not asks[0][0] or not levels:
+        return {"order_rs": value, "visible": False}
+    mid = (bids[0][0] + asks[0][0]) / 2
+    qty = int(value // mid)
+    need, got, paid = qty, 0, 0.0
+    for px, n in levels:
+        take = min(need, n)
+        got += take
+        paid += take * px
+        need -= take
+        if need <= 0:
+            break
+    avg = paid / got if got else None
+    return {"order_rs": value, "order_qty": qty, "visible": True, "filled_qty": got, "filled_pct": round(100 * got / qty, 1) if qty else None,
+            "avg_px": round(avg, 4) if avg else None, "mid": round(mid, 4),
+            "cost_vs_mid_bps": round((mid - avg) / mid * 1e4 * (1 if side < 0 else -1), 2) if avg else None,
+            "beyond_visible_depth": need > 0}
+
+
 def snapshot(wait: bool = True) -> dict:
     now = time.time()
     day = live.today_ist(now)
@@ -79,9 +108,11 @@ def snapshot(wait: bool = True) -> dict:
         top = df.head(10)
         g = Groww()
         quotes = {}
-        for r in top.head(3).itertuples():
+        for r in top.itertuples():  # the top 10: the pick, the re-entry candidate and the ones behind them
             try:
-                quotes[r.symbol] = quote_fill(g.get("/v1/live-data/quote", {"exchange": "NSE", "segment": "CASH", "trading_symbol": r.symbol}), float(r.px_0920))
+                q = g.get("/v1/live-data/quote", {"exchange": "NSE", "segment": "CASH", "trading_symbol": r.symbol})
+                quotes[r.symbol] = {**quote_fill(q, float(r.px_0920)), "short_5L": depth_impact(q, 500_000.0, -1),
+                                    "depth": q.get("depth"), "volume": q.get("volume")}
             except Exception as e:  # noqa: BLE001
                 quotes[r.symbol] = {"error": str(e)[:160]}
         rec.update({"status": "decided", "decided_at": _ist(ready_at)[11:19], "quoted_at": _ist(time.time())[11:19], "rows": int(len(df)),
@@ -97,6 +128,47 @@ def snapshot(wait: bool = True) -> dict:
     return rec
 
 
+SURVEY_VALUES = (100_000.0, 250_000.0, 500_000.0)
+
+
+def survey(wait: bool = True) -> dict:
+    """09:21 each weekday (timer mnha-survey): the visible 5-level book of every F&O stock, its spread, and the estimated
+    fill of ₹1L / ₹2.5L / ₹5L market orders both ways. These are ESTIMATES from one moment's visible book: the book
+    changes within seconds, hidden and new orders can fill more or less, and latency moves the price. They are not
+    guaranteed executions. Writes data/shadow/survey-<date>.json."""
+    from .daylists import universe
+
+    now = time.time()
+    date = day_to_date(live.today_ist(now))
+    if date.weekday() >= 5:
+        return {"day": date.isoformat(), "status": "weekend"}
+    path = DIR / f"survey-{date.isoformat()}.json"
+    if path.exists():
+        return {"day": date.isoformat(), "status": "already recorded"}
+    while wait and live.minute_ist() < 9 * 60 + 21.5:
+        time.sleep(2)
+    g = Groww()
+    rows, errors = {}, 0
+    for sym in universe():
+        try:
+            q = g.get("/v1/live-data/quote", {"exchange": "NSE", "segment": "CASH", "trading_symbol": sym})
+        except Exception:  # noqa: BLE001
+            errors += 1
+            continue
+        f = quote_fill(q, q.get("last_price") or 0)
+        rows[sym] = {"at": _ist(time.time())[11:19], "ltp": f["ltp"], "bid": f["bid"], "ask": f["ask"], "spread_bps": f["spread_bps"],
+                     "volume": q.get("volume"),
+                     "short": {str(int(v)): depth_impact(q, v, -1) for v in SURVEY_VALUES},
+                     "buy": {str(int(v)): depth_impact(q, v, 1) for v in SURVEY_VALUES}}
+    rec = {"date": date.isoformat(), "stocks": len(rows), "errors": errors, "rows": rows,
+           "note": "estimated from the visible book at one moment; not a guaranteed execution"}
+    DIR.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(rec, default=str))
+    tmp.replace(path)
+    return {"date": rec["date"], "stocks": len(rows), "errors": errors}
+
+
 def report() -> dict:
     """Live (shadow) against the frozen forward test's replay, for the days both have."""
     rows = []
@@ -107,13 +179,18 @@ def report() -> dict:
         f = config.DATA / "forward" / "days" / p.name
         fw = json.loads(f.read_text()) if f.exists() else None
         q = (s.get("quotes") or {}).get(s["pick"]) or {}
+        im = q.get("short_5L") or {}
         rows.append({"date": s["date"], "live_pick": s["pick"], "replay_pick": (fw or {}).get("book_a", {}).get("pick"),
                      "same_pick": None if fw is None else s["pick"] == fw["book_a"]["pick"],
-                     "gap_vs_0920_bps": q.get("gap_vs_0920_bps"), "spread_bps": q.get("spread_bps")})
+                     "gap_vs_0920_bps": q.get("gap_vs_0920_bps"), "spread_bps": q.get("spread_bps"),
+                     "impact_5L_bps": im.get("cost_vs_mid_bps"), "beyond_visible_depth": im.get("beyond_visible_depth")})
     both = [r for r in rows if r["same_pick"] is not None]
     gaps = [r["gap_vs_0920_bps"] for r in rows if r["gap_vs_0920_bps"] is not None]
+    imps = [r["impact_5L_bps"] for r in rows if r.get("impact_5L_bps") is not None]
     out = {"days": len(rows), "compared_with_replay": len(both), "same_pick_pct": round(100 * sum(r["same_pick"] for r in both) / len(both), 1) if both else None,
            "entry_gap_bps": {"mean": round(float(np.mean(gaps)), 2), "median": round(float(np.median(gaps)), 2)} if gaps else None,
+           "impact_5L_bps": {"mean": round(float(np.mean(imps)), 2), "median": round(float(np.median(imps)), 2)} if imps else None,
+           "beyond_visible_depth_days": sum(1 for r in rows if r.get("beyond_visible_depth")),
            "modelled_slippage_bps": "max(3, half a tick)", "rows": rows}
     tmp = DIR / "report.json"
     DIR.mkdir(parents=True, exist_ok=True)
