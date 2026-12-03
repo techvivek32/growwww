@@ -2,8 +2,13 @@
 
 3 December 2026 · historical report · execution costs pending
 
-**Status:** nothing trades. Paper trading and real money are OFF. Phase 2 has not started and waits for the owner's
-review. The frozen forward test is unchanged (rules 3d5d963c, code cd527ec7, models 58e1de6b).
+**Approved by the owner on 3 Dec 2026**, with v3 as the default research dataset (old and v2 kept immutable; see
+`DATASETS.md`). The limitations found here (hindsight, model instability, drawdown, execution costs) stay documented in
+all future research.
+
+**Status:** nothing trades. Paper trading and real money are OFF. Only the order-book survey and the frozen forward test
+continue (rules 3d5d963c, code cd527ec7, models 58e1de6b, unchanged). Phase 2 is not started; the next review comes
+after about 20 trading days of survey data and forward-test evidence.
 
 Every figure here is a **backtest estimate under assumed costs**, not a forward expectation. A monthly figure is an
 average of past months, not a return that can be relied on in future months.
