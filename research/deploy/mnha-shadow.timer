@@ -1,0 +1,9 @@
+[Unit]
+Description=MNHA shadow 09:20 decision snapshot (09:10 IST, Mon-Fri; no orders)
+
+[Timer]
+OnCalendar=Mon..Fri *-*-* 03:40:00 UTC
+Persistent=false
+
+[Install]
+WantedBy=timers.target

@@ -28,6 +28,8 @@
   live-parity   replay past sessions through the live code and compare with the backtest (--days)
   active         the admin's all-day scan-and-rotate paper book (active.py; not Book A)
   livex-session  the whole paper day in one process (09:12-15:30 IST): decide, 5-second stop checks, flip, settle
+  shadow / shadow-report  the live 09:20 decision snapshot (no orders, no livex writes): pick, ranking, quotes;
+                 the report compares it with the forward test's replay
   forward / forward-report  the frozen forward test (Book A in NIFTY down-trends; forward.py): replay the
                  completed sessions not yet recorded, then the report (observation only, no orders)
   daylists / daylists-now  the day's watchlists (top 5 gainers / losers, the morning's news stocks, yesterday's big
@@ -157,6 +159,10 @@ def main(argv: list[str] | None = None) -> int:
         from . import manual
 
         print(json.dumps(manual.watch(), default=str))
+    elif cmd in ("shadow", "shadow-report"):
+        from . import shadow
+
+        print(json.dumps(shadow.snapshot() if cmd == "shadow" else shadow.report(), default=str, indent=1))
     elif cmd in ("forward", "forward-report"):
         from . import forward
 
