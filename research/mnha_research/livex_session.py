@@ -114,6 +114,7 @@ def session() -> dict:
     flip_fails = 0
     last_mark = 0.0
     last_mstop_bar = -1
+    last_rstop_bar = -1
     squared = False
     summary: dict = {"day": date.isoformat()}
     while True:
@@ -149,6 +150,13 @@ def session() -> dict:
                 # book B's checks (so a failed quote never holds them up).
                 t = time.time()  # not the loop's `now`: a slow decide() in this pass would make it stale
                 bar = livex.mstop_bar_due(t)
+                if bar is not None and bar != last_rstop_bar:
+                    # the owner's ₹5,000 stop (paper only), from the bar just closed: before the market stop, as at settle
+                    try:
+                        if livex.rupee_stop_check(t, con).get("checked"):
+                            last_rstop_bar = bar
+                    except Exception as e:  # noqa: BLE001
+                        log(f"₹ stop check failed: {e}")
                 if bar is not None and bar != last_mstop_bar:
                     try:
                         res = livex.market_stop_check(t, con)

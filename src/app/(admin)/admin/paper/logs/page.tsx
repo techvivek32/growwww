@@ -16,7 +16,7 @@ const tone = (v: number | null | undefined) => (v == null ? "text-ink3" : v > 0 
 const DAY = new Intl.DateTimeFormat("en-IN", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
 const PER_PAGE = 10;
 
-const LEG_NAME: Record<string, string> = { short: "Short (09:20 pick)", flip_long: "Flip long (10:15)", admin_long: "Admin long (reversal)", admin_short: "Admin short (re-opened)" };
+const LEG_NAME: Record<string, string> = { short: "Short (09:20 pick)", flip_long: "Flip long (10:15)", admin_long: "Admin long (reversal)", admin_short: "Admin short (re-opened)", reentry_short: "Re-entry short (after the ₹5,000 stop)" };
 const EVENT_NAME: Record<string, string> = {
   mstop: "Market stop fired", mstop_check: "Market stop check (last)", admin_reverse: "Admin: short covered by hand", admin_close_long: "Admin: long sold by hand",
   admin_reshort: "Admin: short re-opened by hand", admin_close_reshort: "Admin: re-opened short covered by hand", flip: "10:15 flip decision",

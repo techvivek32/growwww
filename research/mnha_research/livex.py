@@ -63,7 +63,14 @@ CREATE TABLE IF NOT EXISTS livex_trades (day INTEGER NOT NULL, leg TEXT NOT NULL
 CREATE TABLE IF NOT EXISTS livex_events (day INTEGER NOT NULL, kind TEXT NOT NULL, at REAL NOT NULL, bar INTEGER, value REAL, info TEXT,
   PRIMARY KEY (day, kind));
 """
-WHY = {0: "time", 5: "market stop", 6: "flip cover", 7: "admin"}
+WHY = {0: "time", 1: "₹5,000 stop", 5: "market stop", 6: "flip cover", 7: "admin"}
+# The owner's ₹ stop (3 Dec 2026): a leg ₹5,000 down is closed. After the 09:20 short is stopped, the NEXT-ranked stock
+# (the second-lowest score) is shorted once, at the stop bar's close, with the same stop. Lab exp/rupee_stop:
+# Book A-lite +6.68%/month with no stop, +5.06% with this, worst day −₹42.8k → −₹12.4k. Paper only; the website's
+# real-money executor does not follow it. Days before RSTOP_FROM keep their settled pricing.
+RSTOP_RS = 5_000.0
+RSTOP_FROM = (dt.date(2026, 12, 4) - dt.date(1970, 1, 1)).days
+RSTOP_REENTRIES = 1
 log = live.log
 
 
@@ -429,6 +436,11 @@ def flip() -> dict:
         if cur.rowcount and do and not r[1] and r[2] in P:  # the short's cover price, for the live card
             con.execute("INSERT OR IGNORE INTO livex_events(day, kind, at, bar, value, info) VALUES(?,?,?,?,?,?)",
                         (day, "flip_cover", time.time(), FLIP_BAR, float(P[r[2]][3, FLIP_BAR]), json.dumps({"pick": r[2], "long": top})))
+        re_ev = con.execute("SELECT info FROM livex_events WHERE day=? AND kind='reentry'", (day,)).fetchone()
+        re_sym = (json.loads(re_ev[0] or "{}").get("symbol") if re_ev else None)
+        if cur.rowcount and do and not r[1] and re_sym in P:  # the re-entry short is covered at 10:15 too
+            con.execute("INSERT OR IGNORE INTO livex_events(day, kind, at, bar, value, info) VALUES(?,?,?,?,?,?)",
+                        (day, "reentry_flip_cover", time.time(), FLIP_BAR, float(P[re_sym][3, FLIP_BAR]), json.dumps({"symbol": re_sym})))
     if cur.rowcount == 0:
         rec = con.execute("SELECT flip FROM livex_days WHERE day=?", (day,)).fetchone()
         return {"day": day_to_date(day).isoformat(), "status": "already flipped", "flip": bool(rec and rec[0])}
@@ -438,8 +450,14 @@ def flip() -> dict:
     return out
 
 
+def rstop_frac(e: float, rstop_rs: float) -> float:
+    """The ₹ stop as a fraction of the entry for a ₹5L leg entered at e (0 = no stop)."""
+    q = math.floor(BOOK / e) if e > 0 else 0
+    return rstop_rs / (q * e) if rstop_rs and q > 0 else 0.0
+
+
 def price_day(day: int, pick: str, skip: bool, P: dict[str, np.ndarray], flip_rec: tuple | None = None, slip_bps: float = lab.SLIP_BPS,
-              admin: tuple | None = None) -> list[dict]:
+              admin: tuple | None = None, rstop_rs: float = 0.0, next_pick: str | None = None) -> list[dict]:
     """The day's legs priced exactly like exp/search/engine.day_pnl for this variant. `admin` = (bar, price) when the
     admin reversed the short into a long of the same stock by hand (livex_events 'admin_reverse'): the short is covered
     at that price in that bar (unless the market stop got there first) and a long runs from there to 15:15."""
@@ -456,7 +474,7 @@ def price_day(day: int, pick: str, skip: bool, P: dict[str, np.ndarray], flip_re
     slip = max(slip_bps / 1e4, 0.5 * float(lab.tick_size(np.array([a[3, 0]]), np.array([day]))[0]) / float(a[3, 0]))
     e = a[3, 0] * (1 - slip)
     q = math.floor(BOOK / e)
-    x, xbar, why = live._walk_live(a[0], a[1], a[2], a[3], -1, e, 0, xb, 0.0, slip, mkt, MSTOP)
+    x, xbar, why = live._walk_live(a[0], a[1], a[2], a[3], -1, e, 0, xb, rstop_frac(e, rstop_rs) if admin is None else 0.0, slip, mkt, MSTOP)
     if xbar == xb and why == 0 and do:
         why = 6
     if admin is not None and xbar == xb and why == 6:
@@ -467,6 +485,16 @@ def price_day(day: int, pick: str, skip: bool, P: dict[str, np.ndarray], flip_re
         return {"leg": name, "symbol": sym, "side": side, "qty": q, "entry": float(e), "exit": float(x), "entry_bar": eb, "exit_bar": int(xbar),
                 "why": int(why), "gross": float(gross), "costs": costs, "net": float(gross - costs)}
     out.append(leg("short", pick, -1, q, e, x, 0, xbar, why))
+    if admin is None and rstop_rs and why == 1 and RSTOP_REENTRIES and next_pick in P and xbar < xb:
+        # the ₹ stop closed the short: the next-ranked stock is shorted at that bar's close, same stops, to the same end
+        g = P[next_pick]
+        s3 = max(slip_bps / 1e4, 0.5 * float(lab.tick_size(np.array([g[3, xbar]]), np.array([day]))[0]) / float(g[3, xbar]))
+        e3 = g[3, xbar] * (1 - s3)
+        q3 = math.floor(BOOK / e3)
+        x3, xb3, why3 = live._walk_live(g[0], g[1], g[2], g[3], -1, e3, xbar, xb, rstop_frac(e3, rstop_rs), s3, mkt, MSTOP)
+        if xb3 == xb and why3 == 0 and do:
+            why3 = 6
+        out.append(leg("reentry_short", next_pick, -1, q3, e3, x3, xbar, xb3, why3))
     if admin is not None:
         if why == 7 and (len(admin) < 3 or admin[2] == "reverse"):  # the long only exists on a reversal of a still-open short
             g = P[pick]
@@ -483,8 +511,11 @@ def price_day(day: int, pick: str, skip: bool, P: dict[str, np.ndarray], flip_re
         s2 = max(slip_bps / 1e4, 0.5 * float(lab.tick_size(np.array([g[3, FLIP_BAR]]), np.array([day]))[0]) / float(g[3, FLIP_BAR]))
         e2 = g[3, FLIP_BAR] * (1 + s2)
         q2 = math.floor(BOOK / e2)
-        x2 = g[3, EXIT_BAR] * (1 - s2)
-        out.append(leg("flip_long", top, 1, q2, e2, x2, FLIP_BAR, EXIT_BAR, 0))
+        if rstop_rs:  # the flip's long has the ₹ stop too (no market stop: the market is strong by definition)
+            x2, xb2, why2 = live._walk_live(g[0], g[1], g[2], g[3], 1, e2, FLIP_BAR, EXIT_BAR, rstop_frac(e2, rstop_rs), s2, mkt, 0.0)
+        else:
+            x2, xb2, why2 = g[3, EXIT_BAR] * (1 - s2), EXIT_BAR, 0
+        out.append(leg("flip_long", top, 1, q2, e2, x2, FLIP_BAR, xb2, why2))
     return out
 
 
@@ -651,7 +682,12 @@ def settle(day: int | None = None) -> dict:
         mode = (json.loads(ev[2] or "{}").get("mode") or "reverse") if ev[2] else "reverse"
         cl = con.execute("SELECT bar, value FROM livex_events WHERE day=? AND kind='admin_close_long'", (day,)).fetchone()
         admin = (int(ev[0]), float(ev[1]), mode, (int(cl[0]), float(cl[1])) if cl else None)
-    legs = price_day(day, r[2], bool(r[1]), P, flip_rec, admin=admin)
+    rs_on = day >= RSTOP_FROM
+    nxt = None
+    if rs_on:
+        ev_re = con.execute("SELECT info FROM livex_events WHERE day=? AND kind='reentry'", (day,)).fetchone()
+        nxt = (json.loads(ev_re[0] or "{}").get("symbol") if ev_re else None) or next_pick(con, day, r[2], P)
+    legs = price_day(day, r[2], bool(r[1]), P, flip_rec, admin=admin, rstop_rs=RSTOP_RS if rs_on else 0.0, next_pick=nxt)
     rs = con.execute("SELECT bar, value FROM livex_events WHERE day=? AND kind='admin_reshort'", (day,)).fetchone()
     if rs and r[2] in P:
         a = P[r[2]]
@@ -712,7 +748,16 @@ def _mark_px(con, day: int, at: float) -> float | None:
     return float(r[0]) if r else None
 
 
-LEG_LABEL = {"short": "Short (09:20 pick)", "flip_long": "Flip long (10:15)", "admin_long": "Admin long", "admin_short": "Admin short"}
+LEG_LABEL = {"short": "Short (09:20 pick)", "flip_long": "Flip long (10:15)", "admin_long": "Admin long", "admin_short": "Admin short",
+             "reentry_short": "Re-entry short (after the ₹5,000 stop)"}
+
+
+def next_pick(con, day: int, pick: str, P: dict | None = None) -> str | None:
+    """The re-entry stock: the lowest score after the 09:20 pick (with bars, when P is given)."""
+    for (sym,) in con.execute("SELECT symbol FROM livex_rows WHERE day=? AND score IS NOT NULL ORDER BY score", (day,)):
+        if sym != pick and (P is None or sym in P):
+            return sym
+    return None
 
 
 def _legs_today(con, day: int, r, minute: float | None = None) -> list[dict]:
@@ -753,12 +798,20 @@ def _legs_today(con, day: int, r, minute: float | None = None) -> list[dict]:
     ms_px = _pos(info("mstop").get("pick_ltp")) if ms else None
     if ms is not None and ms_px is None:  # no quote stored with the stop: the nearest live mark of the pick
         ms_px = _mark_px(con, day, ms[0])
+    # The owner's ₹5,000 stop (rupee_stop_check): checked before the market stop in a bar, and before the flip at FLIP_BAR.
+    rs = ev.get("rstop")
+    rs_bar = None if rs is None or rs[1] is None else int(rs[1])
+    rs_first = rs_bar is not None and (ms_bar is None or rs_bar <= ms_bar) and not (status == "flipped" and flip_on and rs_bar > FLIP_BAR)
     if admin:
         a_bar = ev["admin_reverse"][1]
-        if ms_bar is not None and a_bar is not None and ms_bar < int(a_bar):
+        if rs_first and a_bar is not None and rs_bar < int(a_bar):
+            close(short, _pos(rs[2]), "₹5,000 stop")
+        elif ms_bar is not None and a_bar is not None and ms_bar < int(a_bar):
             close(short, ms_px, "market stop")
         else:
             close(short, _pos(ev["admin_reverse"][2]), "admin")
+    elif rs_first:
+        close(short, _pos(rs[2]), "₹5,000 stop")
     elif status == "flipped" and flip_on:
         if ms_bar is not None and ms_bar < FLIP_BAR:
             close(short, ms_px, "market stop")
@@ -771,6 +824,24 @@ def _legs_today(con, day: int, r, minute: float | None = None) -> list[dict]:
     elif ms is not None:
         close(short, ms_px, "market stop")
     legs.append(short)
+    re_ = ev.get("reentry")
+    if re_ is not None and short["how"] == "₹5,000 stop" and info("reentry").get("symbol") and _pos(re_[2]) and re_[1] is not None:
+        rb = int(re_[1])
+        L = leg("reentry_short", info("reentry")["symbol"], -1, float(re_[2]))
+        L["entry_bar"] = rb
+        cands = []
+        r2 = ev.get("rstop2")
+        if r2 is not None and r2[1] is not None:
+            cands.append((int(r2[1]), 0, "₹5,000 stop", _pos(r2[2])))
+        if ms_bar is not None and ms_bar >= rb and not (status == "flipped" and flip_on and ms_bar >= FLIP_BAR):
+            cands.append((max(ms_bar, rb + 1), 1, "market stop", _pos(info("mstop").get("reentry_ltp"))))
+        if status == "flipped" and flip_on and rb < FLIP_BAR:
+            rc = ev.get("reentry_flip_cover")
+            cands.append((FLIP_BAR, 2, "10:15 flip", _pos(rc[2]) if rc else None))
+        if cands:
+            _b, _p, how, px2 = min(cands, key=lambda c: (c[0], c[1]))
+            close(L, px2, how)
+        legs.append(L)
     if admin:
         # as at settle: the admin's long exists only if the admin, not the market stop, covered the short
         if (info("admin_reverse").get("mode") or "reverse") == "reverse" and short["how"] == "admin" and _pos(ev["admin_reverse"][2]):
@@ -779,7 +850,11 @@ def _legs_today(con, day: int, r, minute: float | None = None) -> list[dict]:
                 close(L, ev["admin_close_long"][2], "admin")
             legs.append(L)
     elif flip_on and flip_sym and flip_px:
-        legs.append(leg("flip_long", flip_sym, 1, float(flip_px)))
+        L = leg("flip_long", flip_sym, 1, float(flip_px))
+        rl = ev.get("rstop_long")
+        if rl is not None:
+            close(L, _pos(rl[2]), "₹5,000 stop")
+        legs.append(L)
     if "admin_reshort" in ev and _pos(ev["admin_reshort"][2]):  # retired (25 Nov only); kept so that day still reads right
         L = leg("admin_short", pick, -1, float(ev["admin_reshort"][2]))
         if "admin_close_reshort" in ev:
@@ -1069,7 +1144,10 @@ def market_stop_check(now: float | None = None, con=None) -> dict:
     mkt = float(np.mean(moves))
     out = {"checked": True, "bar": i, "mkt": round(mkt, 5), "stop": mkt >= MSTOP}
     pick_ltp = q.get(r[2]) if q.get(r[2]) and q[r[2]] > 0 else None
-    info = json.dumps({"quotes": len(moves), "rows": len(px0), "pick": r[2], "pick_ltp": pick_ltp})
+    re_ev = con.execute("SELECT info FROM livex_events WHERE day=? AND kind='reentry'", (day,)).fetchone()
+    re_sym = (json.loads(re_ev[0] or "{}").get("symbol") if re_ev else None)
+    info = json.dumps({"quotes": len(moves), "rows": len(px0), "pick": r[2], "pick_ltp": pick_ltp,
+                       **({"reentry": re_sym, "reentry_ltp": q.get(re_sym)} if re_sym else {})})
     with con:
         con.execute("INSERT OR REPLACE INTO livex_events(day, kind, at, bar, value, info) VALUES(?,?,?,?,?,?)",
                     (day, "mstop_check", time.time(), i, mkt, info))
@@ -1089,6 +1167,86 @@ def market_stop_check(now: float | None = None, con=None) -> dict:
             except Exception as e:  # noqa: BLE001  the card falls back to the marks
                 log(f"pick quote for the stop failed: {e}")
     return out
+
+
+def rupee_stop_check(now: float | None = None, con=None) -> dict:
+    """The owner's ₹5,000 stop (paper), at each 5-minute close, from the completed bars, exactly as settle() prices it.
+    Each is recorded once, with the bar and the raw trigger price (or the bar's open when it gapped through):
+    - 'rstop': the 09:20 short is ₹5,000 down;
+    - 'reentry': the next-ranked stock is shorted at that bar's close;
+    - 'rstop2': the re-entry is ₹5,000 down;
+    - 'rstop_long': the flip's long is ₹5,000 down.
+    Paper only: today_state() (the real-money executor's feed) does not report these."""
+    now = now if now is not None else time.time()
+    i = mstop_bar_due(now)
+    if i is None:
+        return {"checked": False, "why": "not at a bar close"}
+    day = live.today_ist(now)
+    if day < RSTOP_FROM:
+        return {"checked": True, "bar": i, "why": "the ₹ stop starts on 4 Dec 2026"}
+    con = con if con is not None else _db()
+    r = con.execute("SELECT status, skip, pick, pick_px, flip, flip_symbol, flip_px FROM livex_days WHERE day=?", (day,)).fetchone()
+    if not r or r[0] not in ("decided", "flipped") or r[1] or not r[2]:
+        return {"checked": True, "bar": i, "why": "no Book A position"}
+    ev = {k: (bar, val) for k, bar, val in con.execute("SELECT kind, bar, value FROM livex_events WHERE day=?", (day,))}
+    if "admin_reverse" in ev:
+        return {"checked": True, "bar": i, "why": "the admin took the short over"}
+    legs = {L["leg"]: L for L in _legs_today(con, day, tuple(r))}
+    flip_on = r[0] == "flipped" and bool(r[4])
+    ms_bar = int(ev["mstop"][0]) if "mstop" in ev and ev["mstop"][0] is not None else None
+    nxt = next_pick(con, day, r[2]) if "rstop" not in ev and RSTOP_REENTRIES else None
+    want = sorted({L["symbol"] for L in legs.values()} | ({nxt} if nxt else set()))
+    P = _partial_paths(day, want, i)
+    done: list[dict] = []
+
+    def scan(L: dict, b0: int, b1: int) -> tuple[int, float] | None:
+        a = P.get(L["symbol"])
+        if a is None:
+            return None
+        sp = L["entry"] - L["side"] * RSTOP_RS / L["qty"]  # a short: entry + ₹5,000 / qty; a long: entry − ₹5,000 / qty
+        for b in range(b0 + 1, min(b1, a.shape[1] - 1) + 1):
+            if L["side"] < 0:
+                if a[0, b] >= sp:
+                    return b, float(a[0, b])
+                if a[1, b] >= sp:
+                    return b, float(sp)
+            else:
+                if a[0, b] <= sp:
+                    return b, float(a[0, b])
+                if a[2, b] <= sp:
+                    return b, float(sp)
+        return None
+
+    def record(kind: str, bar: int, px: float, what: dict) -> None:
+        with con:
+            con.execute("INSERT OR IGNORE INTO livex_events(day, kind, at, bar, value, info) VALUES(?,?,?,?,?,?)",
+                        (day, kind, time.time(), bar, px, json.dumps(what)))
+        done.append({"kind": kind, "bar": bar, "px": round(px, 2), **what})
+        m = bar_close_minute(bar)
+        log(f"₹5,000 STOP ({kind}) at the {m // 60:02d}:{m % 60:02d} close: {json.dumps(what)} @ {px:.2f}")
+
+    sh = legs.get("short")
+    if sh and "rstop" not in ev:
+        end = min(i, FLIP_BAR if flip_on else i, ms_bar if ms_bar is not None else i)
+        hit = scan(sh, 0, end)
+        if hit:
+            b, px = hit
+            record("rstop", b, px, {"symbol": r[2]})
+            if nxt and nxt in P and b < (FLIP_BAR if flip_on else EXIT_BAR) and P[nxt].shape[1] > b:
+                record("reentry", b, float(P[nxt][3, b]), {"symbol": nxt})
+    rl = legs.get("reentry_short")
+    if rl and "rstop2" not in ev and rl.get("entry_bar") is not None:
+        rb = int(rl["entry_bar"])
+        end = min(i, FLIP_BAR if flip_on and rb < FLIP_BAR else i, ms_bar if ms_bar is not None and ms_bar > rb else i)
+        hit = scan(rl, rb, end)
+        if hit:
+            record("rstop2", hit[0], hit[1], {"symbol": rl["symbol"]})
+    fl = legs.get("flip_long")
+    if fl and flip_on and "rstop_long" not in ev:
+        hit = scan(fl, FLIP_BAR, i)
+        if hit:
+            record("rstop_long", hit[0], hit[1], {"symbol": fl["symbol"]})
+    return {"checked": True, "bar": i, "events": done}
 
 
 def today_state(now: float | None = None) -> dict:
