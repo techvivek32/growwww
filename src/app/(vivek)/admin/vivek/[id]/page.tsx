@@ -62,7 +62,8 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   const data = await load(id);
   if (!data) notFound();
   const { user, name, rec, moves, linked, hasRows, today } = data;
-  // A loss is first made good up to the base capital; only what goes above it is shared (lib/balanceDays).
+  // A loss, or money taken out of the base capital, is first made good; only what goes above it is shared.
+  // Money taken out of profit already shared is not a loss (lib/balanceDays).
   const dueList = stretchDues(rec.stretches, OUR_PCT);
   const dueOf = new Map(rec.stretches.map((s, i) => [s, dueList[i]]));
   const totalDue = Math.round(dueList.reduce((t, d) => t + d, 0) * 100) / 100;
@@ -115,7 +116,10 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                 <Fig label="Money moves">
                   {rec.takenOut > 0 && <p className="tnum text-[14px] text-ink">Taken out {rs(rec.takenOut)}</p>}
                   {rec.paidIn > 0 && <p className="tnum text-[14px] text-ink">Paid in {rs(rec.paidIn)}</p>}
-                  <p className="mt-0.5 text-[11.5px] text-ink3">Money paid in is not profit. Money taken out lowers the account: it is made good before we share.</p>
+                  <p className="mt-0.5 text-[11.5px] text-ink3">
+                    Money paid in is not profit. Money taken out comes first out of profit already shared, and that is not a loss; what it takes from the base capital
+                    is made good before we share again.
+                  </p>
                 </Fig>
               )}
               <Fig label="Profit above base">
@@ -164,9 +168,9 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                             {(s.takenOut > 0 || s.paidIn > 0) && (
                               <p className="mt-0.5 text-[11px] text-ink3">
                                 {s.takenOut > 0 && `${rs(s.takenOut)} taken out`}
+                                {s.capitalOut > 0 && `, ${rs(s.capitalOut)} of it from the base capital (made good first)`}
                                 {s.takenOut > 0 && s.paidIn > 0 && " · "}
-                                {s.paidIn > 0 && `${rs(s.paidIn)} paid in`}
-                                {" (taken out lowers the account; paid in is not profit)"}
+                                {s.paidIn > 0 && `${rs(s.paidIn)} paid in (not profit)`}
                               </p>
                             )}
                           </td>

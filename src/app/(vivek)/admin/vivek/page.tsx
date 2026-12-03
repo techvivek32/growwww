@@ -88,6 +88,9 @@ interface CollectRow {
   sortKey: string;
   /** Daily rows: when a payment request for this row last went (formatted), or null. */
   sentAt?: string | null;
+  /** Money taken out in it, and the part of that from the base capital (made good before we share). */
+  takenOut?: number;
+  capitalOut?: number;
 }
 
 /** What to collect from each user, in the chosen view. Read and worked out once, at request time. */
@@ -102,7 +105,8 @@ async function collection(users: { id: string; email: string }[], view: View): P
     if (!rows?.length) continue;
     const rec = accountRecord(rows, moves.filter((m) => m.userId === u.id), now);
     if (!rec.base) continue;
-    // A loss is first made good up to the base capital; only what goes above it is shared (lib/balanceDays).
+    // A loss, or money taken out of the base capital, is first made good; only what goes above it is
+    // shared. Money taken out of profit already shared is not a loss (lib/balanceDays).
     const dues = stretchDues(rec.stretches, OUR_PCT);
     if (view === "all") {
       out.push({
@@ -116,19 +120,35 @@ async function collection(users: { id: string; email: string }[], view: View): P
         base: rec.base.worth,
         worth: rec.latest?.worth,
         sortKey: "",
+        takenOut: rec.takenOut,
+        capitalOut: round2(rec.stretches.reduce((t, s) => t + s.capitalOut, 0)),
       });
     } else if (view === "daily") {
       for (const [i, s] of rec.stretches.entries()) {
         const key = stretchKey(u.id, s);
         const at = lastSent.get(key);
-        out.push({ key, label: stretchLabel(s), userId: u.id, email: u.email, profit: s.profit, share: dues[i], settled: Boolean(s.end?.settled), sortKey: s.to, sentAt: at ? SENT_AT.format(new Date(at)) : null });
+        out.push({
+          key,
+          label: stretchLabel(s),
+          userId: u.id,
+          email: u.email,
+          profit: s.profit,
+          share: dues[i],
+          settled: Boolean(s.end?.settled),
+          sortKey: s.to,
+          sentAt: at ? SENT_AT.format(new Date(at)) : null,
+          takenOut: s.takenOut,
+          capitalOut: s.capitalOut,
+        });
       }
     } else {
-      const months = new Map<string, { profit: number; due: number; settled: boolean; any: boolean }>();
+      const months = new Map<string, { profit: number; due: number; settled: boolean; any: boolean; takenOut: number; capitalOut: number }>();
       for (const [i, s] of rec.stretches.entries()) {
         const m = s.to.slice(0, 7);
-        const cur = months.get(m) ?? { profit: 0, due: 0, settled: true, any: false };
+        const cur = months.get(m) ?? { profit: 0, due: 0, settled: true, any: false, takenOut: 0, capitalOut: 0 };
         cur.due = round2(cur.due + dues[i]);
+        cur.takenOut = round2(cur.takenOut + s.takenOut);
+        cur.capitalOut = round2(cur.capitalOut + s.capitalOut);
         if (s.profit !== null) {
           cur.profit = round2(cur.profit + s.profit);
           cur.any = true;
@@ -138,7 +158,7 @@ async function collection(users: { id: string; email: string }[], view: View): P
       }
       for (const [m, v] of months) {
         const profit = v.any ? v.profit : null;
-        out.push({ key: `${u.id}:${m}`, label: MONTH.format(noon(`${m}-15`)), userId: u.id, email: u.email, profit, share: v.due, settled: v.settled, sortKey: m });
+        out.push({ key: `${u.id}:${m}`, label: MONTH.format(noon(`${m}-15`)), userId: u.id, email: u.email, profit, share: v.due, settled: v.settled, sortKey: m, takenOut: v.takenOut, capitalOut: v.capitalOut });
       }
     }
   }
@@ -288,7 +308,10 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
             <h2 id="collection" className="pub-display mb-1 text-[28px] leading-none text-ink sm:text-[32px]">
               Today collection
             </h2>
-            <p className="text-[13px] text-ink3">What to collect: {OUR_PCT}% of what each account makes above its base capital. A loss is made good first.</p>
+            <p className="text-[13px] text-ink3">
+              What to collect: {OUR_PCT}% of what each account makes above its base capital. A loss, or money taken out of the base capital, is made good first; money
+              taken out of profit already shared is not a loss.
+            </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <Link href="/admin/vivek/bill" className="inline-flex h-9 items-center border border-line2 px-3.5 text-[13px] font-medium text-ink transition-colors hover:bg-surfaceh">
@@ -348,6 +371,11 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
                       <td className="tnum px-4 py-2.5 text-right whitespace-nowrap">
                         {r.profit !== null ? <span className={`text-[13px] font-semibold ${tone(r.profit)}`}>{signed(r.profit)}</span> : <span className="text-[12px] text-ink3">Position open</span>}
                         {!r.settled && r.profit !== null && <p className="mt-0.5 text-[11px] text-ink3">not settled yet</p>}
+                        {r.takenOut ? (
+                          <p className="mt-0.5 text-[11px] text-ink3">
+                            {rs(r.takenOut)} taken out{r.capitalOut ? `, ${rs(r.capitalOut)} of it from the base capital` : ""}
+                          </p>
+                        ) : null}
                       </td>
                       <td className="tnum px-4 py-2.5 text-right text-[13px] font-semibold whitespace-nowrap text-ink">{r.share > 0 ? rs(r.share) : "—"}</td>
                       {view === "daily" && (

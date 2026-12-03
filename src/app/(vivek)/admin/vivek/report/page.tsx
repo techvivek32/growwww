@@ -74,7 +74,8 @@ interface UserReport {
   tillDate: number | null;
   /** The last trading day covered by a settled stretch, or null. */
   settledTo: string | null;
-  /** Our share of each settled stretch: a loss is first made good up to the base capital (lib/balanceDays). */
+  /** Our share of each settled stretch: a loss, or money taken out of the base capital, is first made good
+   *  (lib/balanceDays). */
   due: Map<Stretch, number>;
   periodShare: number;
   tillShare: number;
@@ -232,7 +233,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ m
 
         <p className="mt-8 border-t border-line pt-3 text-[10.5px] leading-relaxed text-ink3">
           Figures are Groww&apos;s own (clear cash, margin in use, positions), read by MNHA every 15 minutes. A day&apos;s profit is the
-          account&apos;s worth after Groww settles it, less its worth before. Money paid in is not profit; money taken out lowers the account, and is made good before we share. Our share is{" "}
+          account&apos;s worth after Groww settles it, less its worth before. Money paid in is not profit. Money taken out comes first out of profit already shared, and
+          that is not a loss; what it takes from the base capital is made good before we share again. Our share is{" "}
           {OUR_SHARE_PCT}% of what the account makes above its base capital: a loss is made good first, and profit already shared is not shared again. &quot;After {OUR_SHARE_PCT}%&quot; is the profit less our share. Return: a day&apos;s
           profit on the worth it started with; a period&apos;s profit on the base capital. Days run together while a position stays open
           across them, and count in the month they end in. Only days Groww has settled are shown: a day waiting for Groww&apos;s
@@ -308,6 +310,7 @@ function Statement({ r, period, span, made }: { r: UserReport; period: string; s
                   {(s.takenOut > 0 || s.paidIn > 0) && (
                     <p className="text-[10.5px] text-ink3">
                       {s.takenOut > 0 && `${rs(s.takenOut)} taken out`}
+                      {s.capitalOut > 0 && `, ${rs(s.capitalOut)} of it from the base capital (made good first)`}
                       {s.takenOut > 0 && s.paidIn > 0 && " · "}
                       {s.paidIn > 0 && `${rs(s.paidIn)} paid in (not profit)`}
                     </p>
