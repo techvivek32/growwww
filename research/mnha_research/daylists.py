@@ -58,6 +58,9 @@ LISTS = {
 K = 5
 MAX_SPREAD = 0.005
 MAX_NEWS = 15
+# The picks' paper trades are OFF (3 Dec 2026): the owner made Book A the only paper candidate, and then, after Book A failed
+# validation, put everything back in research mode. The lists and the morning backtest still run; nothing trades.
+PICKS_ON = False
 PICK_K = 1
 PICK_MIN_BPS = 20.0  # a day trades only when the best gainer's past mean is at least this
 PICK_L = 120  # past sessions per stock
@@ -342,7 +345,7 @@ def morning() -> dict:
         log(f"{date} {label}: {fresh} of {len(syms)} fresh; gainers {[(r['symbol'], r['gap_pct']) for r in g_up]}; "
             f"losers {[(r['symbol'], r['gap_pct']) for r in g_dn]}" + (f"; news {upd['auto-news']}" if label == "open" else ""))
         out[label] = {"gainers": g_up, "losers": g_dn, "fresh": fresh, **({"news": upd["auto-news"]} if label == "open" else {})}
-    if out["open"]["fresh"]:  # a day with no fresh quote at 09:16 is a holiday: no paper trades
+    if PICKS_ON and out["open"]["fresh"]:  # a day with no fresh quote at 09:16 is a holiday: no paper trades
         out["picks"] = picks_open([r["symbol"] for r in out["open"]["gainers"]], tested)
     return out
 
