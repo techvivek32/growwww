@@ -450,25 +450,38 @@ def decide(wait: bool = True) -> dict:
 
 # ------------------------------------------------------------ settlement
 @njit(cache=True)
-def _walk_live(o, h, l, c, side, e, entry_bar, exit_bar, stop, slip, mkt, mstop):
+def _walk_live(o, h, l, c, side, e, entry_bar, exit_bar, stop, slip, mkt, mstop, target=0.0):
     """lab._walk for a stop-only position entered at price e (slippage included), plus the market stop:
     after the per-bar stop check, cover at the bar's close once the session's average stock has moved
-    `mstop` against the position since the entry bar. Returns (exit px, exit bar, reason)."""
+    `mstop` against the position since the entry bar. Returns (exit px, exit bar, reason).
+    `target` (a fraction of e, 0 = none; the owner's ₹5,000 profit target, 4 Dec 2026) books the profit once the
+    position is that far in favour: reason 2. Within a bar: a gap through the stop, a gap through the target, the stop
+    touched, the target touched — so when one bar reaches both, the stop counts (the cautious reading)."""
     if side > 0:
         sp = e * (1.0 - stop) if stop > 0 else -np.inf
+        tp = e * (1.0 + target) if target > 0 else np.inf
     else:
         sp = e * (1.0 + stop) if stop > 0 else np.inf
+        tp = e * (1.0 - target) if target > 0 else -np.inf
     for i in range(entry_bar + 1, exit_bar + 1):
         if side > 0:
             if o[i] <= sp:
                 return o[i] * (1.0 - slip), i, 1
+            if o[i] >= tp:
+                return o[i] * (1.0 - slip), i, 2
             if l[i] <= sp:
                 return sp * (1.0 - slip), i, 1
+            if h[i] >= tp:
+                return tp * (1.0 - slip), i, 2
         else:
             if o[i] >= sp:
                 return o[i] * (1.0 + slip), i, 1
+            if o[i] <= tp:
+                return o[i] * (1.0 + slip), i, 2
             if h[i] >= sp:
                 return sp * (1.0 + slip), i, 1
+            if l[i] <= tp:
+                return tp * (1.0 + slip), i, 2
         if mstop > 0 and i < exit_bar and side * mkt[i] <= -mstop:
             return c[i] * (1.0 - slip * side), i, 5
     return c[exit_bar] * (1.0 - slip * side), exit_bar, 0

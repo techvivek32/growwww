@@ -19,7 +19,7 @@ function istMinuteNow(): number {
   return ((Date.now() / 1000 + 19_800) % 86_400) / 60;
 }
 const fmtClock = (t: number) => new Date(t * 1000).toLocaleTimeString("en-IN", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit", hour12: false });
-const WHY: Record<number, string> = { 0: "15:15 square-off", 1: "₹5,000 stop", 5: "market stop", 6: "covered at 10:15 flip", 7: "closed by admin" };
+const WHY: Record<number, string> = { 0: "15:15 square-off", 1: "₹5,000 stop", 2: "₹5,000 target", 5: "market stop", 6: "covered at 10:15 flip", 7: "closed by admin" };
 const eyebrow = "font-mono text-[10.5px] tracking-[0.08em] text-ink3 uppercase";
 const th = "px-3 py-2 text-left font-mono text-[10.5px] tracking-[0.08em] text-ink3 uppercase";
 const td = "px-3 py-2 text-[12.5px] text-ink";

@@ -17,6 +17,9 @@ import time
 import numpy as np
 
 from . import config, live
+
+# The owner's profit target (4 Dec 2026): a paper trade ₹5,000 in profit (on price, before charges) is booked.
+TARGET_RS = 5_000.0
 from .costs import trade_costs
 
 BOOK = 500_000.0
@@ -102,7 +105,8 @@ def open_trade(symbol: str, side: str, note: str = "", stop_pct: float = 0.01, b
     t = _ist(at)
     rec = {"day": t[:10], "book": book, "side": side, "symbol": symbol, "entry_time": t[11:], "ltp_at_entry": px, "entry": entry, "qty": qty,
            "notional": round(entry * qty, 2), "stop": round(entry * (1 - stop_pct * sd), 2),
-           "stop_rule": f"{stop_pct * 100:g}% stop; " + ("exit if NIFTY moves 0.5% against from entry; " if market_stop else "") + "square-off 15:15",
+           "stop_rule": f"{stop_pct * 100:g}% stop; ₹{TARGET_RS:,.0f} profit target; " + ("exit if NIFTY moves 0.5% against from entry; " if market_stop else "") + "square-off 15:15",
+           "target_rs": TARGET_RS,
            "market_stop": market_stop,
            "nifty_at_entry": q.get("NIFTY"), "status": "open", "note": note}
     with _locked():
@@ -149,8 +153,9 @@ def close_trade(symbol: str, why: str = "admin exit", entry_time: str | None = N
 
 
 def watch() -> dict:
-    """The manual trades' exits, every 30 s while one is open: a short is covered on its stop, on a 0.5% NIFTY rebound
-    from entry, or at 15:15; a long is sold on its stop, on a 0.5% NIFTY drop, or at 15:15. Active trades are left to
+    """The manual trades' exits, every 30 s while one is open: a short is covered on its stop, once it is ₹5,000 in
+    profit (the owner's target, 4 Dec 2026), on a 0.5% NIFTY rebound from entry, or at 15:15; a long is sold on its stop,
+    at the ₹5,000 target, on a 0.5% NIFTY drop, or at 15:15. Active trades are left to
     active.py. Returns when nothing manual is open."""
     closed = 0
     while True:
@@ -171,13 +176,17 @@ def watch() -> dict:
                 continue
             sd = -1 if r["side"] == "short" else 1
             why = None
+            running = (px - r["entry"]) * r["qty"] * sd
+            tgt = r.get("target_rs", TARGET_RS)
             if (sd < 0 and px >= r["stop"]) or (sd > 0 and px <= r["stop"]):
                 why = "stop"
+            elif tgt and running >= tgt:
+                why = f"₹{tgt:,.0f} target"
             elif r.get("market_stop", True) and nif and r.get("nifty_at_entry") and ((sd < 0 and nif >= r["nifty_at_entry"] * 1.005) or (sd > 0 and nif <= r["nifty_at_entry"] * 0.995)):
                 why = "market moved 0.5% against"
             elif minute >= 15 * 60 + 15:
                 why = "square-off 15:15"
-            print(time.strftime("%H:%M:%S"), f"{r['side']} {r['symbol']} {px} nifty {nif} running {(px - r['entry']) * r['qty'] * sd:+.0f}", flush=True)
+            print(time.strftime("%H:%M:%S"), f"{r['side']} {r['symbol']} {px} nifty {nif} running {running:+.0f}", flush=True)
             if why:
                 try:
                     c = _close_at(r["symbol"], r["entry_time"], px, nif, at, why)
