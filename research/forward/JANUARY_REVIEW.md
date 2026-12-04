@@ -6,14 +6,19 @@ Agreed with the owner on 3 Dec 2026. During this period only the following run, 
 - the 09:10 live-decision snapshot;
 - the watchlists and the news list.
 
-Paper trading, real money and Phase 2 stay OFF.
+Real money and Phase 2 stay OFF.
+
+**Book A paper trading is ON again from 4 Dec 2026, at the owner's explicit instruction.** It is paper only: the
+livex session, with the ₹5,000 stop and one re-entry, starting Mon 7 Dec at 09:12. The website executor's real-money
+mode stays `off`, and the daily incident check records an incident if that ever changes. The alpha paper book and the
+watchlists' picks paper path stay off. Book A paper results are a separate record from the frozen forward test, which
+is unchanged.
 
 ## Safeguards in force
 
 1. **The alpha paper book stays paused** (`paper_books.active = 0`). Only the manual `paper-start` command can open a
    book. No timer, unit, API route or other module calls it (`tests/test_isolation.py`). The daily incident check
-   records an incident if any paper book becomes active. It does the same if the picks paper path is switched on or
-   Book A's paper timers are enabled.
+   records an incident if any alpha paper book becomes active, or if the picks paper path is switched on.
 2. **Execution isolation.**
    - The research server cannot place orders: its Groww client makes only GET requests, plus one POST for the login
      token.

@@ -58,3 +58,19 @@ def test_dataset_checksums(tmp_path, monkeypatch):
     assert incidents.verify_datasets(tmp_path) == {"lab_x": "ok"}
     (tmp_path / "lab_x" / "paths.npz").write_bytes(b"changed")
     assert incidents.verify_datasets(tmp_path)["lab_x"].startswith("mismatch")
+
+
+def test_real_money_switched_on_is_recorded(tmp_path, monkeypatch):
+    _setup(tmp_path, monkeypatch)
+    monkeypatch.setattr(incidents, "_check_forward", lambda found, days: None)
+    monkeypatch.setattr(incidents, "_check_shadow_and_survey", lambda found, days: None)
+    monkeypatch.setattr(incidents.shutil, "which", lambda name: None)
+    db.migrate()
+    with db.tx() as con:
+        con.execute("UPDATE paper_books SET active=0")
+    f = tmp_path / "live-trading.json"
+    monkeypatch.setattr(incidents, "LIVE_TRADING_FILE", f)
+    f.write_text(json.dumps({"settings": {"mode": "off", "activeMode": "off"}}))
+    assert incidents.check(dt.date(2026, 12, 8))["new"] == []
+    f.write_text(json.dumps({"settings": {"mode": "live"}}))
+    assert [x["kind"] for x in incidents.check(dt.date(2026, 12, 8))["new"]] == ["real_money_not_off"]

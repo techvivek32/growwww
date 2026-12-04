@@ -8,7 +8,8 @@ Checked every weekday after the 09:21 survey (`python -m mnha_research incidents
   shadow       the 09:10 live decision exists for every session since 4 Dec, and its pick equals the forward replay's
                pick (a different pick is recorded, not corrected)
   survey       the 09:21 order-book survey exists for every session, covers enough stocks, few quote errors
-  policy       no paper book is active, the picks paper path is off, Book A's paper timers are disabled
+  policy       real money stays OFF (the website executor's mode is "off"); the alpha paper book and the picks paper path
+               stay off; Book A paper trading is ON since 4 Dec 2026 (the owner's instruction), so its timers are not flagged
   datasets     the frozen research datasets (data/phase1/lab_old, lab_v2, lab_v3) still match their checksums
 """
 from __future__ import annotations
@@ -29,6 +30,9 @@ FROZEN = {"rules": "3d5d963cd2277129", "code": "cd527ec751034200", "models": "58
 OBSERVE_FROM = dt.date(2026, 12, 4)
 SURVEY_MIN_STOCKS = 150
 SURVEY_MAX_ERROR_SHARE = 0.10
+# Book A paper trading: switched OFF 3 Dec, back ON by the owner's instruction on 4 Dec 2026 (paper only, no orders).
+BOOK_A_PAPER_ON = True
+LIVE_TRADING_FILE = Path("/opt/mnha/data/live-trading.json")  # the website executor's settings (real money)
 BOOK_A_PAPER_TIMERS = ("mnha-livex-session.timer", "mnha-livex-settle.timer", "mnha-livex-decide.timer", "mnha-livex-flip.timer",
                        "mnha-livex-mark.timer", "mnha-live-decide.timer")
 DATASETS = {"lab_old": ("1a35b8cb857585b624d5e451064bf124", "91459b6b49a9b1096eaf8e9dba0f7cca"),
@@ -112,7 +116,12 @@ def _check_policy(found: list) -> None:
         found.append(("paper_book_active", None, f"active alpha paper book(s) {active}; policy: paper trading OFF"))
     if getattr(daylists, "PICKS_ON", False):
         found.append(("picks_paper_on", None, "daylists.PICKS_ON is True; policy: paper trading OFF"))
-    if shutil.which("systemctl"):
+    if LIVE_TRADING_FILE.exists():
+        st = json.loads(LIVE_TRADING_FILE.read_text())
+        st = st.get("settings", st)
+        if st.get("mode", "off") != "off" or st.get("activeMode", "off") != "off":
+            found.append(("real_money_not_off", None, f"website executor mode {st.get('mode')!r}, active {st.get('activeMode')!r}; policy: real money OFF"))
+    if shutil.which("systemctl") and not BOOK_A_PAPER_ON:
         for t in BOOK_A_PAPER_TIMERS:
             r = subprocess.run(["systemctl", "is-enabled", t], capture_output=True, text=True)
             if r.stdout.strip() == "enabled":
