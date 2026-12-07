@@ -142,3 +142,12 @@ def test_journal_keeps_every_past_paper_trade_once_with_its_mistake(tmp_path, mo
     rows = [json.loads(x) for x in (tmp_path / "journal.jsonl").read_text().splitlines()]
     assert {r["symbol"]: r["mistake"] for r in rows} == {"MANAPPURAM": None, "IEX": "stopped out"}
     assert learn.journal()["journaled"] == 0  # once
+
+
+def test_a_rule_set_without_a_stop_is_never_chosen(tmp_path, monkeypatch):
+    nostop = {"stop_rs": 0.0, "target_rs": 0.0, "reentries": 0, "mstop": 0.0, "flip_thr": 0.005}
+    days = _set(tmp_path, monkeypatch, nostop)  # the best rule set by far has no stop
+    out = learn.decide(int(days[-1]) + 1)
+    assert out["candidate"]["stop_rs"] > 0
+    oos, picks = learn.walk_forward(days, learn.matrix(dict(np.load(tmp_path / "set.npz", allow_pickle=True))))
+    assert all(learn.all_combos()[j]["stop_rs"] > 0 for _, j in picks)

@@ -38,10 +38,13 @@ DIR = config.DATA / "learn"
 EPOCH = dt.date(1970, 1, 1)
 START = (dt.date(2022, 1, 1) - EPOCH).days
 SELECT_FROM = dt.date(2023, 1, 1)
-GRID = {"stop_rs": [0.0, 3000.0, 5000.0, 7500.0], "target_rs": [0.0, 4000.0, 5000.0, 7500.0, 10000.0], "reentries": [0, 1],
+GRID = {"stop_rs": [0.0, 3000.0, 5000.0, 7500.0, 10000.0, 15000.0, 20000.0], "target_rs": [0.0, 4000.0, 5000.0, 7500.0, 10000.0], "reentries": [0, 1],
         "mstop": [0.0, 0.004, 0.005, 0.0075], "flip_thr": [None, 0.0025, 0.005]}
 SKIPS = {"regime": [True, False], "guard": [None, "close_call", "nifty_gap_up", "pick_gapped"]}
 WINDOW = 250  # sessions the gate looks back over
+# Capital protection (the owner's priority since 27 Nov 2026, a no-stop flip day lost Rs 15k): the learner may pick any rule
+# set EXCEPT one without a Rs stop. Rule sets without a stop are still priced, for comparison, but never chosen.
+REQUIRE_STOP = True
 MARGIN_RS = 10_000.0
 MARGIN_SHARE = 0.05
 DD_TOL = 1.10
@@ -85,7 +88,9 @@ def _scores(L: lab.Lab) -> np.ndarray:
         ok = (L.year < Y) & np.isfinite(y)
         path = DIR / f"models_{Y}.joblib"
         saved = joblib.load(path) if path.exists() else None
-        if saved is not None and saved["rows"] == int(ok.sum()):
+        if livex.model_path(Y).exists():
+            M = livex.load_models(Y)["models"]  # the year the paper session trades: its own frozen models, so the replay picks alike
+        elif saved is not None and saved["rows"] == int(ok.sum()):
             M = saved["models"]
         else:
             M = {k: livex._fit(X[k], y, ok) for k in X}
@@ -204,6 +209,17 @@ def lcb(x: np.ndarray) -> np.ndarray:
     return x.mean(axis=0) - 2 * x.std(axis=0) / np.sqrt(max(n, 1))
 
 
+def selectable() -> np.ndarray:
+    return np.array([(c["stop_rs"] > 0) or not REQUIRE_STOP for c in all_combos()])
+
+
+def _best(x: np.ndarray) -> int:
+    v = lcb(x)
+    if x.shape[1] == len(all_combos()):  # the real grid (a toy matrix in a test has no rule sets to filter)
+        v[~selectable()] = -np.inf
+    return int(np.argmax(v))
+
+
 def walk_forward(days: np.ndarray, N: np.ndarray) -> tuple[np.ndarray, list[tuple[str, int]]]:
     """The learner's out-of-sample daily P&L: each month's rules chosen from the sessions before that month only."""
     months = pd.to_datetime([_d(d) for d in days]).to_period("M")
@@ -213,7 +229,7 @@ def walk_forward(days: np.ndarray, N: np.ndarray) -> tuple[np.ndarray, list[tupl
         if m.start_time.date() < SELECT_FROM:
             continue
         tr, te = months < m, months == m
-        j = int(np.argmax(lcb(N[tr])))
+        j = _best(N[tr])
         oos[te] = N[te, j]
         picks.append((str(m), j))
     return oos, picks
@@ -259,7 +275,7 @@ def decide(today: int) -> dict:
     oos, picks = walk_forward(days, N)
     cur, last_from = champion_now()
     jc = combos.index(cur) if cur in combos else None
-    best = int(np.argmax(lcb(N)))
+    best = _best(N)
     w = np.nonzero(np.isfinite(oos))[0][-WINDOW:]
     out = {"date": _d(today), "sessions": int(len(days)), "window": [_d(days[w[0]]), _d(days[w[-1]])] if len(w) else None,
            "current": cur, "candidate": combos[best], "promoted": False}
