@@ -121,6 +121,12 @@ def guard_hit(guard: str | None, df: pd.DataFrame) -> str | None:
     if guard == "pick_gapped":  # the pick already moved more than 3% from yesterday's close by 09:20
         g = float(p0.get("gap920", np.nan)) if "gap920" in d else np.nan
         return "pick_gapped" if np.isfinite(g) and abs(g) > 0.03 else None
+    # the owner's "special attention to gainers and losers" (7 Dec 2026): yesterday's move rank among the day's stocks
+    r = float(p0.get("p_r1", np.nan)) if "p_r1" in d else np.nan
+    if guard == "yday_loser":  # the pick was among yesterday's ~5% biggest fallers: a short may meet the bounce
+        return "yday_loser" if np.isfinite(r) and r <= 0.05 else None
+    if guard == "yday_gainer":  # the pick was among yesterday's ~5% biggest risers: a short may meet the momentum
+        return "yday_gainer" if np.isfinite(r) and r >= 0.95 else None
     return None
 
 

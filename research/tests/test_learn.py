@@ -118,7 +118,7 @@ def test_the_learner_prices_a_day_with_the_paper_book_s_own_code():
     learn._W.update(o=o, h=h, l=lo, c=c, v=v)
     score = rng.normal(0, 1, 40)
     day = livex.TARGET_FROM
-    d, nets, feats = learn._sim_day((day, np.arange(40), syms, score, np.zeros(40), np.zeros(40), 3.0))
+    d, nets, feats = learn._sim_day((day, np.arange(40), syms, score, np.zeros(40), np.zeros(40), np.full(40, 0.5), 3.0))
     P = {s: np.stack([o[i], h[i], lo[i], c[i], v[i]]) for i, s in enumerate(syms)}
     order = np.argsort(score, kind="stable")
     cur = {"stop_rs": 5000.0, "target_rs": 5000.0, "reentries": 1, "mstop": 0.005, "flip_thr": 0.0025}
@@ -151,3 +151,10 @@ def test_a_rule_set_without_a_stop_is_never_chosen(tmp_path, monkeypatch):
     assert out["candidate"]["stop_rs"] > 0
     oos, picks = learn.walk_forward(days, learn.matrix(dict(np.load(tmp_path / "set.npz", allow_pickle=True))))
     assert all(learn.all_combos()[j]["stop_rs"] > 0 for _, j in picks)
+
+
+def test_gainer_and_loser_guards():
+    df = pd.DataFrame({"symbol": ["A", "B"], "score": [-2.0, 1.0], "n_gap": [0.0, 0.0], "gap920": [0.0, 0.0], "p_r1": [0.02, 0.5]})
+    assert livex.guard_hit("yday_loser", df) == "yday_loser" and livex.guard_hit("yday_gainer", df) is None
+    df.loc[0, "p_r1"] = 0.98
+    assert livex.guard_hit("yday_gainer", df) == "yday_gainer" and livex.guard_hit("yday_loser", df) is None

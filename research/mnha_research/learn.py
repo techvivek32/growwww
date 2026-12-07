@@ -40,7 +40,7 @@ START = (dt.date(2022, 1, 1) - EPOCH).days
 SELECT_FROM = dt.date(2023, 1, 1)
 GRID = {"stop_rs": [0.0, 3000.0, 5000.0, 7500.0, 10000.0, 15000.0, 20000.0], "target_rs": [0.0, 4000.0, 5000.0, 7500.0, 10000.0], "reentries": [0, 1],
         "mstop": [0.0, 0.004, 0.005, 0.0075], "flip_thr": [None, 0.0025, 0.005]}
-SKIPS = {"regime": [True, False], "guard": [None, "close_call", "nifty_gap_up", "pick_gapped"]}
+SKIPS = {"regime": [True, False], "guard": [None, "close_call", "nifty_gap_up", "pick_gapped", "yday_loser", "yday_gainer"]}
 WINDOW = 250  # sessions the gate looks back over
 # Capital protection (the owner's priority since 27 Nov 2026, a no-stop flip day lost Rs 15k): the learner may pick any rule
 # set EXCEPT one without a Rs stop. Rule sets without a stop are still priced, for comparison, but never chosen.
@@ -124,7 +124,7 @@ _W: dict = {}  # the panel's bars, set in the parent before the workers fork (sh
 
 def _sim_day(task: tuple) -> tuple[int, list[float], dict]:
     """Every base rule combination's net for one session (livex.price_day), plus the day's pick and guard features."""
-    day, rows, syms, score, n_gap, gap920, slip_bps = task
+    day, rows, syms, score, n_gap, gap920, p_r1, slip_bps = task
     P = {s: np.stack([_W["o"][r], _W["h"][r], _W["l"][r], _W["c"][r], _W["v"][r]]).astype(np.float64) for s, r in zip(syms, rows)}
     order = np.argsort(np.where(np.isfinite(score), score, np.inf), kind="stable")
     pick, nxt = syms[order[0]], syms[order[1]]
@@ -134,7 +134,7 @@ def _sim_day(task: tuple) -> tuple[int, list[float], dict]:
         legs = livex.price_day(day, pick, False, P, flips[b["flip_thr"]], slip_bps=slip_bps, rstop_rs=b["stop_rs"],
                                next_pick=nxt if b["reentries"] else None, target_rs=b["target_rs"], mstop=b["mstop"])
         nets.append(float(sum(L_["net"] for L_ in legs)))
-    df = pd.DataFrame({"symbol": syms, "score": score, "n_gap": n_gap, "gap920": gap920})
+    df = pd.DataFrame({"symbol": syms, "score": score, "n_gap": n_gap, "gap920": gap920, "p_r1": p_r1})
     feats = {"pick": pick, "next": nxt, **{g: bool(livex.guard_hit(g, df)) for g in SKIPS["guard"] if g}}
     return day, nets, feats
 
@@ -146,7 +146,8 @@ def _tasks(L: lab.Lab, score: np.ndarray, days: list[int], slip_bps: float = lab
         rows = np.nonzero(df.day.to_numpy() == d)[0]
         if len(rows) < 30 or int(np.isfinite(score[rows]).sum()) < 2:
             continue
-        out.append((d, rows, df.symbol.to_numpy()[rows].tolist(), score[rows], df.n_gap.to_numpy()[rows], df.gap920.to_numpy()[rows], slip_bps))
+        p_r1 = df.p_r1.to_numpy()[rows] if "p_r1" in df else np.full(len(rows), np.nan)
+        out.append((d, rows, df.symbol.to_numpy()[rows].tolist(), score[rows], df.n_gap.to_numpy()[rows], df.gap920.to_numpy()[rows], p_r1, slip_bps))
     return out
 
 
