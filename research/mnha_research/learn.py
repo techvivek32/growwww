@@ -326,6 +326,25 @@ def journal() -> dict:
                "mistake": None if t["net"] >= 0 else {1: "stopped out", 5: "market turned against", 6: "covered at the 10:15 flip",
                                                       0: "wrong all day", 7: "closed by hand"}.get(code, why)}
         new.append(rec)
+    # every other paper trade too (opened by hand, the news / picks / scan books): their losses are lessons as well
+    from . import manual
+
+    for t in manual._load():
+        if t.get("status") != "closed" or t.get("net") is None:
+            continue
+        k = (str(t.get("day")), f"{t.get('book', 'manual')}:{t['symbol']}:{t.get('entry_time')}")
+        if k in seen:
+            continue
+        why = str(t.get("why") or "")
+        rec = {"date": k[0], "leg": k[1], "symbol": t["symbol"], "side": -1 if t.get("side") == "short" else 1, "entry": t.get("entry"),
+               "exit": t.get("exit"), "net": round(float(t["net"]), 2), "closed_by": why, "book": t.get("book", "manual"),
+               "note": t.get("note"),
+               "mistake": None if float(t["net"]) >= 0 else ("stopped out" if why.startswith("stop") or "trailing stop" in why else
+                                                            "market turned against" if "market" in why else
+                                                            "closed by hand" if "admin" in why or "owner" in why else
+                                                            "book stopped" if "stopped" in why else why)}
+        new.append(rec)
+        seen.add(k)
     if new:
         DIR.mkdir(parents=True, exist_ok=True)
         with open(f, "a") as fh:

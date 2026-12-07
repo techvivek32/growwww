@@ -126,3 +126,19 @@ def test_the_learner_prices_a_day_with_the_paper_book_s_own_code():
                            target_rs=5000.0, mstop=0.005)
     assert nets[learn.base_combos().index(cur)] == pytest.approx(sum(L["net"] for L in legs))
     assert feats["pick"] == syms[order[0]]
+
+
+def test_journal_keeps_every_past_paper_trade_once_with_its_mistake(tmp_path, monkeypatch):
+    from mnha_research import manual
+
+    monkeypatch.setattr(learn, "DIR", tmp_path)
+    trades = [{"symbol": "MANAPPURAM", "side": "short", "entry": 264.22, "exit": 262.13, "entry_time": "11:25:56", "day": "2026-12-04",
+               "status": "closed", "net": 3731.15, "why": "₹4,000 target", "book": "manual"},
+              {"symbol": "IEX", "side": "long", "entry": 171.0, "exit": 168.0, "entry_time": "09:30:00", "day": "2026-11-25",
+               "status": "closed", "net": -4057.0, "why": "trailing stop 0.8% from 1171.00", "book": "active"},
+              {"symbol": "X", "side": "short", "entry": 1.0, "entry_time": "10:00:00", "day": "2026-12-07", "status": "open", "net": None}]
+    monkeypatch.setattr(manual, "_load", lambda: trades)
+    assert learn.journal()["journaled"] == 2
+    rows = [json.loads(x) for x in (tmp_path / "journal.jsonl").read_text().splitlines()]
+    assert {r["symbol"]: r["mistake"] for r in rows} == {"MANAPPURAM": None, "IEX": "stopped out"}
+    assert learn.journal()["journaled"] == 0  # once
