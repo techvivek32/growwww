@@ -40,7 +40,12 @@ START = (dt.date(2022, 1, 1) - EPOCH).days
 SELECT_FROM = dt.date(2023, 1, 1)
 GRID = {"stop_rs": [0.0, 3000.0, 5000.0, 7500.0, 10000.0, 15000.0, 20000.0], "target_rs": [0.0, 4000.0, 5000.0, 7500.0, 10000.0], "reentries": [0, 1],
         "mstop": [0.0, 0.004, 0.005, 0.0075], "flip_thr": [None, 0.0025, 0.005]}
-SKIPS = {"regime": [True, False], "guard": [None, "close_call", "nifty_gap_up", "pick_gapped", "yday_loser", "yday_gainer"]}
+SKIPS = {"regime": [True, False], "guard": [None, "close_call", "nifty_gap_up", "pick_gapped", "yday_loser", "yday_gainer",
+                                            "news_good", "reco_up", "deal_buy", "sector_good"]}
+# Guards built on the morning news agent's own sources (from 8 Dec 2026): selectable only once that many sessions carry them.
+# news_good also has history: Business Today's pre-open stories since 2021 (data/news_agent/bt_stories.csv).
+AGENT_GUARDS = {"reco_up", "deal_buy", "sector_good"}
+MIN_AGENT_SESSIONS = 40
 WINDOW = 250  # sessions the gate looks back over
 # Capital protection (the owner's priority since 27 Nov 2026, a no-stop flip day lost Rs 15k): the learner may pick any rule
 # set EXCEPT one without a Rs stop. Rule sets without a stop are still priced, for comparison, but never chosen.
@@ -124,7 +129,7 @@ _W: dict = {}  # the panel's bars, set in the parent before the workers fork (sh
 
 def _sim_day(task: tuple) -> tuple[int, list[float], dict]:
     """Every base rule combination's net for one session (livex.price_day), plus the day's pick and guard features."""
-    day, rows, syms, score, n_gap, gap920, p_r1, slip_bps = task
+    day, rows, syms, score, n_gap, gap920, p_r1, newsf, slip_bps = task
     P = {s: np.stack([_W["o"][r], _W["h"][r], _W["l"][r], _W["c"][r], _W["v"][r]]).astype(np.float64) for s, r in zip(syms, rows)}
     order = np.argsort(np.where(np.isfinite(score), score, np.inf), kind="stable")
     pick, nxt = syms[order[0]], syms[order[1]]
@@ -135,7 +140,9 @@ def _sim_day(task: tuple) -> tuple[int, list[float], dict]:
                                next_pick=nxt if b["reentries"] else None, target_rs=b["target_rs"], mstop=b["mstop"])
         nets.append(float(sum(L_["net"] for L_ in legs)))
     df = pd.DataFrame({"symbol": syms, "score": score, "n_gap": n_gap, "gap920": gap920, "p_r1": p_r1})
-    feats = {"pick": pick, "next": nxt, **{g: bool(livex.guard_hit(g, df)) for g in SKIPS["guard"] if g}}
+    for c in ("news_score", "reco_upside", "deal_buy", "sector_score"):
+        df[c] = [newsf["stocks"].get(s, {}).get(c) for s in syms]
+    feats = {"pick": pick, "next": nxt, "has_agent": bool(newsf["agent"]), **{g: bool(livex.guard_hit(g, df)) for g in SKIPS["guard"] if g}}
     return day, nets, feats
 
 
@@ -147,7 +154,8 @@ def _tasks(L: lab.Lab, score: np.ndarray, days: list[int], slip_bps: float = lab
         if len(rows) < 30 or int(np.isfinite(score[rows]).sum()) < 2:
             continue
         p_r1 = df.p_r1.to_numpy()[rows] if "p_r1" in df else np.full(len(rows), np.nan)
-        out.append((d, rows, df.symbol.to_numpy()[rows].tolist(), score[rows], df.n_gap.to_numpy()[rows], df.gap920.to_numpy()[rows], p_r1, slip_bps))
+        out.append((d, rows, df.symbol.to_numpy()[rows].tolist(), score[rows], df.n_gap.to_numpy()[rows], df.gap920.to_numpy()[rows], p_r1,
+                    news_features(d), slip_bps))
     return out
 
 
@@ -175,6 +183,8 @@ def update_set(today: int) -> dict:
     if not todo:
         return {"added": 0, "sessions": len(have)}
     score = _scores(L)
+    np.save(DIR / "sessions.npy", np.unique(L.df.day.to_numpy()))
+    _BT.clear()
     res = _run(L, _tasks(L, score, todo))
     skip = _regime_skip(L)
     days = np.array([r[0] for r in res], dtype=np.int64)
@@ -187,6 +197,62 @@ def update_set(today: int) -> dict:
     o = np.argsort(days, kind="stable")
     np.savez(f, key=key, days=days[o], nets=nets[o], regime_skip=reg[o], feats=np.array([feats[i] for i in o], dtype=object))
     return {"added": len(res), "sessions": len(days)}
+
+
+# ------------------------------------------------------------------ news, per session (history + the agent's mornings)
+_BT: dict = {}
+
+
+def _bt_history() -> dict[int, dict[str, int]]:
+    """{session day: {symbol: summed good/bad score}} of Business Today stories published after the previous session's 15:30
+    and at or before 09:15 (lastmod), counting stories that name at most news.MAX_SYMS stocks, as news.py does."""
+    if _BT:
+        return _BT
+    from . import news, news_agent
+
+    rows = []
+    f = news_agent.DIR / "bt_stories.csv"
+    if f.exists():
+        st = pd.read_csv(f)
+        rows += list(zip(st.lastmod.astype(str), st.url.astype(str)))
+    for g in sorted(news_agent.DIR.glob("20*.json")):  # the agent's daily pulls after the archive ends
+        try:
+            rows += [(h["at"], h["url"]) for h in json.loads(g.read_text()).get("headlines", []) if h.get("source") == "bt_preopen" and h.get("at")]
+        except (OSError, ValueError, KeyError):
+            pass
+    by: dict[int, dict[str, int]] = {}
+    sessions = sorted(int(d) for d in np.load(DIR / "sessions.npy")) if (DIR / "sessions.npy").exists() else []
+    for lm, url in dict.fromkeys(rows):
+        if "/story/" not in url:
+            continue
+        slug = news.slug_of(url)
+        syms = news.link(slug)
+        if not syms or len(syms) > news.MAX_SYMS:
+            continue
+        t = dt.datetime.fromisoformat(lm[:19])
+        d0 = (t.date() - EPOCH).days + (1 if t.time() > dt.time(15, 30) else 0)  # after the close: the next session's news
+        i = int(np.searchsorted(sessions, d0)) if sessions else None
+        if i is None or i >= len(sessions):
+            continue
+        day = sessions[i]
+        if day == (t.date() - EPOCH).days and t.time() > dt.time(9, 15):
+            continue  # published during the session: not pre-open news
+        sc = news.score(slug) if hasattr(news, "score") else 0
+        for sym in syms:
+            by.setdefault(day, {})[sym] = by.get(day, {}).get(sym, 0) + sc
+    _BT.update(by)
+    return _BT
+
+
+def news_features(day: int) -> dict:
+    """The morning's per-stock news features for one session: Business Today history for news_score, plus the agent's file."""
+    from . import news_agent
+
+    stocks = {s: {"news_score": v} for s, v in _bt_history().get(int(day), {}).items()}
+    agent = news_agent.today_features(_d(day))
+    for s, v in agent.items():  # on a morning the agent ran, its score (Business Today + moneycontrol news) is the one used
+        stocks[s] = {"news_score": v.get("news_score") or 0, **{k: v.get(k) for k in ("reco_upside", "deal_buy", "sector_score")}}
+    return {"stocks": stocks, "agent": bool(agent)}
 
 
 # ------------------------------------------------------------------ 2-4. learning without hindsight, and the gate
@@ -210,8 +276,12 @@ def lcb(x: np.ndarray) -> np.ndarray:
     return x.mean(axis=0) - 2 * x.std(axis=0) / np.sqrt(max(n, 1))
 
 
+_AGENT_SESSIONS = {"n": 0}
+
+
 def selectable() -> np.ndarray:
-    return np.array([(c["stop_rs"] > 0) or not REQUIRE_STOP for c in all_combos()])
+    agent_ok = _AGENT_SESSIONS["n"] >= MIN_AGENT_SESSIONS
+    return np.array([((c["stop_rs"] > 0) or not REQUIRE_STOP) and (agent_ok or c["guard"] not in AGENT_GUARDS) for c in all_combos()])
 
 
 def _best(x: np.ndarray) -> int:
@@ -272,6 +342,7 @@ def decide(today: int) -> dict:
     """Whether the learner's current choice replaces the paper rules, and if so from which day."""
     S = dict(np.load(DIR / "set.npz", allow_pickle=True))
     days, N = S["days"], matrix(S)
+    _AGENT_SESSIONS["n"] = int(sum(bool(f.get("has_agent")) for f in S["feats"]))
     combos = all_combos()
     oos, picks = walk_forward(days, N)
     cur, last_from = champion_now()

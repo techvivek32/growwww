@@ -118,7 +118,7 @@ def test_the_learner_prices_a_day_with_the_paper_book_s_own_code():
     learn._W.update(o=o, h=h, l=lo, c=c, v=v)
     score = rng.normal(0, 1, 40)
     day = livex.TARGET_FROM
-    d, nets, feats = learn._sim_day((day, np.arange(40), syms, score, np.zeros(40), np.zeros(40), np.full(40, 0.5), 3.0))
+    d, nets, feats = learn._sim_day((day, np.arange(40), syms, score, np.zeros(40), np.zeros(40), np.full(40, 0.5), {"stocks": {}, "agent": False}, 3.0))
     P = {s: np.stack([o[i], h[i], lo[i], c[i], v[i]]) for i, s in enumerate(syms)}
     order = np.argsort(score, kind="stable")
     cur = {"stop_rs": 5000.0, "target_rs": 5000.0, "reentries": 1, "mstop": 0.005, "flip_thr": 0.0025}

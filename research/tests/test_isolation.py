@@ -12,7 +12,7 @@ from mnha_research import daylists, forward, incidents
 
 PKG = Path(__file__).resolve().parents[1] / "mnha_research"
 DEPLOY = Path(__file__).resolve().parents[1] / "deploy"
-OBSERVERS = ("shadow", "forward", "daylists", "news", "incidents")
+OBSERVERS = ("shadow", "forward", "daylists", "news", "incidents", "news_agent")
 # livex functions the observers may call: all compute or read, none writes (checked below)
 LIVEX_READ_ONLY = {"prepare_ctx", "nifty_first", "full_features", "regime_flags", "habits", "rstop_frac", "flip_decision",
                    "price_day", "load_models", "model_path"}

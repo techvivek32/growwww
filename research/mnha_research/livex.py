@@ -121,6 +121,18 @@ def guard_hit(guard: str | None, df: pd.DataFrame) -> str | None:
     if guard == "pick_gapped":  # the pick already moved more than 3% from yesterday's close by 09:20
         g = float(p0.get("gap920", np.nan)) if "gap920" in d else np.nan
         return "pick_gapped" if np.isfinite(g) and abs(g) > 0.03 else None
+    # the morning news agent (news_agent.py, 7 Dec 2026): the pick's news, broker targets, deals and sector news
+    def col(c):
+        v = p0.get(c) if c in d else None
+        return None if v is None or (isinstance(v, float) and not np.isfinite(v)) else v
+    if guard == "news_good":  # good company news before the open: a short goes against it
+        return "news_good" if (col("news_score") or 0) >= 1 else None
+    if guard == "reco_up":  # brokers' average target 15% or more above the price
+        return "reco_up" if (col("reco_upside") or 0) >= 0.15 else None
+    if guard == "deal_buy":  # a bulk or block BUY deal in the pick
+        return "deal_buy" if bool(col("deal_buy")) else None
+    if guard == "sector_good":  # strongly good news for the pick's sector
+        return "sector_good" if (col("sector_score") or 0) >= 2 else None
     # the owner's "special attention to gainers and losers" (7 Dec 2026): yesterday's move rank among the day's stocks
     r = float(p0.get("p_r1", np.nan)) if "p_r1" in d else np.nan
     if guard == "yday_loser":  # the pick was among yesterday's ~5% biggest fallers: a short may meet the bounce
@@ -408,7 +420,17 @@ def decide(wait: bool = True, ctx: dict | None = None) -> dict:
     df = full_features(d, day, bars, bench["o"] if bench else np.nan, hab, nf, models, panel_vs=ctx["panel_vs"])
     if len(df) < live.MIN_ROWS:
         raise RuntimeError(f"only {len(df)} scorable rows")
+    try:  # the morning news agent's features, per stock (none when it left no file today)
+        from . import news_agent
+        nf_ = news_agent.today_features(date.isoformat())
+    except Exception:  # noqa: BLE001  news never blocks a decision
+        nf_ = {}
+    for c in ("news_score", "reco_upside", "deal_buy", "sector_score"):
+        df[c] = [nf_.get(s_, {}).get(c) for s_ in df.symbol]
     flags = apply_params(regime_flags(models, day, nf[1], float(df.m_first_up.iloc[0])), df, params_for(day))
+    p_ = df.sort_values("score", kind="stable").iloc[0]
+    if nf_.get(p_.symbol):
+        flags["pick_news"] = nf_[p_.symbol]  # recorded with the decision, for the journal and the learner
     pick = df.sort_values("score", kind="stable").iloc[0]
     lt, lt_at = {}, None
     if not late:

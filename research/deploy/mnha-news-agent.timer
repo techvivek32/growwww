@@ -1,0 +1,10 @@
+[Unit]
+Description=MNHA morning news agent: 08:30 and a final refresh at 08:58 IST, Mon-Fri (the 09:20 decision reads the last)
+
+[Timer]
+OnCalendar=Mon..Fri *-*-* 03:00:00 UTC
+OnCalendar=Mon..Fri *-*-* 03:28:00 UTC
+Persistent=false
+
+[Install]
+WantedBy=timers.target
