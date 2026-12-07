@@ -19,7 +19,7 @@ function istMinuteNow(): number {
   return ((Date.now() / 1000 + 19_800) % 86_400) / 60;
 }
 const fmtClock = (t: number) => new Date(t * 1000).toLocaleTimeString("en-IN", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit", hour12: false });
-const WHY: Record<number, string> = { 0: "15:15 square-off", 1: "₹5,000 stop", 2: "₹5,000 target", 5: "market stop", 6: "covered at 10:15 flip", 7: "closed by admin" };
+const WHY: Record<number, string> = { 0: "15:15 square-off", 1: "₹ stop-loss", 2: "₹ profit target", 5: "market stop", 6: "covered at 10:15 flip", 7: "closed by admin" };
 const eyebrow = "font-mono text-[10.5px] tracking-[0.08em] text-ink3 uppercase";
 const th = "px-3 py-2 text-left font-mono text-[10.5px] tracking-[0.08em] text-ink3 uppercase";
 const td = "px-3 py-2 text-[12.5px] text-ink";
@@ -94,7 +94,7 @@ const hhmm = (minute: number) => `${String(Math.floor(minute / 60)).padStart(2, 
 /** Book A fills at the CLOSE of a 5-minute bar: bar 0 closes 09:20, bar b at 09:20 + 5b. */
 
 /** The open paper position at the latest live mark, and the day's running P&L so far. */
-const LEG_TITLE: Record<string, string> = { short: "Short (09:20 pick)", flip_long: "Flip long (10:15)", admin_long: "Admin long", admin_short: "Admin short", reentry_short: "Re-entry short (after the ₹5,000 stop)" };
+const LEG_TITLE: Record<string, string> = { short: "Short (09:20 pick)", flip_long: "Flip long (10:15)", admin_long: "Admin long", admin_short: "Admin short", reentry_short: "Re-entry short (after the ₹ stop-loss)" };
 
 function LiveNow({ mark, marks, today, events }: { mark: LivexMark | null; marks: LivexReport["marks_today"]; today: LivexDay | null; events: NonNullable<LivexReport["events_today"]> }) {
   // Only while a trade is live. Once the day is settled (or skipped, or before 09:20) the card is empty: the

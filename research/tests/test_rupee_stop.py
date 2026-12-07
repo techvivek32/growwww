@@ -78,4 +78,4 @@ def test_live_check_records_the_same_stop_and_re_entry_as_settle(tmp_path, monke
     legs = livex._legs_today(con, DAY, con.execute("SELECT status, skip, pick, pick_px, flip, flip_symbol, flip_px FROM livex_days WHERE day=?", (DAY,)).fetchone())
     assert [(L["leg"], L["closed"], L["how"]) for L in legs] == [("short", True, "₹5,000 stop"), ("reentry_short", False, None)]
     assert legs[1]["entry"] == pytest.approx(settle[1]["entry"], rel=1e-9) and legs[1]["qty"] == settle[1]["qty"]
-    assert livex.rupee_stop_check(_at(DAY - 1, 9, 35, 10), con)["why"].startswith("the ₹ stop starts")
+    assert livex.rupee_stop_check(_at(DAY - 1, 9, 35, 10), con)["why"].startswith("no ₹ stop or target in force")

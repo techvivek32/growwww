@@ -1,0 +1,9 @@
+[Unit]
+Description=MNHA self-learning engine: 08:25 IST Mon-Fri, after the morning data build (08:10) and before the paper session (09:12)
+
+[Timer]
+OnCalendar=Mon..Fri *-*-* 02:55:00 UTC
+Persistent=false
+
+[Install]
+WantedBy=timers.target

@@ -76,6 +76,65 @@ RSTOP_REENTRIES = 1
 # before it was added. Days before TARGET_FROM keep their settled pricing.
 TARGET_RS = 5_000.0
 TARGET_FROM = (dt.date(2026, 12, 7) - dt.date(1970, 1, 1)).days
+# The self-learning engine (learn.py, the owner's instruction of 7 Dec 2026) may replace these rules for PAPER trading:
+# data/learn/champion.json lists rule sets with the day each takes effect. Every function that applies a rule to a day
+# asks params_for(day); with no file (or before its first entry) the rules are exactly the constants above.
+LEARN_FILE = config.DATA / "learn" / "champion.json"
+_PCACHE: dict = {"mtime": None, "hist": []}
+
+
+def base_params(day: int) -> dict:
+    return {"stop_rs": RSTOP_RS if day >= RSTOP_FROM else 0.0, "reentries": RSTOP_REENTRIES,
+            "target_rs": TARGET_RS if day >= TARGET_FROM else 0.0, "mstop": MSTOP, "flip_thr": FLIP_THR, "regime": True, "guard": None}
+
+
+def params_for(day: int) -> dict:
+    """The paper rules in force on `day`: the constants, overridden by every learned rule set that took effect by then."""
+    p = base_params(day)
+    try:
+        mt = LEARN_FILE.stat().st_mtime
+    except OSError:
+        return p
+    if _PCACHE["mtime"] != mt:
+        try:
+            _PCACHE.update(mtime=mt, hist=sorted(json.loads(LEARN_FILE.read_text()).get("history", []), key=lambda h: h["from"]))
+        except (OSError, ValueError):
+            return p
+    for h in _PCACHE["hist"]:
+        if (dt.date.fromisoformat(h["from"]) - dt.date(1970, 1, 1)).days <= day:
+            p.update({k: v for k, v in (h.get("params") or {}).items() if k in p})
+    return p
+
+
+def guard_hit(guard: str | None, df: pd.DataFrame) -> str | None:
+    """A learned 'mistake guard' that blocks the day's short (None: no guard). df: the day's scored rows."""
+    if not guard or df is None or len(df) < 2:
+        return None
+    d = df.sort_values("score", kind="stable")
+    p0, p1 = d.iloc[0], d.iloc[1]
+    if guard == "close_call":  # the two lowest scores nearly tied: the pick is mostly model noise
+        sd = float(d.score.std()) or 1.0
+        return "close_call" if (float(p1.score) - float(p0.score)) / sd < 0.1 else None
+    if guard == "nifty_gap_up":  # NIFTY opened more than 0.4% up: a broad rally against the short
+        ng = float(p0.get("n_gap", np.nan)) if "n_gap" in d else np.nan
+        return "nifty_gap_up" if np.isfinite(ng) and ng > 0.004 else None
+    if guard == "pick_gapped":  # the pick already moved more than 3% from yesterday's close by 09:20
+        g = float(p0.get("gap920", np.nan)) if "gap920" in d else np.nan
+        return "pick_gapped" if np.isfinite(g) and abs(g) > 0.03 else None
+    return None
+
+
+def apply_params(flags: dict, df: pd.DataFrame | None, pp: dict) -> dict:
+    """The day's skip decision under the rules in force: the regime skip (unless learned off) and a learned guard."""
+    flags = dict(flags)
+    if not pp.get("regime", True):
+        flags["regime_off"] = True
+        flags["skip"] = False
+    g = guard_hit(pp.get("guard"), df)
+    if g:
+        flags["guard"] = g
+        flags["skip"] = True
+    return flags
 log = live.log
 
 
@@ -343,7 +402,7 @@ def decide(wait: bool = True, ctx: dict | None = None) -> dict:
     df = full_features(d, day, bars, bench["o"] if bench else np.nan, hab, nf, models, panel_vs=ctx["panel_vs"])
     if len(df) < live.MIN_ROWS:
         raise RuntimeError(f"only {len(df)} scorable rows")
-    flags = regime_flags(models, day, nf[1], float(df.m_first_up.iloc[0]))
+    flags = apply_params(regime_flags(models, day, nf[1], float(df.m_first_up.iloc[0])), df, params_for(day))
     pick = df.sort_values("score", kind="stable").iloc[0]
     lt, lt_at = {}, None
     if not late:
@@ -365,7 +424,8 @@ def decide(wait: bool = True, ctx: dict | None = None) -> dict:
                     (day, "decided", models["meta"]["year"], time.time(), int(flags["skip"]), json.dumps(flags), len(df), pick.symbol,
                      float(pick.px_0920), lt.get(pick.symbol), json.dumps({"bars": len(bars), "late": late, "ltp_at": lt_at})))
     out = {"day": date.isoformat(), "status": "decided" + (" (late replay)" if late else ""), "rows": len(df), "regime": flags,
-           "action": "SKIP today (regime)" if flags["skip"] else f"SHORT {pick.symbol} @ {pick.px_0920:.2f} (full book), market stop 0.5%, flip check 10:15",
+           "action": (f"SKIP today ({flags.get('guard') or 'regime'})" if flags["skip"] else
+                      f"SHORT {pick.symbol} @ {pick.px_0920:.2f} (full book), market stop {params_for(day)['mstop']:.1%}, flip check 10:15"),
            "pick": {"symbol": pick.symbol, "score": round(float(pick.score), 4), "px_0920": float(pick.px_0920), "ltp": lt.get(pick.symbol)},
            "bottom5": [{"symbol": r.symbol, "score": round(float(r.score), 4)} for r in df.sort_values("score").head(5).itertuples()]}
     log(json.dumps(out))
@@ -407,11 +467,12 @@ def _partial_paths(day: int, symbols: list[str], upto_bar: int) -> dict[str, np.
     return out
 
 
-def flip_decision(P: dict[str, np.ndarray]) -> tuple[bool, str | None, float]:
-    """(flip?, top gainer, median move since the open) at the close of FLIP_BAR, over the session's rows."""
+def flip_decision(P: dict[str, np.ndarray], thr: float | None = FLIP_THR) -> tuple[bool, str | None, float]:
+    """(flip?, top gainer, median move since the open) at the close of FLIP_BAR, over the session's rows.
+    thr None: the flip is off (a learned rule)."""
     since = {s: a[3, FLIP_BAR] / a[0, 0] - 1 for s, a in P.items()}
     med = float(np.median(list(since.values())))
-    if med <= FLIP_THR:
+    if thr is None or med <= thr:
         return False, None, med
     cand = {s: v for s, v in since.items() if P[s][3, 0] >= FLIP_MIN_PX}
     top = max(cand, key=cand.get) if cand else None
@@ -432,7 +493,7 @@ def flip() -> dict:
     if len(P) < max(live.MIN_ROWS, 0.8 * len(rows)):
         # Record nothing on thin data: the session retries a flip() that raises.
         raise RuntimeError(f"only {len(P)} of {len(rows)} names have the 10:10-10:15 bar")
-    do, top, med = flip_decision(P)
+    do, top, med = flip_decision(P, params_for(day)["flip_thr"])
     px = float(P[top][3, FLIP_BAR]) if do and top else None
     with con:
         # The first flip decision stands: another run never overwrites it.
@@ -462,7 +523,8 @@ def rstop_frac(e: float, rstop_rs: float) -> float:
 
 
 def price_day(day: int, pick: str, skip: bool, P: dict[str, np.ndarray], flip_rec: tuple | None = None, slip_bps: float = lab.SLIP_BPS,
-              admin: tuple | None = None, rstop_rs: float = 0.0, next_pick: str | None = None, target_rs: float = 0.0) -> list[dict]:
+              admin: tuple | None = None, rstop_rs: float = 0.0, next_pick: str | None = None, target_rs: float = 0.0,
+              mstop: float = MSTOP) -> list[dict]:
     """The day's legs priced exactly like exp/search/engine.day_pnl for this variant. `admin` = (bar, price) when the
     admin reversed the short into a long of the same stock by hand (livex_events 'admin_reverse'): the short is covered
     at that price in that bar (unless the market stop got there first) and a long runs from there to 15:15."""
@@ -479,7 +541,7 @@ def price_day(day: int, pick: str, skip: bool, P: dict[str, np.ndarray], flip_re
     slip = max(slip_bps / 1e4, 0.5 * float(lab.tick_size(np.array([a[3, 0]]), np.array([day]))[0]) / float(a[3, 0]))
     e = a[3, 0] * (1 - slip)
     q = math.floor(BOOK / e)
-    x, xbar, why = live._walk_live(a[0], a[1], a[2], a[3], -1, e, 0, xb, rstop_frac(e, rstop_rs) if admin is None else 0.0, slip, mkt, MSTOP,
+    x, xbar, why = live._walk_live(a[0], a[1], a[2], a[3], -1, e, 0, xb, rstop_frac(e, rstop_rs) if admin is None else 0.0, slip, mkt, mstop,
                                    target=rstop_frac(e, target_rs) if admin is None else 0.0)
     if xbar == xb and why == 0 and do:
         why = 6
@@ -497,7 +559,7 @@ def price_day(day: int, pick: str, skip: bool, P: dict[str, np.ndarray], flip_re
         s3 = max(slip_bps / 1e4, 0.5 * float(lab.tick_size(np.array([g[3, xbar]]), np.array([day]))[0]) / float(g[3, xbar]))
         e3 = g[3, xbar] * (1 - s3)
         q3 = math.floor(BOOK / e3)
-        x3, xb3, why3 = live._walk_live(g[0], g[1], g[2], g[3], -1, e3, xbar, xb, rstop_frac(e3, rstop_rs), s3, mkt, MSTOP,
+        x3, xb3, why3 = live._walk_live(g[0], g[1], g[2], g[3], -1, e3, xbar, xb, rstop_frac(e3, rstop_rs), s3, mkt, mstop,
                                         target=rstop_frac(e3, target_rs))
         if xb3 == xb and why3 == 0 and do:
             why3 = 6
@@ -681,7 +743,7 @@ def settle(day: int | None = None) -> dict:
     if r[3] is not None:
         flip_rec = (bool(r[3]), r[4], np.nan)
     else:
-        do, top, _med = flip_decision(P)
+        do, top, _med = flip_decision(P, params_for(day)["flip_thr"])
         flip_rec = (do, top, np.nan)
         store_flip = (int(do), top, float(P[top][3, FLIP_BAR]) if do and top else None)
     ev = con.execute("SELECT bar, value, info FROM livex_events WHERE day=? AND kind='admin_reverse'", (day,)).fetchone()
@@ -690,13 +752,14 @@ def settle(day: int | None = None) -> dict:
         mode = (json.loads(ev[2] or "{}").get("mode") or "reverse") if ev[2] else "reverse"
         cl = con.execute("SELECT bar, value FROM livex_events WHERE day=? AND kind='admin_close_long'", (day,)).fetchone()
         admin = (int(ev[0]), float(ev[1]), mode, (int(cl[0]), float(cl[1])) if cl else None)
-    rs_on = day >= RSTOP_FROM
+    pp = params_for(day)
+    rs_on = pp["stop_rs"] > 0
     nxt = None
-    if rs_on:
+    if rs_on and pp["reentries"]:
         ev_re = con.execute("SELECT info FROM livex_events WHERE day=? AND kind='reentry'", (day,)).fetchone()
         nxt = (json.loads(ev_re[0] or "{}").get("symbol") if ev_re else None) or next_pick(con, day, r[2], P)
-    legs = price_day(day, r[2], bool(r[1]), P, flip_rec, admin=admin, rstop_rs=RSTOP_RS if rs_on else 0.0, next_pick=nxt,
-                     target_rs=TARGET_RS if day >= TARGET_FROM else 0.0)
+    legs = price_day(day, r[2], bool(r[1]), P, flip_rec, admin=admin, rstop_rs=pp["stop_rs"], next_pick=nxt,
+                     target_rs=pp["target_rs"], mstop=pp["mstop"])
     rs = con.execute("SELECT bar, value FROM livex_events WHERE day=? AND kind='admin_reshort'", (day,)).fetchone()
     if rs and r[2] in P:
         a = P[r[2]]
@@ -777,6 +840,8 @@ def _legs_today(con, day: int, r, minute: float | None = None) -> list[dict]:
     if skip or not pick or not pick_px or status not in ("decided", "flipped"):
         return []
     ev = {k: (at, bar, val, inf) for k, at, bar, val, inf in con.execute("SELECT kind, at, bar, value, info FROM livex_events WHERE day=?", (day,))}
+    pp = params_for(day)
+    STOP_HOW, TARGET_HOW = f"₹{pp['stop_rs']:,.0f} stop", f"₹{pp['target_rs']:,.0f} target"
 
     def info(kind: str) -> dict:
         try:
@@ -809,9 +874,9 @@ def _legs_today(con, day: int, r, minute: float | None = None) -> list[dict]:
         ms_px = _mark_px(con, day, ms[0])
     # The owner's ₹5,000 stop (rupee_stop_check): checked before the market stop in a bar, and before the flip at FLIP_BAR.
     # The ₹5,000 target (from TARGET_FROM) closes a leg the same way; the live check records at most one of the two.
-    rs, rs_how = ev.get("rstop"), "₹5,000 stop"
+    rs, rs_how = ev.get("rstop"), STOP_HOW
     if rs is None and ev.get("target") is not None:
-        rs, rs_how = ev.get("target"), "₹5,000 target"
+        rs, rs_how = ev.get("target"), TARGET_HOW
     rs_bar = None if rs is None or rs[1] is None else int(rs[1])
     rs_first = rs_bar is not None and (ms_bar is None or rs_bar <= ms_bar) and not (status == "flipped" and flip_on and rs_bar > FLIP_BAR)
     if admin:
@@ -837,17 +902,17 @@ def _legs_today(con, day: int, r, minute: float | None = None) -> list[dict]:
         close(short, ms_px, "market stop")
     legs.append(short)
     re_ = ev.get("reentry")
-    if re_ is not None and short["how"] == "₹5,000 stop" and info("reentry").get("symbol") and _pos(re_[2]) and re_[1] is not None:
+    if re_ is not None and short["how"] == STOP_HOW and info("reentry").get("symbol") and _pos(re_[2]) and re_[1] is not None:
         rb = int(re_[1])
         L = leg("reentry_short", info("reentry")["symbol"], -1, float(re_[2]))
         L["entry_bar"] = rb
         cands = []
         r2 = ev.get("rstop2")
         if r2 is not None and r2[1] is not None:
-            cands.append((int(r2[1]), 0, "₹5,000 stop", _pos(r2[2])))
+            cands.append((int(r2[1]), 0, STOP_HOW, _pos(r2[2])))
         t2 = ev.get("target2")
         if t2 is not None and t2[1] is not None:
-            cands.append((int(t2[1]), 0, "₹5,000 target", _pos(t2[2])))
+            cands.append((int(t2[1]), 0, TARGET_HOW, _pos(t2[2])))
         if ms_bar is not None and ms_bar >= rb and not (status == "flipped" and flip_on and ms_bar >= FLIP_BAR):
             cands.append((max(ms_bar, rb + 1), 1, "market stop", _pos(info("mstop").get("reentry_ltp"))))
         if status == "flipped" and flip_on and rb < FLIP_BAR:
@@ -868,9 +933,9 @@ def _legs_today(con, day: int, r, minute: float | None = None) -> list[dict]:
         L = leg("flip_long", flip_sym, 1, float(flip_px))
         rl, tl = ev.get("rstop_long"), ev.get("target_long")
         if rl is not None:
-            close(L, _pos(rl[2]), "₹5,000 stop")
+            close(L, _pos(rl[2]), STOP_HOW)
         elif tl is not None:
-            close(L, _pos(tl[2]), "₹5,000 target")
+            close(L, _pos(tl[2]), TARGET_HOW)
         legs.append(L)
     if "admin_reshort" in ev and _pos(ev["admin_reshort"][2]):  # retired (25 Nov only); kept so that day still reads right
         L = leg("admin_short", pick, -1, float(ev["admin_reshort"][2]))
@@ -912,7 +977,7 @@ def mark() -> dict:
     short_open = next((L for L in legs if L["side"] < 0 and not L["closed"]), None)  # the open short (09:20 pick or re-short)
     long_leg = next((L for L in legs if L["side"] > 0), None)
     out = {"day": day_to_date(day).isoformat(), "time": f"{minute // 60:02d}:{minute % 60:02d}", "phase": "skip" if skip else status,
-           "mkt_move_since_0920": round(mkt, 5), "market_stop_at": MSTOP, "quotes": len(q), "realised": round(realised, 2),
+           "mkt_move_since_0920": round(mkt, 5), "market_stop_at": params_for(day)["mstop"], "quotes": len(q), "realised": round(realised, 2),
            "open": round(unrealised, 2), "running_net_before_costs": round(running, 2),
            "legs": [{k: (round(v, 2) if isinstance(v, float) else v) for k, v in L.items() if k != "slip"} for L in legs]}
     with con:
@@ -1159,7 +1224,9 @@ def market_stop_check(now: float | None = None, con=None) -> dict:
     if not px0 or len(moves) < max(live.MIN_ROWS, 0.8 * len(px0)):
         return {"checked": False, "bar": i, "why": f"only {len(moves)} of {len(px0)} quotes"}
     mkt = float(np.mean(moves))
-    out = {"checked": True, "bar": i, "mkt": round(mkt, 5), "stop": mkt >= MSTOP}
+    ms = params_for(day)["mstop"]
+    hit = ms > 0 and mkt >= ms  # a learned rule may switch the market stop off (ms 0)
+    out = {"checked": True, "bar": i, "mkt": round(mkt, 5), "stop": hit}
     pick_ltp = q.get(r[2]) if q.get(r[2]) and q[r[2]] > 0 else None
     re_ev = con.execute("SELECT info FROM livex_events WHERE day=? AND kind='reentry'", (day,)).fetchone()
     re_sym = (json.loads(re_ev[0] or "{}").get("symbol") if re_ev else None)
@@ -1168,10 +1235,10 @@ def market_stop_check(now: float | None = None, con=None) -> dict:
     with con:
         con.execute("INSERT OR REPLACE INTO livex_events(day, kind, at, bar, value, info) VALUES(?,?,?,?,?,?)",
                     (day, "mstop_check", time.time(), i, mkt, info))
-        if mkt >= MSTOP:
+        if hit:
             con.execute("INSERT OR IGNORE INTO livex_events(day, kind, at, bar, value, info) VALUES(?,?,?,?,?,?)",
                         (day, "mstop", time.time(), i, mkt, info))
-    if mkt >= MSTOP:
+    if hit:
         m = bar_close_minute(i)
         log(f"MARKET STOP at the {m // 60:02d}:{m % 60:02d} close: the average stock is up {mkt:.2%} since 09:20 — cover the short")
         if pick_ltp is None:  # after the commit, so the executor already sees the stop: the cover price, for the live card
@@ -1200,8 +1267,9 @@ def rupee_stop_check(now: float | None = None, con=None) -> dict:
     if i is None:
         return {"checked": False, "why": "not at a bar close"}
     day = live.today_ist(now)
-    if day < RSTOP_FROM:
-        return {"checked": True, "bar": i, "why": "the ₹ stop starts on 4 Dec 2026"}
+    pp = params_for(day)
+    if pp["stop_rs"] <= 0 and pp["target_rs"] <= 0:
+        return {"checked": True, "bar": i, "why": "no ₹ stop or target in force today"}
     con = con if con is not None else _db()
     r = con.execute("SELECT status, skip, pick, pick_px, flip, flip_symbol, flip_px FROM livex_days WHERE day=?", (day,)).fetchone()
     if not r or r[0] not in ("decided", "flipped") or r[1] or not r[2]:
@@ -1212,12 +1280,12 @@ def rupee_stop_check(now: float | None = None, con=None) -> dict:
     legs = {L["leg"]: L for L in _legs_today(con, day, tuple(r))}
     flip_on = r[0] == "flipped" and bool(r[4])
     ms_bar = int(ev["mstop"][0]) if "mstop" in ev and ev["mstop"][0] is not None else None
-    nxt = next_pick(con, day, r[2]) if "rstop" not in ev and RSTOP_REENTRIES else None
+    nxt = next_pick(con, day, r[2]) if "rstop" not in ev and pp["reentries"] and pp["stop_rs"] > 0 else None
     want = sorted({L["symbol"] for L in legs.values()} | ({nxt} if nxt else set()))
     P = _partial_paths(day, want, i)
     done: list[dict] = []
 
-    tg_on = day >= TARGET_FROM
+    tg_on = pp["target_rs"] > 0
 
     def scan(L: dict, b0: int, b1: int) -> tuple[int, float, str] | None:
         """The first bar that reaches the ₹ stop ('stop') or, from TARGET_FROM, the ₹ target ('target'), in
@@ -1226,8 +1294,9 @@ def rupee_stop_check(now: float | None = None, con=None) -> dict:
         if a is None:
             return None
         sd = L["side"]
-        sp = L["entry"] - sd * RSTOP_RS / L["qty"]  # a short: entry + ₹5,000 / qty; a long: entry − ₹5,000 / qty
-        tp = L["entry"] + sd * TARGET_RS / L["qty"] if tg_on else None  # a short: entry − ₹5,000 / qty; a long: entry + ₹5,000 / qty
+        # a short: stop at entry + ₹stop / qty, target at entry − ₹target / qty (a long: the other way round)
+        sp = L["entry"] - sd * pp["stop_rs"] / L["qty"] if pp["stop_rs"] > 0 else (np.inf if sd < 0 else -np.inf)
+        tp = L["entry"] + sd * pp["target_rs"] / L["qty"] if tg_on else None
         for b in range(b0 + 1, min(b1, a.shape[1] - 1) + 1):
             o, hi, lo = float(a[0, b]), float(a[1, b]), float(a[2, b])
             if sd < 0:
@@ -1256,7 +1325,7 @@ def rupee_stop_check(now: float | None = None, con=None) -> dict:
                         (day, kind, time.time(), bar, px, json.dumps(what)))
         done.append({"kind": kind, "bar": bar, "px": round(px, 2), **what})
         m = bar_close_minute(bar)
-        log(f"₹5,000 {'TARGET' if kind.startswith('target') else 'STOP'} ({kind}) at the {m // 60:02d}:{m % 60:02d} close: {json.dumps(what)} @ {px:.2f}")
+        log(f"₹{pp['target_rs' if kind.startswith('target') else 'stop_rs']:,.0f} {'TARGET' if kind.startswith('target') else 'STOP'} ({kind}) at the {m // 60:02d}:{m % 60:02d} close: {json.dumps(what)} @ {px:.2f}")
 
     sh = legs.get("short")
     if sh and "rstop" not in ev and "target" not in ev:
@@ -1294,7 +1363,7 @@ def today_state(now: float | None = None) -> dict:
     out = {"as_of": now, "day": day, "date": day_to_date(day).isoformat(), "minute": round(live.minute_ist(now), 4),
            "status": None, "skip": None, "pick": None, "pick_px": None, "decided_at": None, "late": False,
            "flip": None, "mstop": None, "mstop_check": None, "settled_at": None, "last_mark_at": None, "book": BOOK,
-           "mstop_at": MSTOP}
+           "mstop_at": params_for(day)["mstop"]}
     with db.tx() as con:
         try:
             r = con.execute("SELECT status, skip, pick, pick_px, decided_at, flip_at, flip, flip_symbol, flip_px, settled_at, info "
