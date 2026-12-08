@@ -142,6 +142,24 @@ def guard_hit(guard: str | None, df: pd.DataFrame) -> str | None:
     return None
 
 
+JUMP_MAX = 0.20  # a one-day close move above this in the window: an unadjusted bonus / split or a bad print
+JUMP_WINDOW = 60
+
+
+def data_suspects(p, day: int, window: int = JUMP_WINDOW, jump: float = JUMP_MAX) -> set[str]:
+    """Stocks whose daily closes before `day` show a one-day move above `jump` within `window` sessions. Their gap,
+    volatility, range and streak inputs are then wrong (TECHM, 8 Dec 2026: a 1:1 bonus never adjusted, then one
+    unadjusted bar, read as -49% / +96% / -48%), so Book A leaves them out of the day's ranking."""
+    t = int(np.searchsorted(p.days, day))  # rows before `day`
+    C = p.C[max(0, t - window - 1):t]
+    if len(C) < 2:
+        return set()
+    with np.errstate(divide="ignore", invalid="ignore"):
+        r = np.abs(C[1:] / C[:-1] - 1)
+    bad = np.nanmax(np.where(np.isfinite(r), r, 0.0), axis=0) > jump
+    return {p.symbols[j] for j in np.nonzero(bad)[0]}
+
+
 def apply_params(flags: dict, df: pd.DataFrame | None, pp: dict) -> dict:
     """The day's skip decision under the rules in force: the regime skip (unless learned off) and a learned guard."""
     flags = dict(flags)
@@ -418,6 +436,9 @@ def decide(wait: bool = True, ctx: dict | None = None) -> dict:
     bench = bars.pop(config.BENCHMARK, None)
     nf = nifty_first(day, bars.pop("NIFTY", None))
     df = full_features(d, day, bars, bench["o"] if bench else np.nan, hab, nf, models, panel_vs=ctx["panel_vs"])
+    sus = data_suspects(d["p"], day) & set(df.symbol)
+    if sus:  # untrustworthy price history: out of the ranking (and so of the re-entry and the flip candidates)
+        df = df[~df.symbol.isin(sus)].reset_index(drop=True)
     if len(df) < live.MIN_ROWS:
         raise RuntimeError(f"only {len(df)} scorable rows")
     try:  # the morning news agent's features, per stock (none when it left no file today)
@@ -431,6 +452,8 @@ def decide(wait: bool = True, ctx: dict | None = None) -> dict:
     p_ = df.sort_values("score", kind="stable").iloc[0]
     if nf_.get(p_.symbol):
         flags["pick_news"] = nf_[p_.symbol]  # recorded with the decision, for the journal and the learner
+    if sus:
+        flags["data_suspect"] = sorted(sus)
     pick = df.sort_values("score", kind="stable").iloc[0]
     lt, lt_at = {}, None
     if not late:

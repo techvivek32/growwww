@@ -76,7 +76,8 @@ def all_combos() -> list[dict]:
 
 
 def grid_key() -> str:
-    return hashlib.sha256(json.dumps([GRID, SKIPS, livex.FLIP_BAR, livex.FLIP_MIN_PX, lab.SLIP_BPS], default=str).encode()).hexdigest()[:12]
+    return hashlib.sha256(json.dumps([GRID, SKIPS, livex.FLIP_BAR, livex.FLIP_MIN_PX, lab.SLIP_BPS, "data_guard_v1", livex.JUMP_MAX,
+                                      livex.JUMP_WINDOW], default=str).encode()).hexdigest()[:12]
 
 
 # ------------------------------------------------------------------ 1. the learning set
@@ -146,11 +147,28 @@ def _sim_day(task: tuple) -> tuple[int, list[float], dict]:
     return day, nets, feats
 
 
+_P: dict = {}
+
+
+def _daily():
+    """The daily panel (adjusted closes), for the data-safety rule (livex.data_suspects), loaded once per run."""
+    if "p" not in _P:
+        from . import daytrade as dtm
+
+        _P["p"] = dtm.load()["p"]
+    return _P["p"]
+
+
 def _tasks(L: lab.Lab, score: np.ndarray, days: list[int], slip_bps: float = lab.SLIP_BPS) -> list[tuple]:
     df = L.df
     out = []
+    p = _daily()
+    syms_all = df.symbol.to_numpy()
     for d in days:
         rows = np.nonzero(df.day.to_numpy() == d)[0]
+        sus = livex.data_suspects(p, int(d))
+        if sus:  # untrustworthy price history: out of the day's ranking, as in the live decision
+            rows = rows[~np.isin(syms_all[rows], list(sus))]
         if len(rows) < 30 or int(np.isfinite(score[rows]).sum()) < 2:
             continue
         p_r1 = df.p_r1.to_numpy()[rows] if "p_r1" in df else np.full(len(rows), np.nan)

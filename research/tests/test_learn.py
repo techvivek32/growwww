@@ -158,3 +158,15 @@ def test_gainer_and_loser_guards():
     assert livex.guard_hit("yday_loser", df) == "yday_loser" and livex.guard_hit("yday_gainer", df) is None
     df.loc[0, "p_r1"] = 0.98
     assert livex.guard_hit("yday_gainer", df) == "yday_gainer" and livex.guard_hit("yday_loser", df) is None
+
+
+def test_data_suspects_flags_an_unadjusted_jump():
+    from types import SimpleNamespace
+
+    days = np.arange(100, 170)
+    C = np.full((70, 3), 100.0)
+    C[40:, 0] = 50.0  # a bonus never adjusted: -50% in one day
+    C[55, 1] = 125.0  # one bad print: +25% then back
+    p = SimpleNamespace(days=days, symbols=["TECHM", "BADPRINT", "OK"], C=C)
+    assert livex.data_suspects(p, 169) == {"TECHM", "BADPRINT"}
+    assert livex.data_suspects(p, 105) == set()  # nothing in the 60 sessions before that day
