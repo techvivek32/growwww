@@ -76,7 +76,7 @@ def test_no_target_before_its_start(tmp_path, monkeypatch):
 
 def test_manual_watcher_books_a_trade_at_5000_profit(monkeypatch):
     trade = {"symbol": "DIXON", "side": "short", "entry": 12861.14, "qty": 38, "stop": 12989.75, "entry_time": "09:46:28",
-             "status": "open", "book": "manual", "market_stop": True, "nifty_at_entry": 25633.85}
+             "status": "open", "book": "manual", "market_stop": True, "nifty_at_entry": 25633.85, "target_rs": 5000.0}
     closed = []
     monkeypatch.setattr(manual, "_load", lambda: [] if closed else [trade])
     monkeypatch.setattr(manual, "_close_at", lambda sym, t, px, nif, at, why: closed.append((sym, px, why)) or {"why": why})

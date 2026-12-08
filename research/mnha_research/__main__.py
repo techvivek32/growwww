@@ -36,10 +36,6 @@
   daylists / daylists-now  the day's watchlists (top 5 gainers / losers, the morning's news stocks, yesterday's big
                  movers) in the website's watchlist file (daylists.py; no orders)
   news / news-check  09:14: the morning news list: Business Today company news before the open, per stock (no trades)
-  news-agent     08:30 and 08:58: the morning news agent (news_agent.py): moneycontrol, economictimes, businesstoday -> per-stock
-                 news, broker targets, deals, volume shocks, sector news, in data/news_agent/<date>.json (no trades)
-  learn          08:25: the self-learning engine for PAPER rules (learn.py): journal, extend the learning set, promote a
-                 rule set only if it beat the rules in force out of sample (no orders; the real-money executor never reads it)
   incidents / incidents-summary  09:50: record deviations of the observation period (forward version, missing or
                  differing records, survey gaps, paper-policy breaches, dataset checksums) as incidents; never corrects
   livex-train / livex-decide / livex-flip / livex-mark / livex-settle / livex-report / livex-replay (--days)
@@ -178,14 +174,6 @@ def main(argv: list[str] | None = None) -> int:
         from . import shadow
 
         print(json.dumps({k: v for k, v in shadow.survey_report().items() if k != "per_stock_short_5L"}, default=str, indent=1))
-    elif cmd == "news-agent":
-        from . import news_agent
-
-        print(json.dumps(news_agent.collect(), default=str, indent=1))
-    elif cmd == "learn":
-        from . import learn
-
-        print(json.dumps(learn.run(), default=str, indent=1))
     elif cmd in ("incidents", "incidents-summary"):
         from . import incidents
 

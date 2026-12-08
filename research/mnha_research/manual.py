@@ -18,8 +18,8 @@ import numpy as np
 
 from . import config, live
 
-# The owner's profit target (4 Dec 2026): a paper trade ₹5,000 in profit (on price, before charges) is booked.
-TARGET_RS = 5_000.0
+# No default profit target (the owner, 8 Dec 2026: "no extra stops or targets"); a trade can still carry its own target_rs.
+TARGET_RS = 0.0
 from .costs import trade_costs
 
 BOOK = 500_000.0
@@ -105,7 +105,7 @@ def open_trade(symbol: str, side: str, note: str = "", stop_pct: float = 0.01, b
     t = _ist(at)
     rec = {"day": t[:10], "book": book, "side": side, "symbol": symbol, "entry_time": t[11:], "ltp_at_entry": px, "entry": entry, "qty": qty,
            "notional": round(entry * qty, 2), "stop": round(entry * (1 - stop_pct * sd), 2),
-           "stop_rule": f"{stop_pct * 100:g}% stop; ₹{TARGET_RS:,.0f} profit target; " + ("exit if NIFTY moves 0.5% against from entry; " if market_stop else "") + "square-off 15:15",
+           "stop_rule": f"{stop_pct * 100:g}% stop; " + (f"₹{TARGET_RS:,.0f} profit target; " if TARGET_RS else "") + ("exit if NIFTY moves 0.5% against from entry; " if market_stop else "") + "square-off 15:15",
            "target_rs": TARGET_RS,
            "market_stop": market_stop,
            "nifty_at_entry": q.get("NIFTY"), "status": "open", "note": note}

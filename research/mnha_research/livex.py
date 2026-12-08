@@ -76,9 +76,10 @@ RSTOP_REENTRIES = 1
 # before it was added. Days before TARGET_FROM keep their settled pricing.
 TARGET_RS = 5_000.0
 TARGET_FROM = (dt.date(2026, 12, 7) - dt.date(1970, 1, 1)).days
-# The self-learning engine (learn.py, the owner's instruction of 7 Dec 2026) may replace these rules for PAPER trading:
-# data/learn/champion.json lists rule sets with the day each takes effect. Every function that applies a rule to a day
-# asks params_for(day); with no file (or before its first entry) the rules are exactly the constants above.
+# The paper rules in force per day: data/learn/champion.json lists rule sets with the day each takes effect (7-8 Dec 2026
+# a self-learning engine set them; on 8 Dec the owner removed it and pinned November's Book A from 9 Dec: no Rs stop,
+# target or re-entry; market stop 0.5%; flip 0.25%; regime skip). Every function that applies a rule to a day asks
+# params_for(day), so settled days keep the rules they were traded under; with no file the rules are the constants above.
 LEARN_FILE = config.DATA / "learn" / "champion.json"
 _PCACHE: dict = {"mtime": None, "hist": []}
 
@@ -106,42 +107,6 @@ def params_for(day: int) -> dict:
     return p
 
 
-def guard_hit(guard: str | None, df: pd.DataFrame) -> str | None:
-    """A learned 'mistake guard' that blocks the day's short (None: no guard). df: the day's scored rows."""
-    if not guard or df is None or len(df) < 2:
-        return None
-    d = df.sort_values("score", kind="stable")
-    p0, p1 = d.iloc[0], d.iloc[1]
-    if guard == "close_call":  # the two lowest scores nearly tied: the pick is mostly model noise
-        sd = float(d.score.std()) or 1.0
-        return "close_call" if (float(p1.score) - float(p0.score)) / sd < 0.1 else None
-    if guard == "nifty_gap_up":  # NIFTY opened more than 0.4% up: a broad rally against the short
-        ng = float(p0.get("n_gap", np.nan)) if "n_gap" in d else np.nan
-        return "nifty_gap_up" if np.isfinite(ng) and ng > 0.004 else None
-    if guard == "pick_gapped":  # the pick already moved more than 3% from yesterday's close by 09:20
-        g = float(p0.get("gap920", np.nan)) if "gap920" in d else np.nan
-        return "pick_gapped" if np.isfinite(g) and abs(g) > 0.03 else None
-    # the morning news agent (news_agent.py, 7 Dec 2026): the pick's news, broker targets, deals and sector news
-    def col(c):
-        v = p0.get(c) if c in d else None
-        return None if v is None or (isinstance(v, float) and not np.isfinite(v)) else v
-    if guard == "news_good":  # good company news before the open: a short goes against it
-        return "news_good" if (col("news_score") or 0) >= 1 else None
-    if guard == "reco_up":  # brokers' average target 15% or more above the price
-        return "reco_up" if (col("reco_upside") or 0) >= 0.15 else None
-    if guard == "deal_buy":  # a bulk or block BUY deal in the pick
-        return "deal_buy" if bool(col("deal_buy")) else None
-    if guard == "sector_good":  # strongly good news for the pick's sector
-        return "sector_good" if (col("sector_score") or 0) >= 2 else None
-    # the owner's "special attention to gainers and losers" (7 Dec 2026): yesterday's move rank among the day's stocks
-    r = float(p0.get("p_r1", np.nan)) if "p_r1" in d else np.nan
-    if guard == "yday_loser":  # the pick was among yesterday's ~5% biggest fallers: a short may meet the bounce
-        return "yday_loser" if np.isfinite(r) and r <= 0.05 else None
-    if guard == "yday_gainer":  # the pick was among yesterday's ~5% biggest risers: a short may meet the momentum
-        return "yday_gainer" if np.isfinite(r) and r >= 0.95 else None
-    return None
-
-
 JUMP_MAX = 0.20  # a one-day close move above this in the window: an unadjusted bonus / split or a bad print
 JUMP_WINDOW = 60
 
@@ -161,15 +126,11 @@ def data_suspects(p, day: int, window: int = JUMP_WINDOW, jump: float = JUMP_MAX
 
 
 def apply_params(flags: dict, df: pd.DataFrame | None, pp: dict) -> dict:
-    """The day's skip decision under the rules in force: the regime skip (unless learned off) and a learned guard."""
+    """The day's skip decision under the rules in force on that day (the regime skip, unless that day's rules switch it off)."""
     flags = dict(flags)
     if not pp.get("regime", True):
         flags["regime_off"] = True
         flags["skip"] = False
-    g = guard_hit(pp.get("guard"), df)
-    if g:
-        flags["guard"] = g
-        flags["skip"] = True
     return flags
 log = live.log
 
@@ -441,17 +402,7 @@ def decide(wait: bool = True, ctx: dict | None = None) -> dict:
         df = df[~df.symbol.isin(sus)].reset_index(drop=True)
     if len(df) < live.MIN_ROWS:
         raise RuntimeError(f"only {len(df)} scorable rows")
-    try:  # the morning news agent's features, per stock (none when it left no file today)
-        from . import news_agent
-        nf_ = news_agent.today_features(date.isoformat())
-    except Exception:  # noqa: BLE001  news never blocks a decision
-        nf_ = {}
-    for c in ("news_score", "reco_upside", "deal_buy", "sector_score"):
-        df[c] = [nf_.get(s_, {}).get(c) for s_ in df.symbol]
     flags = apply_params(regime_flags(models, day, nf[1], float(df.m_first_up.iloc[0])), df, params_for(day))
-    p_ = df.sort_values("score", kind="stable").iloc[0]
-    if nf_.get(p_.symbol):
-        flags["pick_news"] = nf_[p_.symbol]  # recorded with the decision, for the journal and the learner
     if sus:
         flags["data_suspect"] = sorted(sus)
     pick = df.sort_values("score", kind="stable").iloc[0]
@@ -475,7 +426,7 @@ def decide(wait: bool = True, ctx: dict | None = None) -> dict:
                     (day, "decided", models["meta"]["year"], time.time(), int(flags["skip"]), json.dumps(flags), len(df), pick.symbol,
                      float(pick.px_0920), lt.get(pick.symbol), json.dumps({"bars": len(bars), "late": late, "ltp_at": lt_at})))
     out = {"day": date.isoformat(), "status": "decided" + (" (late replay)" if late else ""), "rows": len(df), "regime": flags,
-           "action": (f"SKIP today ({flags.get('guard') or 'regime'})" if flags["skip"] else
+           "action": ("SKIP today (regime)" if flags["skip"] else
                       f"SHORT {pick.symbol} @ {pick.px_0920:.2f} (full book), market stop {params_for(day)['mstop']:.1%}, flip check 10:15"),
            "pick": {"symbol": pick.symbol, "score": round(float(pick.score), 4), "px_0920": float(pick.px_0920), "ltp": lt.get(pick.symbol)},
            "bottom5": [{"symbol": r.symbol, "score": round(float(r.score), 4)} for r in df.sort_values("score").head(5).itertuples()]}

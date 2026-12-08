@@ -12,7 +12,7 @@ from mnha_research import daylists, forward, incidents
 
 PKG = Path(__file__).resolve().parents[1] / "mnha_research"
 DEPLOY = Path(__file__).resolve().parents[1] / "deploy"
-OBSERVERS = ("shadow", "forward", "daylists", "news", "incidents", "news_agent")
+OBSERVERS = ("shadow", "forward", "daylists", "news", "incidents")
 # livex functions the observers may call: all compute or read, none writes (checked below)
 LIVEX_READ_ONLY = {"prepare_ctx", "nifty_first", "full_features", "regime_flags", "habits", "rstop_frac", "flip_decision",
                    "price_day", "load_models", "model_path"}
@@ -92,10 +92,3 @@ def test_forward_test_stays_frozen():
     assert v["rules"] == incidents.FROZEN["rules"] and v["code"] == incidents.FROZEN["code"]
     assert v["models"] in (incidents.FROZEN["models"], "missing")  # the model file lives only on the research box
 
-
-def test_the_learner_never_writes_trading_state():
-    src, tree = _tree("learn")
-    for w in ("INSERT", "UPDATE ", "DELETE", "livex_events", "live-trading", "manual_trades", "paper_books"):
-        assert w not in src, f"learn.py touches {w}"
-    # its only output outside data/learn is the paper rule file the paper engine reads
-    assert "livex.LEARN_FILE" in src and "today_state" not in src
