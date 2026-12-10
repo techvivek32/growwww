@@ -76,6 +76,14 @@ RSTOP_REENTRIES = 1
 # before it was added. Days before TARGET_FROM keep their settled pricing.
 TARGET_RS = 5_000.0
 TARGET_FROM = (dt.date(2026, 12, 7) - dt.date(1970, 1, 1)).days
+# The owner's day-loss lock (10 Dec 2026, "booka ma bhii aa krii nakh add"): once the day's REALISED paper loss (Book A's
+# closed legs plus the manual and list books' closed trades) reaches ₹10,000, no new position opens that day. Book A's
+# 10:15 flip still covers the short but buys nothing; a manual trade or an admin reversal into a long is refused. Open
+# positions keep their own exits. It is the drawdown-circuit-breaker skill's 2% daily rule on ₹5L. Lab exp/skills_test,
+# Book A 2022-01..2026-04: +₹34k over 4.3 years, the same max drawdown (neutral for Book A); on the real record it would
+# have refused the 8 Dec DATAPATTNS trade (−₹13,512) after TECHM's −₹12,979. Days before DAY_LOCK_FROM are unchanged.
+DAY_LOCK_RS = 10_000.0
+DAY_LOCK_FROM = (dt.date(2026, 12, 11) - dt.date(1970, 1, 1)).days
 # The paper rules in force per day: data/learn/champion.json lists rule sets with the day each takes effect (7-8 Dec 2026
 # a self-learning engine set them; on 8 Dec the owner removed it and pinned November's Book A from 9 Dec: no Rs stop,
 # target or re-entry; market stop 0.5%; flip 0.25%; regime skip). Every function that applies a rule to a day asks
@@ -86,7 +94,8 @@ _PCACHE: dict = {"mtime": None, "hist": []}
 
 def base_params(day: int) -> dict:
     return {"stop_rs": RSTOP_RS if day >= RSTOP_FROM else 0.0, "reentries": RSTOP_REENTRIES,
-            "target_rs": TARGET_RS if day >= TARGET_FROM else 0.0, "mstop": MSTOP, "flip_thr": FLIP_THR, "regime": True, "guard": None}
+            "target_rs": TARGET_RS if day >= TARGET_FROM else 0.0, "mstop": MSTOP, "flip_thr": FLIP_THR, "regime": True, "guard": None,
+            "day_lock_rs": DAY_LOCK_RS if day >= DAY_LOCK_FROM else 0.0}
 
 
 def params_for(day: int) -> dict:
@@ -497,6 +506,17 @@ def flip() -> dict:
         raise RuntimeError(f"only {len(P)} of {len(rows)} names have the 10:10-10:15 bar")
     do, top, med = flip_decision(P, params_for(day)["flip_thr"])
     px = float(P[top][3, FLIP_BAR]) if do and top else None
+    lock = None
+    if do and top and not r[1] and params_for(day)["day_lock_rs"]:
+        # The day-loss lock: the short is covered at this close first, then the buy is a new position. Locked -> the flip
+        # is recorded with no symbol: the short is still covered (settle, the live card, the executor), nothing is bought.
+        try:
+            lock = day_lock_state(day, con, cover={s_: float(P[s_][3, FLIP_BAR]) for s_ in P}, upto_hms=_hms(time.time()))
+        except Exception as e:  # noqa: BLE001  fails closed (the skill's rule): cover, buy nothing, never stall the flip
+            lock = {"locked": True, "realised_rs": None, "limit_rs": params_for(day)["day_lock_rs"], "error": str(e)[:200]}
+        if lock["locked"]:
+            lock["not_bought"] = top
+            top, px = None, None
     with con:
         # The first flip decision stands: another run never overwrites it.
         cur = con.execute("UPDATE livex_days SET status='flipped', flip_at=?, flip=?, flip_symbol=?, flip_px=? WHERE day=? AND status='decided'",
@@ -509,11 +529,20 @@ def flip() -> dict:
         if cur.rowcount and do and not r[1] and re_sym in P:  # the re-entry short is covered at 10:15 too
             con.execute("INSERT OR IGNORE INTO livex_events(day, kind, at, bar, value, info) VALUES(?,?,?,?,?,?)",
                         (day, "reentry_flip_cover", time.time(), FLIP_BAR, float(P[re_sym][3, FLIP_BAR]), json.dumps({"symbol": re_sym})))
+        if cur.rowcount and lock and lock["locked"]:
+            con.execute("INSERT OR IGNORE INTO livex_events(day, kind, at, bar, value, info) VALUES(?,?,?,?,?,?)",
+                        (day, "day_lock", time.time(), FLIP_BAR, lock["realised_rs"], json.dumps(lock)))
     if cur.rowcount == 0:
         rec = con.execute("SELECT flip FROM livex_days WHERE day=?", (day,)).fetchone()
         return {"day": day_to_date(day).isoformat(), "status": "already flipped", "flip": bool(rec and rec[0])}
     out = {"day": day_to_date(day).isoformat(), "median_since_open": round(med, 5), "flip": do,
-           "action": (f"COVER the short, BUY {top} @ {px:.2f} (full book) till 15:15" if do and not r[1] else ("regime skip day" if r[1] else "no flip: hold the short"))}
+           "action": (f"COVER the short, BUY {top} @ {px:.2f} (full book) till 15:15" if do and top and not r[1] else
+                      (f"COVER the short; day-loss lock (" + (f"realised ₹{lock['realised_rs']:,.0f}" if lock.get("realised_rs") is not None
+                                                                else f"could not be checked: {lock.get('error')}")
+                       + f", limit ₹{lock['limit_rs']:,.0f}): {lock['not_bought']} NOT bought" if lock and lock["locked"] else
+                       ("regime skip day" if r[1] else ("COVER the short (no top gainer to buy)" if do else "no flip: hold the short"))))}
+    if lock:
+        out["day_lock"] = lock
     log(json.dumps(out))
     return out
 
@@ -704,6 +733,11 @@ def admin_reverse(mode: str = "reverse", who: str = "admin") -> dict:
     if pick not in q:
         raise RuntimeError(f"no live price for {pick}")
     px = q[pick]
+    if mode == "reverse":  # the long is a new position: the day-loss lock applies (a plain cover is always allowed)
+        lk = day_lock_state(day, con, cover={pick: px}, upto_hms=_hms(now))
+        if lk["locked"]:
+            raise RuntimeError(f"day-loss lock: today's realised paper loss would be ₹{-lk['realised_rs']:,.0f} "
+                               f"(limit ₹{lk['limit_rs']:,.0f}); no new long today. Use --mode cover to just cover the short.")
     bar = int(min(max((minute - (9 * 60 + 20)) // 5 + 1, 1), EXIT_BAR - 1))  # the 5-minute bar now in progress
     with con:
         con.execute("INSERT OR REPLACE INTO livex_events VALUES(?,?,?,?,?,?)",
@@ -745,7 +779,18 @@ def settle(day: int | None = None) -> dict:
     if r[3] is not None:
         flip_rec = (bool(r[3]), r[4], np.nan)
     else:
-        do, top, _med = flip_decision(P, params_for(day)["flip_thr"])
+        pp0 = params_for(day)
+        do, top, _med = flip_decision(P, pp0["flip_thr"])
+        if do and top and not r[1] and r[2] in P and pp0["day_lock_rs"]:
+            # the day-loss lock as flip() applies it: Book A's legs closed by the 10:15 cover, plus the other books' by 10:15
+            cut = price_day(day, r[2], False, P, (True, None, np.nan), rstop_rs=pp0["stop_rs"], target_rs=pp0["target_rs"], mstop=pp0["mstop"])
+            try:
+                other = _other_books_realised(day, "10:15:00")
+            except Exception as e:  # noqa: BLE001  fails closed, as flip()
+                log(f"day-loss lock: the other books could not be read ({e}); no flip buy")
+                other = -math.inf
+            if sum(L_["net"] for L_ in cut if L_["exit_bar"] <= FLIP_BAR) + other <= -pp0["day_lock_rs"]:
+                top = None
         flip_rec = (do, top, np.nan)
         store_flip = (int(do), top, float(P[top][3, FLIP_BAR]) if do and top else None)
     ev = con.execute("SELECT bar, value, info FROM livex_events WHERE day=? AND kind='admin_reverse'", (day,)).fetchone()
@@ -945,6 +990,45 @@ def _legs_today(con, day: int, r, minute: float | None = None) -> list[dict]:
             close(L, ev["admin_close_reshort"][2], "admin")
         legs.append(L)
     return legs
+
+
+def _leg_net(day: int, L: dict, exit_px: float) -> float:
+    """A live leg's net (lab costs) closed at exit_px, which already carries the fill's slippage."""
+    q, e = L["qty"], L["entry"]
+    costs = float(trade_costs(np.array([q * e]), np.array([q * exit_px]), np.array([L["side"]]), np.array([day]), True)[0])
+    return L["side"] * (exit_px - e) * q - costs
+
+
+def _other_books_realised(day: int, upto_hms: str | None = None) -> float:
+    """The day's closed manual / list paper trades (data/manual_trades.json): their net, those closed by upto_hms if given."""
+    from . import manual  # here, not at the top: manual is a small module the API and the watcher load on their own
+
+    date = day_to_date(day).isoformat()
+    return float(sum(float(r.get("net") or 0.0) for r in manual._load()
+                     if r.get("day") == date and r.get("status") == "closed" and (upto_hms is None or str(r.get("exit_time") or "") <= upto_hms)))
+
+
+def day_lock_state(day: int | None = None, con=None, cover: dict | None = None, upto_hms: str | None = None) -> dict:
+    """The owner's day-loss lock (DAY_LOCK_RS): the day's realised paper P&L so far, Book A and the other books, and whether
+    new positions are refused. `cover`: {symbol: price} at which Book A's still-open shorts are being covered right now
+    (the 10:15 flip, an admin reversal): realised before the new position would open, so they count."""
+    day = live.today_ist() if day is None else day
+    lim = float(params_for(day).get("day_lock_rs") or 0.0)
+    con = con or _db()
+    book_a = 0.0
+    r = con.execute("SELECT status, skip, pick, pick_px, flip, flip_symbol, flip_px FROM livex_days WHERE day=?", (day,)).fetchone()
+    if r and r[0] == "settled":
+        book_a = float(con.execute("SELECT COALESCE(SUM(net), 0) FROM livex_trades WHERE day=?", (day,)).fetchone()[0])
+    elif r:
+        for L in _legs_today(con, day, tuple(r)):
+            if L["closed"] and L["exit"] is not None:
+                book_a += _leg_net(day, L, L["exit"])
+            elif not L["closed"] and L["side"] < 0 and cover and cover.get(L["symbol"]):
+                book_a += _leg_net(day, L, float(cover[L["symbol"]]) * (1 + L["slip"]))
+    other = _other_books_realised(day, upto_hms)
+    realised = book_a + other
+    return {"day": day_to_date(day).isoformat(), "limit_rs": lim, "realised_rs": round(realised, 2), "book_a_rs": round(book_a, 2),
+            "other_books_rs": round(other, 2), "locked": bool(lim > 0 and realised <= -lim)}
 
 
 def mark() -> dict:

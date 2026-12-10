@@ -183,11 +183,12 @@ def session() -> dict:
                         # book A, but never on a regime-skip day, when book A takes nothing. Done once it all works.
                         rec = con.execute("SELECT skip, flip, flip_symbol, flip_px FROM livex_days WHERE day=?", (day,)).fetchone()
                         if rec and rec[1] is not None:
-                            if rec[1] and rec[2] and not rec[0]:
+                            if rec[1] and not rec[0]:
                                 legs = [l for l in _open_legs(con, day) if l[0] == "short"]
                                 if legs:
                                     _close_leg(con, day, "short", _quote(legs), now, "flip cover")
-                                _open_leg(con, day, "flip_long", rec[2], 1, float(rec[3]), now)
+                                if rec[2]:  # no symbol: book A's day-loss lock covered the short and bought nothing
+                                    _open_leg(con, day, "flip_long", rec[2], 1, float(rec[3]), now)
                             flipped = True
                     flip_fails = 0
                 except Exception as e:  # noqa: BLE001
@@ -295,6 +296,8 @@ def replay_b(day: int) -> dict:
     if flip_on and flip_sym and flip_sym in P:
         run_leg("short", pick, -1, float(pick_px), 0, livex.FLIP_BAR, "flip cover")
         run_leg("flip_long", flip_sym, 1, float(flip_px), livex.FLIP_BAR, livex.EXIT_BAR, "square-off 15:15")
+    elif flip_on and not flip_sym:  # book A's day-loss lock: the short covered at 10:15, nothing bought
+        run_leg("short", pick, -1, float(pick_px), 0, livex.FLIP_BAR, "flip cover")
     else:
         run_leg("short", pick, -1, float(pick_px), 0, livex.EXIT_BAR, "square-off 15:15")
     rows = [dict(zip(("leg", "symbol", "entry", "exit", "why", "net"), x)) for x in con.execute(

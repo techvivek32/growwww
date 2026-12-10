@@ -96,6 +96,17 @@ def open_trade(symbol: str, side: str, note: str = "", stop_pct: float = 0.01, b
     side = "short" if side.lower().startswith("s") else "long"
     if any(r["symbol"] == symbol and r["status"] == "open" for r in _load()):
         raise ValueError(f"{symbol} is already open")
+    # The owner's day-loss lock (10 Dec 2026, livex.DAY_LOCK_RS): no new paper trade once the day's realised loss, Book A and
+    # these books together, reaches ₹10,000. It fails closed: when the loss cannot be worked out, no trade opens.
+    from . import livex  # here: livex is heavy and only this call needs it
+
+    try:
+        lk = livex.day_lock_state()
+    except Exception as e:  # noqa: BLE001
+        raise ValueError(f"day-loss lock could not be checked ({str(e)[:120]}): no new trade") from e
+    if lk["locked"]:
+        raise ValueError(f"day-loss lock: today's realised paper loss is ₹{-lk['realised_rs']:,.0f} "
+                         f"(limit ₹{lk['limit_rs']:,.0f}); no new trade today")
     q, at = live.ltp([symbol, "NIFTY"])  # the quote outside the lock: a slow call never holds the other writers
     if symbol not in q:
         raise ValueError(f"no live price for {symbol}")

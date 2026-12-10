@@ -206,6 +206,10 @@ def live_summary(authorization: str | None = Header(default=None)) -> dict:
         out["manual"] = manual
     except Exception as e:  # noqa: BLE001
         out["manual_error"] = str(e)[:200]
+    try:  # the owner's day-loss lock (livex.DAY_LOCK_RS): today's realised paper P&L and whether new trades are refused
+        out["day_lock"] = livex.day_lock_state()
+    except Exception as e:  # noqa: BLE001
+        out["day_lock_error"] = str(e)[:200]
     try:  # every paper book together: the admin's headline tiles. No file read -> KeyError -> all_books_error, and the
         # page falls back to Book A's own figures under its own label rather than calling Book A "all books"
         out["all_books"] = livex.all_books(out["manual"])
