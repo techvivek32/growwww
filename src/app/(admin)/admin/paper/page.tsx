@@ -31,6 +31,7 @@ function statusOf(d: LivexDay, live?: { legs: LiveLeg[] | null; covered: boolean
     // today, from the live legs: the day row is the rule's own and does not carry the admin's hand or the stop
     const long = live.legs?.find((l) => l.side > 0 && !l.closed);
     if (long) return { text: long.leg === "admin_long" ? "admin long" : "flipped long", tone: "warn" };
+    if (live.legs?.length && live.legs.every((l) => l.closed) && live.legs.some((l) => l.how === "admin")) return { text: "closed by admin", tone: "warn" };
     const shortOpen = live.legs ? live.legs.some((l) => l.side < 0 && !l.closed) : !live.covered;
     return { text: shortOpen ? "short open" : "short covered", tone: "warn" };
   }

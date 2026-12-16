@@ -265,6 +265,24 @@ def live_ticks(authorization: str | None = Header(default=None)) -> dict:
     return livex.ticks()
 
 
+@app.post("/live/book-a/exit")
+def book_a_exit(body: dict = Body(...), authorization: str | None = Header(default=None)) -> dict:
+    """Close Book A's open PAPER leg in `symbol` at the live price (the Exit button on the paper page). Local only. It writes
+    one event, never the day row, so the real-money executor's feed (/live/today) is the same with or without it."""
+    _authorised(authorization)
+    from . import livex
+
+    try:
+        res = livex.admin_exit(str(body.get("symbol", "")))
+    except RuntimeError as e:
+        raise HTTPException(400, str(e))
+    try:  # a mark now, so the Live now card shows the closed leg without waiting for the session's next one
+        livex.mark()
+    except Exception as e:  # noqa: BLE001
+        livex.log(f"mark after the exit failed: {e}")
+    return {"ok": True, "trade": res}
+
+
 @app.post("/live/manual/exit")
 def manual_exit(body: dict = Body(...), authorization: str | None = Header(default=None)) -> dict:
     """Close an open manual paper trade at the live price (the admin's Exit button). Local only; paper only."""

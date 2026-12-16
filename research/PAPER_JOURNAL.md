@@ -106,3 +106,9 @@ walk-forward); the live book trades the tested rule, not yesterday's hindsight.
 - Admin asked: Day logs page (one session per page), paper page cut to tiles + Live now (whole day's marks, settled
   state) + paginated day-by-day with active/manual trades and a total column.
 
+
+### Wed 16 Dec · Exit button on the live paper strip (the owner's request)
+- Every open paper row (Book A, manual) has an Exit button for the admin: it closes the trade at the live price after a
+  confirm. Book A: the 09:20 short is recorded as `admin_reverse` (mode cover), the 10:15 flip's long as the new event
+  `admin_close_flip`; settle prices the leg from it. After a hand exit Book A takes nothing more that day.
+- Events only: the day row and `/live/today`, which the real-money executor reads, are the same with or without it.

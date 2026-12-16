@@ -52,7 +52,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           </div>
         </div>
       </header>
-      <div className="mx-auto flex max-w-[1360px] items-start gap-6 px-4 py-6 lg:px-6 lg:py-8">
+      <div className="mx-auto flex max-w-[1360px] flex-col gap-2 px-4 py-6 lg:flex-row lg:items-start lg:gap-6 lg:px-6 lg:py-8">
         <AdminNav />
         <main className="min-w-0 flex-1">{children}</main>
       </div>

@@ -740,16 +740,80 @@ def admin_reverse(mode: str = "reverse", who: str = "admin") -> dict:
                                f"(limit ₹{lk['limit_rs']:,.0f}); no new long today. Use --mode cover to just cover the short.")
     bar = int(min(max((minute - (9 * 60 + 20)) // 5 + 1, 1), EXIT_BAR - 1))  # the 5-minute bar now in progress
     with con:
-        con.execute("INSERT OR REPLACE INTO livex_events VALUES(?,?,?,?,?,?)",
-                    (day, "admin_reverse", now, bar, px, json.dumps({"symbol": pick, "mode": mode, "who": who, "time": f"{int(minute) // 60:02d}:{int(minute) % 60:02d}"})))
+        # OR IGNORE: of two clicks at once the first one's price stands
+        cur = con.execute("INSERT OR IGNORE INTO livex_events VALUES(?,?,?,?,?,?)",
+                          (day, "admin_reverse", now, bar, px, json.dumps({"symbol": pick, "mode": mode, "who": who, "time": f"{int(minute) // 60:02d}:{int(minute) % 60:02d}"})))
         # The event alone records it: _legs_today() and settle() read it. The day row stays the rule's own, because
         # the website's real-money executor reads it (today_state): a paper override must never move a real order,
         # silence the market-stop heartbeat, or corrupt the row's JSON info.
     out = {"day": day_to_date(day).isoformat(), "symbol": pick, "price": px, "bar": bar, "mode": mode,
            "action": "short covered, long opened (paper, admin's order)" if mode == "reverse" else "short covered (paper, admin's order)"}
+    if cur.rowcount == 0:
+        raise RuntimeError("already reversed today")
     out["who"] = who
     log(json.dumps({"admin_reverse": out}))
     return out
+
+
+def admin_close_flip() -> dict:
+    """The admin's order, by hand: sell the 10:15 flip's long NOW at the live price. Recorded as an event, like
+    admin_reverse: the day row stays the rule's own; _legs_today() and settle() price the leg's exit from the event."""
+    now = time.time()
+    day, minute = live.today_ist(now), live.minute_ist(now)
+    con = _db()
+    r = con.execute("SELECT status, skip, pick, pick_px, flip, flip_symbol, flip_px FROM livex_days WHERE day=?", (day,)).fetchone()
+    L = next((x for x in _legs_today(con, day, tuple(r)) if x["leg"] == "flip_long" and not x["closed"]), None) if r else None
+    if L is None:
+        raise RuntimeError("no open flip long today")
+    sym = L["symbol"]
+    px = _pos(_ltp_many([sym]).get(sym))
+    if px is None:
+        raise RuntimeError(f"no live price for {sym}")
+    bar = int(min(max((minute - (9 * 60 + 20)) // 5 + 1, FLIP_BAR + 1), EXIT_BAR))  # the 5-minute bar now in progress
+    with con:
+        cur = con.execute("INSERT OR IGNORE INTO livex_events VALUES(?,?,?,?,?,?)",
+                          (day, "admin_close_flip", now, bar, px, json.dumps({"symbol": sym, "time": f"{int(minute) // 60:02d}:{int(minute) % 60:02d}"})))
+    if cur.rowcount == 0:
+        raise RuntimeError("the long is already closed")
+    out = {"day": day_to_date(day).isoformat(), "symbol": sym, "price": px, "bar": bar, "action": "flip long sold (paper, admin's order)"}
+    log(json.dumps({"admin_close_flip": out}))
+    return out
+
+
+def admin_exit(symbol: str) -> dict:
+    """The Exit button on the paper page: close Book A's open leg in `symbol` NOW at the live price, whichever leg it is (the
+    09:20 short, the 10:15 flip's long). Book A takes nothing more that day: a short closed before 10:15 gets no flip.
+    Paper only, events only: today_state(), which the real-money executor reads, never carries it."""
+    symbol = symbol.upper().strip()
+    now = time.time()
+    day, minute = live.today_ist(now), live.minute_ist(now)
+    if not 9 * 60 + 20 <= minute < 15 * 60 + 15:
+        raise RuntimeError("Book A can be closed by hand only from 09:20 to 15:15 IST")
+    con = _db()
+    r = con.execute("SELECT status, skip, pick, pick_px, flip, flip_symbol, flip_px FROM livex_days WHERE day=?", (day,)).fetchone()
+    L = next((x for x in _legs_today(con, day, tuple(r)) if x["symbol"] == symbol and not x["closed"]), None) if r else None
+    if L is None:
+        raise RuntimeError(f"{symbol or 'that stock'} is not open in Book A")
+    close = {"short": lambda: admin_reverse("cover"), "flip_long": admin_close_flip, "admin_long": admin_close_long}.get(L["leg"])
+    if close is None:
+        raise RuntimeError(f"{L['label']} cannot be closed by hand")
+    out = close()
+    x = float(out["price"]) * (1 + L["slip"] * -L["side"])
+    return {"symbol": symbol, "leg": L["leg"], "side": L["side"], "qty": L["qty"], "entry": round(L["entry"], 2), "price": out["price"],
+            "exit": round(x, 2), "net": round(_leg_net(day, L, x), 2)}
+
+
+def _flip_sold_by_admin(day: int, L: dict, bar: int, px: float, P: dict[str, np.ndarray]) -> dict:
+    """settle(): the flip's long as price_day() priced it, sold instead at the admin's price in the admin's bar (unless a
+    stop had already closed it in an earlier bar). Kept out of price_day(), which the frozen forward test calls."""
+    if L["exit_bar"] < bar:
+        return L
+    e0 = float(P[L["symbol"]][3, FLIP_BAR])
+    slip = max(lab.SLIP_BPS / 1e4, 0.5 * float(lab.tick_size(np.array([e0]), np.array([day]))[0]) / e0)
+    x, q, e = px * (1 - slip), L["qty"], L["entry"]
+    gross = (x - e) * q
+    costs = float(trade_costs(np.array([q * e]), np.array([q * x]), np.array([1]), np.array([day]), True)[0])
+    return {**L, "exit": float(x), "exit_bar": int(bar), "why": 7, "gross": float(gross), "costs": costs, "net": float(gross - costs)}
 
 
 def settle(day: int | None = None) -> dict:
@@ -807,6 +871,9 @@ def settle(day: int | None = None) -> dict:
         nxt = (json.loads(ev_re[0] or "{}").get("symbol") if ev_re else None) or next_pick(con, day, r[2], P)
     legs = price_day(day, r[2], bool(r[1]), P, flip_rec, admin=admin, rstop_rs=pp["stop_rs"], next_pick=nxt,
                      target_rs=pp["target_rs"], mstop=pp["mstop"])
+    cf = con.execute("SELECT bar, value FROM livex_events WHERE day=? AND kind='admin_close_flip'", (day,)).fetchone()
+    if cf:
+        legs = [_flip_sold_by_admin(day, L_, int(cf[0]), float(cf[1]), P) if L_["leg"] == "flip_long" else L_ for L_ in legs]
     rs = con.execute("SELECT bar, value FROM livex_events WHERE day=? AND kind='admin_reshort'", (day,)).fetchone()
     if rs and r[2] in P:
         a = P[r[2]]
@@ -983,6 +1050,8 @@ def _legs_today(con, day: int, r, minute: float | None = None) -> list[dict]:
             close(L, _pos(rl[2]), STOP_HOW)
         elif tl is not None:
             close(L, _pos(tl[2]), TARGET_HOW)
+        elif "admin_close_flip" in ev:
+            close(L, _pos(ev["admin_close_flip"][2]), "admin")
         legs.append(L)
     if "admin_reshort" in ev and _pos(ev["admin_reshort"][2]):  # retired (25 Nov only); kept so that day still reads right
         L = leg("admin_short", pick, -1, float(ev["admin_reshort"][2]))
@@ -1100,7 +1169,7 @@ def ticks() -> dict:
         for m in _manual._load():
             if m.get("status") == "open":
                 items.append({"book": "Active" if m.get("book") == "active" else "Manual", "leg": m["side"], "side": -1 if m["side"] == "short" else 1,
-                              "symbol": m["symbol"], "entry": m["entry"], "qty": m["qty"]})
+                              "symbol": m["symbol"], "entry": m["entry"], "qty": m["qty"], "entry_time": m.get("entry_time")})
     syms = sorted({it["symbol"] for it in items} | {"NIFTY"})
     q = _ltp_many(syms)
     total = 0.0
@@ -1432,7 +1501,7 @@ def rupee_stop_check(now: float | None = None, con=None) -> dict:
         if hit:
             record("target2" if hit[2] == "target" else "rstop2", hit[0], hit[1], {"symbol": rl["symbol"]})
     fl = legs.get("flip_long")
-    if fl and flip_on and "rstop_long" not in ev and "target_long" not in ev:
+    if fl and flip_on and not fl["closed"] and "rstop_long" not in ev and "target_long" not in ev:
         hit = scan(fl, FLIP_BAR, i)
         if hit:
             record("target_long" if hit[2] == "target" else "rstop_long", hit[0], hit[1], {"symbol": fl["symbol"]})
