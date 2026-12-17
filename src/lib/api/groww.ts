@@ -470,22 +470,33 @@ export async function getMargin(): Promise<Margin | null> {
 export interface Funds {
   /** Groww's clear cash. */
   cash: number;
-  /** Margin in use right now (net_margin_used; 0 when Groww leaves it out). */
+  /** Margin in use right now (net_margin_used; 0 when Groww leaves it out). Below zero: money from shares sold
+   *  today, which Groww already lets the account use but moves into the clear cash only overnight. */
   used: number;
-  /** cash − used, never below zero: the money this account has free to trade. */
+  /** cash − used, never below zero: the balance the Groww app shows, free to trade. */
   free: number;
+}
+
+/**
+ * Free money from Groww's two figures. A negative margin in use adds to it: checked against the Groww app on
+ * 17 Dec 2026, whose "Stocks, F&O balance" was exactly clear cash minus net margin used, to the paisa. (It was read
+ * as zero before, so an account that had sold shares that day looked almost empty here until the next morning.)
+ */
+export function fundsOf(cash: number, netMarginUsed: unknown): Funds {
+  const used = typeof netMarginUsed === "number" && Number.isFinite(netMarginUsed) ? netMarginUsed : 0;
+  return { cash, used, free: Math.max(0, Math.round((cash - used) * 100) / 100) };
 }
 
 /**
  * Free money for the live-trading gate: null unless Groww actually reported
  * the cash figure — a missing number is never read as zero or as plenty.
  * Margin in use is taken off, so an account never looks richer than it is.
+ * (See fundsOf.)
  */
 export async function getFundsStrict(): Promise<Funds | null> {
   const p = await get<{ clear_cash?: unknown; net_margin_used?: unknown }>("/v1/margins/detail/user");
   if (!p || typeof p.clear_cash !== "number" || !Number.isFinite(p.clear_cash)) return null;
-  const used = typeof p.net_margin_used === "number" && Number.isFinite(p.net_margin_used) ? Math.max(0, p.net_margin_used) : 0;
-  return { cash: p.clear_cash, used, free: Math.max(0, p.clear_cash - used) };
+  return fundsOf(p.clear_cash, p.net_margin_used);
 }
 
 /** One reading for the daily P&L record (lib/balances), in Groww's own figures. */

@@ -156,6 +156,17 @@ test("signedNet never reads a short as a long", () => {
   assert.equal(n({ quantity: "5" }), null);
 });
 
+test("free money is the balance the Groww app shows: margin in use taken off, today's sale money added", () => {
+  const f = (cash, used) => groww.fundsOf(cash, used).free;
+  assert.equal(f(500000, 0), 500000);
+  assert.equal(f(500000, 120000.5), 379999.5);
+  assert.equal(f(10000.1, -490000.2), 500000.3); // shares sold today: Groww reports the money as negative margin in use
+  assert.equal(f(1000, 5000), 0); // never below zero
+  assert.equal(f(-500, 0), 0);
+  assert.equal(f(1000, undefined), 1000); // Groww left it out
+  assert.equal(f(1000, "5"), 1000);
+});
+
 test("strategy and admin references obey Groww's rule and never collide", () => {
   const seen = new Set();
   const actions = ["entry", "stop-cover", "flip-cover", "flip-long", "close-short", "close-long"];
