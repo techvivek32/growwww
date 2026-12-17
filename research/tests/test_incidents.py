@@ -72,5 +72,11 @@ def test_real_money_switched_on_is_recorded(tmp_path, monkeypatch):
     monkeypatch.setattr(incidents, "LIVE_TRADING_FILE", f)
     f.write_text(json.dumps({"settings": {"mode": "off", "activeMode": "off"}}))
     assert incidents.check(dt.date(2026, 12, 8))["new"] == []
+    # the owner's switch (ON since 17 Dec 2026) is not an incident; the removed active book coming on is
+    f.write_text(json.dumps({"settings": {"mode": "live"}}))
+    assert incidents.check(dt.date(2026, 12, 8))["new"] == []
+    f.write_text(json.dumps({"settings": {"mode": "live", "activeMode": "live"}}))
+    assert [x["kind"] for x in incidents.check(dt.date(2026, 12, 8))["new"]] == ["real_money_not_off"]
+    monkeypatch.setattr(incidents, "REAL_MONEY_ON", False)
     f.write_text(json.dumps({"settings": {"mode": "live"}}))
     assert [x["kind"] for x in incidents.check(dt.date(2026, 12, 8))["new"]] == ["real_money_not_off"]

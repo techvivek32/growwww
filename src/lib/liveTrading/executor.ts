@@ -2,7 +2,7 @@ import "server-only";
 import { isTradingDate } from "@/lib/market";
 import { liveToday, type LiveToday } from "@/lib/research";
 import { houseLtp } from "@/lib/api/broker";
-import { checkAccounts } from "./accounts";
+import { checkAccounts, tradeMoney } from "./accounts";
 import { tradePermission } from "@/lib/trading";
 import { notify, notifyAdmin } from "@/lib/notifications";
 import { currentConsent } from "@/lib/consent";
@@ -19,11 +19,11 @@ import { clock, hm, inr, istMinuteOfEpoch, istNow, pool, type IstNow } from "./u
  *
  *   09:13–09:19  reads every account's cash (and signs in to Groww for the day);
  *   09:20        when the research engine has decided: fixes the day's accounts
- *                (eligible ones only) and sells the pick short in each, the same
- *                quantity everywhere: base value ÷ price, rounded down;
+ *                (the ones the admin selected, if ready) and sells the pick short
+ *                in each: the account's own free cash ÷ price, rounded down;
  *   market stop  when the research engine records it: buys the short back;
  *   10:15 flip   when the research engine decides to flip: buys the short back,
- *                then buys the top gainer, base value ÷ price;
+ *                then buys the top gainer, sized from the same cash figure;
  *   15:15        closes whatever is left of both legs.
  *
  * Every step runs once a day (its time is written to the day's plan), every
@@ -55,7 +55,7 @@ const T = {
 /** An active-book trade seen later than this after it opened is not followed (the price has moved on). */
 const ACTIVE_TICK_MS = 3_000;
 const IDLE_TICK_MS = 60_000;
-/** Quantity = base ÷ (price × 1.003), rounded down: the fill stays within the base even if the price moves a little. */
+/** Quantity = cash ÷ (price × 1.003), rounded down: the fill stays within the cash even if the price moves a little. */
 const QTY_CUSHION = 0.003;
 /** How long the flip waits for its covers before buying the long anyway. */
 const FLIP_COVER_WAIT_MS = 20_000;
@@ -323,7 +323,7 @@ async function prewarm(now: IstNow, settings: LiveSettings): Promise<void> {
   E.prewarm = { day: now.day, at: Date.now() };
   const checks = await checkAccounts(settings);
   const n = (grp: string) => checks.filter((c) => c.group === grp).length;
-  await noteOnce(now, "prewarm", "info", `Accounts checked before the open: ${n("eligible")} eligible, ${n("low")} low balance, ${n("blocked")} blocked, ${n("excluded")} kept out.`);
+  await noteOnce(now, "prewarm", "info", `Accounts checked before the open: ${n("eligible")} selected and ready, ${n("low")} selected with no free cash, ${n("blocked")} selected but not ready, ${n("excluded")} not selected.`);
 }
 
 async function research(now: IstNow): Promise<LiveToday | null> {
@@ -337,32 +337,67 @@ async function research(now: IstNow): Promise<LiveToday | null> {
   return t;
 }
 
-/** The day's accounts and leg plan, fixed once (the first strategy order of the day). */
-async function fixDay(now: IstNow, settings: LiveSettings, mode: "live" | "shadow", legs: { short?: LegPlan; long?: LegPlan }): Promise<DayState> {
+/**
+ * The day's accounts with each one's own money, fixed once (at the first strategy order of the day), and this leg's
+ * plan: one share and price for all, each account's quantity from its own money. Once written, a leg's quantities
+ * never change, so a restart in the middle sends the rest exactly as planned.
+ */
+async function fixDay(now: IstNow, settings: LiveSettings, mode: "live" | "shadow", leg: "short" | "long", pick: { symbol: string; px: number }): Promise<DayState> {
   const day = await getDay(now.day, now.date);
-  let eligible: string[] | null = null;
+  let ready: { id: string; money: number }[] | null = null;
   if (day.accounts === null) {
     const checks = await checkAccounts(settings, { maxAgeMs: READING_MAX_AGE_MS });
-    eligible = checks.filter((c) => c.group === "eligible").map((c) => c.id);
+    ready = checks.filter((c) => c.group === "eligible").map((c) => ({ id: c.id, money: tradeMoney(c.funds) }));
   }
   return updateDay(now.day, now.date, (d) => {
-    if (d.accounts === null && eligible !== null) {
-      d.accounts = eligible;
+    if (d.accounts === null && ready !== null) {
+      d.accounts = ready.map((r) => r.id);
+      d.money = Object.fromEntries(ready.map((r) => [r.id, r.money]));
       d.fixedAt = Date.now();
       d.mode = mode;
-      d.base = settings.base;
     }
-    if (legs.short && !d.legs.short) d.legs.short = legs.short;
-    if (legs.long && !d.legs.long) d.legs.long = legs.long;
+    if (!d.legs[leg]) {
+      // d.base: a day that began before accounts traded their own cash.
+      const sizes = Object.fromEntries((d.accounts ?? []).map((id) => [id, sizeFor(d.money?.[id] ?? d.base ?? 0, pick.px)]));
+      d.legs[leg] = { symbol: pick.symbol, px: pick.px, sizes, qty: Object.values(sizes).reduce((a, b) => a + b, 0) };
+    }
     return structuredClone(d);
   });
+}
+
+/** What this leg is in one account: its own quantity (on a day from before they differed, the one quantity). */
+const qtyIn = (plan: LegPlan, accountId: string): number => (plan.sizes ? (plan.sizes[accountId] ?? 0) : plan.qty);
+
+/**
+ * Open one leg in every selected account of the day, each with its own quantity, and say how it went. An account
+ * whose money does not buy one share is named in the notes and gets no order.
+ */
+async function openInAll(now: IstNow, fixed: DayState, settings: LiveSettings, mode: "live" | "shadow", leg: "short" | "long"): Promise<string | null> {
+  const action = leg === "short" ? "entry" : "flip-long";
+  const plan = fixed.legs[leg]!;
+  const dayMode = fixed.mode ?? mode;
+  const accounts: string[] = [];
+  for (const id of fixed.accounts ?? []) {
+    if (!settings.selected.includes(id)) continue;
+    if (qtyIn(plan, id) >= 1) accounts.push(id);
+    else await noteOnce(now, `small|${action}|${id}`, "warn", `${acctToken(id)}: its ${inr(fixed.money?.[id] ?? 0)} does not buy one share of ${plan.symbol} at ${inr(plan.px)}: nothing sent there.`);
+  }
+  if (!accounts.length) return null;
+  await pool(accounts, 4, (accountId) =>
+    openLegIn({ day: now.day, action, leg, accountId, mode: dayMode, symbol: plan.symbol, qty: qtyIn(plan, accountId), shadowPx: plan.px, allow: allowFor(now, dayMode) }).catch((err) => {
+      console.error(`[live] ${action} for ${accountId} failed:`, err instanceof Error ? err.message : err);
+      return null;
+    }),
+  );
+  const total = accounts.reduce((a, id) => a + qtyIn(plan, id), 0);
+  return `${dayMode === "shadow" ? " (shadow)" : ""}: ${leg === "short" ? "SELL" : "BUY"} ${total.toLocaleString("en-IN")} ${plan.symbol} (≈ ${inr(total * plan.px)}) in ${accounts.length} account${accounts.length === 1 ? "" : "s"}, each with its own cash`;
 }
 
 /**
  * Asked just before each automatic order that OPENS a position, inside the
  * account's lock: is the strategy still on in `dayMode` (switching it off stops
- * a batch half-way, not at the next tick), and is this account still in — not
- * kept out since, its address still sendable, its agreement still signed?
+ * a batch half-way, not at the next tick), and is this account still in — still
+ * selected, its address still sendable, its agreement still signed?
  * Closes are never asked: getting out only takes risk away (and the broker
  * layer still refuses any order an account's address cannot carry).
  */
@@ -378,11 +413,11 @@ function allowFor(now: IstNow, dayMode: "live" | "shadow"): (accountId: string) 
   };
 }
 
-/** The per-account gates of an opening order: not kept out, and (live) its order address and agreement still good. */
+/** The per-account gates of an opening order: still selected, and (live) its order address and agreement still good. */
 function allowForAccount(now: IstNow, dayMode: "live" | "shadow"): (accountId: string, settings: LiveSettings) => Promise<boolean> {
   return async (accountId, settings) => {
-    if (settings.excluded.includes(accountId)) {
-      await noteOnce(now, `skip-out|${accountId}`, "info", `${acctToken(accountId)} was kept out while orders were going out: not sent there.`);
+    if (!settings.selected.includes(accountId)) {
+      await noteOnce(now, `skip-out|${accountId}`, "info", `${acctToken(accountId)} was unselected while orders were going out: not sent there.`);
       return false;
     }
     if (dayMode === "live") {
@@ -399,8 +434,8 @@ function allowForAccount(now: IstNow, dayMode: "live" | "shadow"): (accountId: s
   };
 }
 
-/** base ÷ (price × cushion), rounded down. */
-const sizeFor = (base: number, px: number) => Math.floor(base / (px * (1 + QTY_CUSHION)));
+/** cash ÷ (price × cushion), rounded down. */
+const sizeFor = (cash: number, px: number) => Math.max(0, Math.floor(cash / (px * (1 + QTY_CUSHION))));
 
 async function priceOf(symbol: string, fallback: number | null): Promise<number | null> {
   const q = await houseLtp([symbol]);
@@ -442,31 +477,19 @@ async function entryStep(now: IstNow, st: LiveToday | null, signals: DaySignals,
     return finish(now, "entry", "warn", `The 09:20 entry was not completed by 09:37 (the site was busy or down): ${day.accounts === null ? "no entry today" : `entry orders so far: ${await outcomes(now.day, "entry")}; no more are sent`}.`);
   }
 
-  let plan = day.legs.short;
-  if (!plan) {
-    const px = await priceOf(st.pick, st.pick_px);
-    if (px === null) return finish(now, "entry", "error", `No price for ${st.pick}: no entry.`);
-    const qty = sizeFor(settings.base, px);
-    if (qty < 1) return finish(now, "entry", "warn", `${st.pick} at ${inr(px)} is above the base value of ${inr(settings.base)}: no entry.`);
-    plan = { symbol: st.pick, qty, px };
+  const px = day.legs.short?.px ?? (await priceOf(st.pick, st.pick_px));
+  if (px === null) return finish(now, "entry", "error", `No price for ${st.pick}: no entry.`);
+  const fixed = await fixDay(now, settings, mode, "short", { symbol: st.pick, px });
+  const said = await openInAll(now, fixed, settings, mode, "short");
+  if (said === null) {
+    const why = !settings.selected.length
+      ? "no account is selected for automatic trades (tick it under Accounts)"
+      : fixed.accounts?.some((id) => settings.selected.includes(id))
+        ? `no selected account has the cash for one share of ${fixed.legs.short!.symbol}`
+        : "no selected account was ready (see Accounts)";
+    return finish(now, "entry", "warn", `09:20: nothing sent — ${why}.`);
   }
-  const fixed = await fixDay(now, settings, mode, { short: plan });
-  plan = fixed.legs.short!;
-  const accounts = (fixed.accounts ?? []).filter((a) => !settings.excluded.includes(a));
-  if (!accounts.length) return finish(now, "entry", "warn", "No eligible account at 09:20: nothing sent.");
-  const dayMode = fixed.mode ?? mode;
-  await pool(accounts, 4, (accountId) =>
-    openLegIn({ day: now.day, action: "entry", leg: "short", accountId, mode: dayMode, symbol: plan!.symbol, qty: plan!.qty, shadowPx: plan!.px, allow: allowFor(now, dayMode) }).catch((err) => {
-      console.error(`[live] entry for ${accountId} failed:`, err instanceof Error ? err.message : err);
-      return null;
-    }),
-  );
-  await finish(
-    now,
-    "entry",
-    "info",
-    `09:20 entry${dayMode === "shadow" ? " (shadow)" : ""}: SELL ${plan.qty.toLocaleString("en-IN")} ${plan.symbol} (≈ ${inr(plan.qty * plan.px)}) in ${accounts.length} account${accounts.length === 1 ? "" : "s"}: ${await outcomes(now.day, "entry")}.`,
-  );
+  await finish(now, "entry", "info", `09:20 entry${said}: ${await outcomes(now.day, "entry")}.`);
 }
 
 interface CloseTally {
@@ -721,33 +744,13 @@ async function flipStep(now: IstNow, signals: DaySignals, settings: LiveSettings
     await noteOnce(now, "flip-cover-slow", "warn", "Not every short was confirmed covered within 20 seconds; buying the flip anyway — the cover keeps being retried.");
   }
 
-  // 2. Buy the top gainer, the same quantity in every account of the day.
-  let plan = day.legs.long;
-  if (!plan) {
-    const px = await priceOf(f.symbol, f.px);
-    if (px === null) return finish(now, "flip", "error", `No price for ${f.symbol}: the flip's buy was not sent.`);
-    const base = day.base ?? settings.base;
-    const qty = sizeFor(base, px);
-    if (qty < 1) return finish(now, "flip", "warn", `${f.symbol} at ${inr(px)} is above the base value of ${inr(base)}: nothing bought.`);
-    plan = { symbol: f.symbol, qty, px };
-  }
-  const fixed = await fixDay(now, settings, mode, { long: plan });
-  plan = fixed.legs.long!;
-  const accounts = (fixed.accounts ?? []).filter((a) => !settings.excluded.includes(a));
-  if (!accounts.length) return finish(now, "flip", "warn", "10:15 flip: no account to buy in.");
-  const dayMode = fixed.mode ?? mode;
-  await pool(accounts, 4, (accountId) =>
-    openLegIn({ day: now.day, action: "flip-long", leg: "long", accountId, mode: dayMode, symbol: plan!.symbol, qty: plan!.qty, shadowPx: plan!.px, allow: allowFor(now, dayMode) }).catch((err) => {
-      console.error(`[live] flip buy for ${accountId} failed:`, err instanceof Error ? err.message : err);
-      return null;
-    }),
-  );
-  await finish(
-    now,
-    "flip",
-    "info",
-    `10:15 flip${dayMode === "shadow" ? " (shadow)" : ""}: BUY ${plan.qty.toLocaleString("en-IN")} ${plan.symbol} (≈ ${inr(plan.qty * plan.px)}) in ${accounts.length} account${accounts.length === 1 ? "" : "s"}, held to 15:15: ${await outcomes(now.day, "flip-long")}.`,
-  );
+  // 2. Buy the top gainer, each account with the same cash figure as at 09:20.
+  const px = day.legs.long?.px ?? (await priceOf(f.symbol, f.px));
+  if (px === null) return finish(now, "flip", "error", `No price for ${f.symbol}: the flip's buy was not sent.`);
+  const fixed = await fixDay(now, settings, mode, "long", { symbol: f.symbol, px });
+  const said = await openInAll(now, fixed, settings, mode, "long");
+  if (said === null) return finish(now, "flip", "warn", "10:15 flip: no selected account to buy in.");
+  await finish(now, "flip", "info", `10:15 flip${said}, held to 15:15: ${await outcomes(now.day, "flip-long")}.`);
 }
 
 async function closeStep(now: IstNow): Promise<void> {

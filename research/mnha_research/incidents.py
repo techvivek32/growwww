@@ -8,8 +8,8 @@ Checked every weekday after the 09:21 survey (`python -m mnha_research incidents
   shadow       the 09:10 live decision exists for every session since 4 Dec, and its pick equals the forward replay's
                pick (a different pick is recorded, not corrected)
   survey       the 09:21 order-book survey exists for every session, covers enough stocks, few quote errors
-  policy       real money stays OFF (the website executor's mode is "off"); the alpha paper book and the picks paper path
-               stay off; Book A paper trading is ON since 4 Dec 2026 (the owner's instruction), so its timers are not flagged
+  policy       real money follows the owner's switch on /admin/live (the owner turned it ON on 17 Dec 2026), so its mode
+               is not flagged; the removed active book stays off in it; the alpha paper book and the picks paper path stay off; Book A paper trading is ON since 4 Dec 2026 (the owner's instruction), so its timers are not flagged
   datasets     the frozen research datasets (data/phase1/lab_old, lab_v2, lab_v3) still match their checksums
 """
 from __future__ import annotations
@@ -32,6 +32,8 @@ SURVEY_MIN_STOCKS = 150
 SURVEY_MAX_ERROR_SHARE = 0.10
 # Book A paper trading: switched OFF 3 Dec, back ON by the owner's instruction on 4 Dec 2026 (paper only, no orders).
 BOOK_A_PAPER_ON = True
+# Real money: OFF until the owner turned it ON on 17 Dec 2026 (the switch on /admin/live is theirs alone).
+REAL_MONEY_ON = True
 LIVE_TRADING_FILE = Path("/opt/mnha/data/live-trading.json")  # the website executor's settings (real money)
 BOOK_A_PAPER_TIMERS = ("mnha-livex-session.timer", "mnha-livex-settle.timer", "mnha-livex-decide.timer", "mnha-livex-flip.timer",
                        "mnha-livex-mark.timer", "mnha-live-decide.timer")
@@ -119,8 +121,9 @@ def _check_policy(found: list) -> None:
     if LIVE_TRADING_FILE.exists():
         st = json.loads(LIVE_TRADING_FILE.read_text())
         st = st.get("settings", st)
-        if st.get("mode", "off") != "off" or st.get("activeMode", "off") != "off":
-            found.append(("real_money_not_off", None, f"website executor mode {st.get('mode')!r}, active {st.get('activeMode')!r}; policy: real money OFF"))
+        if (st.get("mode", "off") != "off" and not REAL_MONEY_ON) or st.get("activeMode", "off") != "off":
+            policy = "real money ON for Book A only" if REAL_MONEY_ON else "real money OFF"
+            found.append(("real_money_not_off", None, f"website executor mode {st.get('mode')!r}, active {st.get('activeMode')!r}; policy: {policy}"))
     if shutil.which("systemctl") and not BOOK_A_PAPER_ON:
         for t in BOOK_A_PAPER_TIMERS:
             r = subprocess.run(["systemctl", "is-enabled", t], capture_output=True, text=True)

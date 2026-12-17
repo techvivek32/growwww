@@ -277,8 +277,11 @@ export async function GET(req: Request) {
           readOnly: true,
           settings: {
             mode: settings.mode,
-            base: settings.base,
-            excluded: settings.excluded.length,
+            // No one trade size since 18 Dec 2026: each account trades its own free cash. The installed app reads
+            // both keys (null shows as "—"; "excluded" is the connected accounts not selected).
+            base: null,
+            excluded: group("excluded"),
+            selected: settings.selected.length,
             updatedAt: settings.updatedAt,
           },
           executor: executorStatus(),

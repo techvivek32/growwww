@@ -57,7 +57,6 @@ export async function GET() {
     // function — not a second reading of the same facts. It is the only place
     // a member is told whether their own money is in today's automatic
     // trades, so the phone and the website must not be able to differ.
-    const baseRs = live?.base ?? 500_000;
     const free =
       account.balance !== null ? Math.max(0, account.balance - (account.usedMargin ?? 0)) : null;
     const strategy = strategyStatus({
@@ -66,14 +65,12 @@ export async function GET() {
       todays,
       live,
       minute: t.minute,
-      keptOut: live ? live.excluded.includes(c.userId) : false,
+      selected: live ? live.selected.includes(c.userId) : false,
       isOwner: c.userId === OWNER_ID,
       houseReady: houseConfigured(),
       addressAllowed: Boolean(perm?.allowed),
       hasCredentials: connection.credentials,
       free,
-      baseRs,
-      baseLabel: `₹${baseRs.toLocaleString("en-IN")}`,
     });
 
     return json({

@@ -61,11 +61,8 @@ export default async function HomePage() {
   const whoSends = isOwner
     ? "Your own orders go to Groww only when you confirm them."
     : "Your own orders go to Groww only when you confirm them; MNHA's admin can also send orders to your account.";
-  const keptOut = live ? live.excluded.includes(uid) : false;
-  const baseRs = live?.base ?? 500_000;
-  const base = `₹${baseRs.toLocaleString("en-IN")}`;
-  // This account's own standing, not just the switch: an account without a usable order
-  // address, or with less than the base free, takes no part even while the strategy is on.
+  // This account's own standing, not just the switch: an account MNHA did not select, or without a
+  // usable order address or any free cash, takes no part even while the strategy is on.
   const free = account.balance !== null ? Math.max(0, account.balance - (account.usedMargin ?? 0)) : null;
   // Once today's accounts are fixed (the day's first strategy order) and until the 15:15 close
   // (15:32 at the latest), what this account actually got today decides — not a fresh look at cash
@@ -80,14 +77,12 @@ export default async function HomePage() {
     todays,
     live,
     minute: t.minute,
-    keptOut,
+    selected: live ? live.selected.includes(uid) : false,
     isOwner,
     houseReady: houseConfigured(),
     addressAllowed: Boolean(perm?.allowed),
     hasCredentials: conn.credentials,
     free,
-    baseRs,
-    baseLabel: base,
   });
 
   return (
@@ -114,9 +109,9 @@ export default async function HomePage() {
                 : "Your desk shows your own Groww account as soon as it can be read. This page refreshes itself."}
             </p>
             <p className="mt-4 border-l-2 border-mark pl-3.5 text-[13.5px] leading-relaxed text-ink2">
-              <strong className="text-ink">MNHA&apos;s automatic intraday strategies</strong> trade connected accounts whose Groww key
-              has MNHA&apos;s order address, as your agreement describes: the 09:20 strategy when the base amount is free, and the
-              active strategy only if you signed agreement 3.7 or later; every order shows in your notifications. {whoSends}
+              <strong className="text-ink">MNHA&apos;s automatic intraday strategies</strong> trade the connected accounts MNHA selects
+              whose Groww key has MNHA&apos;s order address: the 09:20 strategy with the account&apos;s free cash, and the active
+              strategy only if you signed agreement 3.7 or later; every order shows in your notifications. {whoSends}
             </p>
           </div>
         </div>
@@ -157,7 +152,7 @@ export default async function HomePage() {
             n={isOwner ? "02" : "04"}
             label="Orders"
             value={strategy.value}
-            note={`On a trading day the 09:20 strategy may short one F&O stock at about 09:20 and buy one at about 10:15, closing both by about 15:15 — intraday only, ${base} a trade, in accounts with at least that much free. If you signed agreement 3.7 or later, the active strategy may also open up to four trades a day between about 09:35 and 14:45, one at a time, each sized from the money free (₹10,000 at least), while MNHA has it on. ${whoSends} Every result is yours.`}
+            note={`On a trading day the 09:20 strategy may short one F&O stock at about 09:20 and buy one at about 10:15, closing both by about 15:15 — intraday only, in the accounts MNHA selects, each trade sized from all the free cash in the account. If you signed agreement 3.7 or later, the active strategy may also open up to four trades a day between about 09:35 and 14:45, one at a time, each sized from the money free (₹10,000 at least), while MNHA has it on. ${whoSends} Every result is yours.`}
             tone={strategy.tone}
           />
         </ul>

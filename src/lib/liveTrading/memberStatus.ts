@@ -35,7 +35,8 @@ export interface StrategyInput {
   live: LiveSettings | null;
   /** IST minute of day. */
   minute: number;
-  keptOut: boolean;
+  /** Selected by MNHA for the automatic strategy (see LiveSettings.selected). */
+  selected: boolean;
   isOwner: boolean;
   /** The house key is configured (owner only). */
   houseReady: boolean;
@@ -45,10 +46,6 @@ export interface StrategyInput {
   hasCredentials: boolean;
   /** Free cash, or null when Groww could not be read. */
   free: number | null;
-  /** The base value an account needs free to take part. */
-  baseRs: number;
-  /** The base value, already formatted for display. */
-  baseLabel: string;
 }
 
 export function strategyStatus(i: StrategyInput): StrategyStatus {
@@ -68,7 +65,7 @@ export function strategyStatus(i: StrategyInput): StrategyStatus {
   const opensNow = inPlay && i.live ? modesFor(i.live, inPlay).open === inPlay.mode : false;
   const mayStill = Boolean(
     inPlay?.accounts?.includes(i.uid) &&
-      !i.keptOut &&
+      i.selected &&
       opensNow &&
       (!inPlay.done.entry || !inPlay.done.flip),
   );
@@ -94,12 +91,12 @@ export function strategyStatus(i: StrategyInput): StrategyStatus {
         tone: "warn",
       };
     }
-    if (i.keptOut) {
+    if (!i.selected) {
       return {
         value:
           traded && !shadowDay
-            ? "Automatic strategy: your account is kept out — what it opened today is still closed by about 15:15"
-            : "Automatic strategy: your account is kept out",
+            ? "Automatic strategy: your account is not selected any more — what it opened today is still closed by about 15:15"
+            : "Automatic strategy: your account is not selected, so it takes no part",
         tone: "muted",
       };
     }
@@ -128,7 +125,9 @@ export function strategyStatus(i: StrategyInput): StrategyStatus {
 
   // Outside a fixed day: the switch, then this account's own readiness.
   if (!i.live) return { value: "Automatic strategy: status unavailable", tone: "warn" };
-  if (i.keptOut) return { value: "Automatic strategy: your account is kept out", tone: "muted" };
+  if (!i.selected) {
+    return { value: "Automatic strategy: your account is not selected, so it takes no part", tone: "muted" };
+  }
   if (i.live.mode !== "live") {
     return { value: "Automatic strategy: not sending orders now", tone: "muted" };
   }
@@ -148,15 +147,15 @@ export function strategyStatus(i: StrategyInput): StrategyStatus {
       tone: "warn",
     };
   }
-  if (i.free < i.baseRs) {
+  if (i.free <= 0) {
     return {
-      value: `Automatic strategy: on — your account has less than ${i.baseLabel} free, so it takes no part`,
+      value: "Automatic strategy: on — your account has no free cash, so it takes no part",
       tone: "warn",
     };
   }
   return {
     value:
-      "Automatic strategy: on — your account takes part when it has at least that much free shortly before 09:20",
+      "Automatic strategy: on — your account takes part, each trade sized from all its free cash shortly before 09:20",
     tone: "ink",
   };
 }

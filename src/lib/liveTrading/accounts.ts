@@ -5,20 +5,22 @@ import { tradePermission, type TradeDenial } from "@/lib/trading";
 import { currentConsent } from "@/lib/consent";
 import { fundsAs, houseConfigured } from "@/lib/api/broker";
 import type { Funds } from "@/lib/api/groww";
-import type { LiveSettings } from "./store";
-import { inr, pool, sleep } from "./util";
+import { MAX_ORDER, type LiveSettings } from "./store";
+import { pool, sleep } from "./util";
 
 /**
  * Which accounts live trading may use, and why not.
  *
- *  - eligible: Groww connected, orders can be sent from its address, the
- *    agreement signed, and at least the base value free (cash minus margin in use);
- *  - low: all of that, but less than the base value free;
+ *  - eligible: selected by the admin, Groww connected, orders can be sent from
+ *    its address, the agreement signed, and some cash free (cash minus margin in
+ *    use). It trades with that free cash, whatever it is (see tradeMoney);
+ *  - low: all of that, but no cash free;
  *  - blocked: something above is missing (said in `reason`);
- *  - excluded: kept out of the automatic strategy by the admin.
+ *  - excluded: not selected for the automatic strategy (the name is kept because
+ *    the installed phone app reads it).
  *
- * There is no switch a client turns on: every connected account is in, as the
- * owner decided (clients sign up for this on paper), unless the admin keeps it out.
+ * There is no switch a client turns on (clients sign up for this on paper): the
+ * admin selects the accounts, and an account nobody selected never trades.
  */
 
 export type AccountGroup = "eligible" | "low" | "blocked" | "excluded" | "reading";
@@ -33,10 +35,13 @@ export interface AccountCheck extends TradingAccount {
   canSend: boolean;
   signed: boolean;
   agreement: string | null;
+  /** Not selected for the automatic strategy. */
   excluded: boolean;
   funds: Funds | null;
   group: AccountGroup;
   reason: string | null;
+  /** What stops it from trading, selected or not (null: ready). */
+  notReady: string | null;
   checkedAt: number;
 }
 
@@ -112,28 +117,28 @@ async function read(a: TradingAccount): Promise<Reading> {
   };
 }
 
+/** The rupees an account trades with: its own free cash, up to the ceiling for one order. */
+export const tradeMoney = (funds: Funds | null): number => Math.max(0, Math.min(funds?.free ?? 0, MAX_ORDER));
+
 function classify(a: TradingAccount, r: Reading, settings: LiveSettings): AccountCheck {
-  const excluded = settings.excluded.includes(a.id);
+  const excluded = !settings.selected.includes(a.id);
   let group: AccountGroup = "eligible";
-  let reason: string | null = null;
-  if (excluded) {
-    group = "excluded";
-    reason = "Kept out of the automatic strategy by the admin.";
-  } else if (r.pending) {
+  let notReady: string | null = null;
+  if (r.pending) {
     group = "reading";
-    reason = "Still being read from Groww — refresh in a moment.";
+    notReady = "Still being read from Groww — refresh in a moment.";
   } else if (!r.canSend) {
     group = "blocked";
-    reason = WHY_NOT[r.denial ?? "no-broker"];
+    notReady = WHY_NOT[r.denial ?? "no-broker"];
   } else if (!r.signed) {
     group = "blocked";
-    reason = "Has not signed the MNHA agreement.";
+    notReady = "Has not signed the MNHA agreement.";
   } else if (!r.funds) {
     group = "blocked";
-    reason = "Groww did not report this account's cash just now.";
-  } else if (r.funds.free < settings.base) {
+    notReady = "Groww did not give its cash just now. If this stays, reconnect Groww for this account.";
+  } else if (tradeMoney(r.funds) <= 0) {
     group = "low";
-    reason = `${inr(r.funds.free)} free, below the base value of ${inr(settings.base)}.`;
+    notReady = "No free cash: add money in Groww.";
   }
   return {
     ...a,
@@ -142,8 +147,9 @@ function classify(a: TradingAccount, r: Reading, settings: LiveSettings): Accoun
     agreement: r.agreement,
     excluded,
     funds: r.funds,
-    group,
-    reason,
+    group: excluded ? "excluded" : group,
+    reason: excluded ? `Not selected for automatic trades.${notReady ? ` ${notReady}` : ""}` : notReady,
+    notReady,
     checkedAt: r.at,
   };
 }

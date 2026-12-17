@@ -31,6 +31,9 @@ interface Snap {
 }
 
 const FRESH_MS = 2_000;
+/** An account whose last reading failed is left alone this long: asking again every 2 s (a key Groww refuses
+ *  fails every time) only makes Groww throttle it. */
+const FAILED_MS = 30_000;
 /** Which accounts can take orders changes rarely (no Groww call goes into it): looked at every 10 s. */
 const SENDABLE_MS = 10_000;
 
@@ -72,8 +75,8 @@ export async function positionsOf(id: string, maxAgeMs = FRESH_MS): Promise<Snap
 }
 
 /**
- * Every connected account's positions. Readings older than 2 s are refreshed
- * (16 at a time); the answer waits at most `budgetMs` for them — past that the
+ * Every connected account's positions. Readings older than 2 s (30 s after a
+ * failed one) are refreshed (16 at a time); the answer waits at most `budgetMs` for them — past that the
  * last reading stands in and the refresh finishes for the next look.
  */
 export async function watchPositions(budgetMs = 1_500): Promise<AccountPositions[]> {
@@ -87,7 +90,7 @@ export async function watchPositions(budgetMs = 1_500): Promise<AccountPositions
     // An account that cannot take orders is not read: nothing could be closed there from here.
     if (!sendable.has(a.id)) return { id: a.id, label: a.label, canExit: false, at: null, rows: [], error: null };
     const hit = W.snaps.get(a.id);
-    let snap: Snap | null | undefined = hit && Date.now() - hit.tried < FRESH_MS ? hit : undefined;
+    let snap: Snap | null | undefined = hit && Date.now() - hit.tried < (hit.error ? FAILED_MS : FRESH_MS) ? hit : undefined;
     // Past the budget no new reading starts (the next look picks the account up), so at most 16 run.
     if (!snap && Date.now() < endAt) snap = await Promise.race([readOnce(a.id).catch(() => null), deadline]);
     const s = snap ?? hit ?? { at: null, tried: 0, rows: [], error: null };

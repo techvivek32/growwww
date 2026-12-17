@@ -3,16 +3,14 @@ import type { ReactNode } from "react";
 import { requireAdminPage } from "@/lib/access";
 import { Card, PageHead, Pill } from "@/components/ui";
 import AutoRefresh from "@/components/AutoRefresh";
-import { liveToday } from "@/lib/research";
-import { checkAccounts, type AccountCheck } from "@/lib/liveTrading/accounts";
-import { ACTION_LABEL, getDay, getSettings, ordersOfDay, type LiveOrder } from "@/lib/liveTrading/store";
+import { checkAccounts, tradeMoney, type AccountCheck } from "@/lib/liveTrading/accounts";
+import { ACTION_LABEL, getDay, getSettings, ordersOfDay, type DayNote, type LiveOrder } from "@/lib/liveTrading/store";
 import { executorStatus } from "@/lib/liveTrading/executor";
-import { clock, istMinuteOfEpoch, istNow } from "@/lib/liveTrading/util";
-import { isTradingDate } from "@/lib/market";
+import { istNow } from "@/lib/liveTrading/util";
 import { listUsers } from "@/lib/users";
 import { OWNER_ID } from "@/lib/auth";
-import { liveCancelOrder, liveExclude, liveRefresh } from "./actions";
-import { BaseForm, LivePositions, ModeForm, OrderFlow, type AccountOption } from "./LiveForms";
+import { liveCancelOrder, liveRefresh } from "./actions";
+import { AccountList, LivePositions, ModeForm, OrderFlow, type AccountOption, type AccountRow } from "./LiveForms";
 
 export const metadata: Metadata = { title: "Live trading · Admin · MNHA Financials" };
 export const dynamic = "force-dynamic";
@@ -20,7 +18,6 @@ export const dynamic = "force-dynamic";
 const IST = "Asia/Kolkata";
 const HM = new Intl.DateTimeFormat("en-IN", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: IST });
 const HMS = new Intl.DateTimeFormat("en-IN", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false, timeZone: IST });
-const inr = (v: number) => `₹${Math.round(v).toLocaleString("en-IN")}`;
 const n = (v: number) => v.toLocaleString("en-IN");
 const eyebrow = "font-mono text-[10.5px] tracking-[0.08em] text-ink3 uppercase";
 const btnLine = "h-8 border border-line2 px-2.5 text-[12px] font-medium text-ink2 transition-colors hover:bg-surfaceh hover:text-ink";
@@ -60,38 +57,51 @@ function Fold({ title, sub, children }: { title: string; sub: string; children: 
   );
 }
 
-const GROUPS: { key: AccountCheck["group"]; title: string; sub: (base: string) => string }[] = [
-  { key: "eligible", title: "Trading", sub: () => "Get every automatic trade." },
-  { key: "low", title: "Low balance", sub: (base) => `Less than ${base} free — no automatic trades until topped up.` },
-  { key: "blocked", title: "Not ready", sub: () => "Something is missing (shown)." },
-  { key: "reading", title: "Checking", sub: () => "Groww has not answered yet." },
-  { key: "excluded", title: "Kept out", sub: () => "Kept out by you. Manual orders and exits still reach them." },
-];
-
 export default async function LiveTradingPage({ searchParams }: { searchParams: Promise<{ erase?: string }> }) {
   await requireAdminPage();
   const now = istNow();
   const settings = await getSettings();
-  const [day, orders, today, checks, users, sp] = await Promise.all([
+  const [day, orders, read, users, sp] = await Promise.all([
     getDay(now.day, now.date),
     ordersOfDay(now.day),
-    liveToday(),
     // A page never waits long on Groww: past 4 s the last reading stands in (see checkAccounts).
-    checkAccounts(settings, { maxAgeMs: 60_000, budgetMs: 4_000 }).catch(() => [] as AccountCheck[]),
+    checkAccounts(settings, { maxAgeMs: 60_000, budgetMs: 4_000 }).catch(() => null),
     listUsers(),
     searchParams,
   ]);
+  const checks: AccountCheck[] = read ?? [];
   const exec = executorStatus();
   // Notes name accounts only by id ({{acct:<id>}}), never by email: named here, when shown.
   const labels = new Map<string, string>([[OWNER_ID, "House account"], ...users.map((u) => [u.id, u.email] as [string, string])]);
   const named = (text: string) => text.replace(/\{\{acct:([^}]+)\}\}/g, (_m, id: string) => labels.get(id) ?? "an erased account");
   const options: AccountOption[] = checks.map((c) => ({ id: c.id, label: c.label, group: c.group, free: c.funds?.free ?? null }));
-  const tradingDay = isTradingDate(now.date);
   const tradingOff = process.env.TRADING_ENABLED === "false";
   const unsure = orders.filter((o) => o.state === "unknown" || o.state === "sending");
   const on = settings.mode === "live";
-  const base = inr(day.base ?? settings.base);
-  const eligible = checks.filter((c) => c.group === "eligible").length;
+  const selected = read ? checks.filter((c) => !c.excluded).length : settings.selected.length;
+  // Once the day's accounts are fixed (09:20), a tick changes the days after: say so where it matters.
+  const inToday = (id: string) => day.accounts?.includes(id) ?? false;
+  const rows: AccountRow[] = checks.map((c) => {
+    const trading = !day.done.close && inToday(c.id);
+    return {
+      id: c.id,
+      label: labels.get(c.id) ?? c.label,
+      selected: !c.excluded,
+      // While it trades, its free cash is partly held as margin: the figure fixed at 09:20 is what it trades with.
+      money: trading ? (day.money?.[c.id] ?? null) : c.funds ? tradeMoney(c.funds) : null,
+      notReady: trading && c.group === "low" ? null : c.notReady,
+      trading,
+      today:
+        day.accounts === null || day.done.close
+          ? null
+          : trading && c.excluded
+            ? "It was in today's trades: nothing new is opened there, and what is open is still closed by 15:15."
+            : !trading && !c.excluded
+              ? "Not in today's trades (fixed at 09:20): it starts with the next 09:20."
+              : null,
+    };
+  });
+  const ready = read ? rows.filter((r) => r.selected && (r.trading || !r.notReady)).length : selected;
   const alerts = day.notes.filter((x) => x.tone === "error" || x.tone === "warn");
 
   const problems: { text: string; tone: "down" | "warn" }[] = [];
@@ -108,127 +118,46 @@ export default async function LiveTradingPage({ searchParams }: { searchParams: 
       <AutoRefresh seconds={20} />
       <PageHead
         title="Live trading"
-        sub={`The paper strategy's trades, placed for real in every account with at least ${inr(settings.base)} free.`}
+        sub="Book A's trades, placed for real in the accounts you select."
         right={<Pill tone={on ? "up" : "neutral"}>{on ? "ON" : "OFF"}</Pill>}
       />
 
-      {problems.length > 0 && (
+      {(problems.length > 0 || alerts.length > 0) && (
         <Card>
-          <ul className="space-y-1.5 text-[13px]">
-            {problems.map((p, i) => (
-              <li key={i} className={p.tone === "down" ? "text-down" : "text-warn"}>
-                {p.text}
-              </li>
-            ))}
-          </ul>
-        </Card>
-      )}
-
-      {/* 1. The switch and the size */}
-      <Card>
-        <div className="space-y-4">
-          <ModeForm on={on} />
-          <BaseForm base={settings.base} />
-        </div>
-      </Card>
-
-      {/* 2. Today */}
-      <Section
-        title="Today"
-        sub={tradingDay ? `${now.date} · ${day.accounts ? `${day.accounts.length} account${day.accounts.length === 1 ? "" : "s"} trading` : `${eligible} account${eligible === 1 ? "" : "s"} ready`} · ${base} each` : `${now.date} · market closed`}
-      >
-        <ol className="divide-y divide-line">
-          <Step
-            time="09:20"
-            title="Sell (short)"
-            done={day.done.entry}
-            value={
-              !tradingDay
-                ? "Market closed"
-                : today?.skip
-                  ? "Skip day — no trade today"
-                  : day.done.entry
-                    ? day.legs.short
-                      ? `Sold ${n(day.legs.short.qty)} ${day.legs.short.symbol}`
-                      : "No trade (see alerts)"
-                    : today?.pick
-                      ? `${today.pick} — sending…`
-                      : "Waiting for 09:20"
-            }
-          />
-          <Step
-            time="Stop"
-            title="If the market rises 0.5%, buy back"
-            done={day.done.stop}
-            value={
-              day.done.stop
-                ? day.signals.mstop
-                  ? day.signals.mstop.failsafe
-                    ? `Bought back for safety at ${clock(istMinuteOfEpoch(day.signals.mstop.at))} (the stop check went quiet)`
-                    : `Hit ${clock(istMinuteOfEpoch(day.signals.mstop.at))} — bought back`
-                  : "Done"
-                : day.signals.mstop || today?.mstop
-                  ? "Hit — buying back…"
-                  : day.legs.short
-                    ? "Not hit"
-                    : "—"
-            }
-          />
-          <Step
-            time="10:15"
-            title="Flip"
-            done={day.done.flip}
-            value={
-              day.done.flip
-                ? day.legs.long
-                  ? `Bought ${n(day.legs.long.qty)} ${day.legs.long.symbol}`
-                  : today?.flip && !today.flip.do
-                    ? "No flip — the short is held"
-                    : "No flip buy (see alerts)"
-                : today?.flip
-                  ? today.flip.do
-                    ? `Buying ${today.flip.symbol ?? ""}…`
-                    : "No flip"
-                  : "Waiting for 10:15"
-            }
-          />
-          <Step time="15:15" title="Close everything" done={day.done.close} value={day.done.close ? "Closed" : "Waiting for 15:15"} />
-        </ol>
-        {alerts.length > 0 && (
-          <ul className="space-y-1 border-t border-line px-5 py-3 text-[12.5px]">
-            {[...alerts].reverse().map((x, i) => (
-              <li key={i} className="flex gap-3">
-                <span className="tnum shrink-0 text-ink3">{HM.format(new Date(x.at))}</span>
-                <span className={x.tone === "error" ? "text-down" : "text-warn"}>{named(x.text)}</span>
-              </li>
-            ))}
-          </ul>
-        )}
-        {day.notes.length > 0 && (
-          <details className="border-t border-line px-5 py-3">
-            <summary className="cursor-pointer text-[12.5px] text-ink3 hover:text-ink">Full log ({day.notes.length})</summary>
-            <ul className="mt-2 max-h-72 space-y-1 overflow-y-auto text-[12.5px]">
-              {[...day.notes].reverse().map((x, i) => (
-                <li key={i} className="flex gap-3">
-                  <span className="tnum shrink-0 text-ink3">{HMS.format(new Date(x.at))}</span>
-                  <span className={x.tone === "error" ? "text-down" : x.tone === "warn" ? "text-warn" : "text-ink2"}>{named(x.text)}</span>
+          {problems.length > 0 && (
+            <ul className="space-y-1.5 text-[13px]">
+              {problems.map((p, i) => (
+                <li key={i} className={p.tone === "down" ? "text-down" : "text-warn"}>
+                  {p.text}
                 </li>
               ))}
             </ul>
-          </details>
-        )}
-      </Section>
+          )}
+          {alerts.length > 0 && (
+            <div className={`max-h-52 overflow-y-auto ${problems.length ? "mt-3 border-t border-line pt-3" : ""}`}>
+              <Notes notes={alerts} named={named} />
+            </div>
+          )}
+        </Card>
+      )}
 
-      {/* 3. Open positions, live */}
-      <Section title="Open positions" sub="Every account, read from Groww every 2 seconds.">
-        <div className="px-5 py-4">
-          <LivePositions />
-        </div>
-      </Section>
+      {/* 1. The switch */}
+      <Card>
+        <ModeForm on={on} selected={selected} ready={ready} />
+      </Card>
 
-      {/* 4. Accounts */}
+      {/* 2. Which accounts it trades in */}
       <Section
         title="Accounts"
+        sub={
+          <>
+            <strong className="text-ink">
+              {read ? `${checks.length} connected · ` : ""}
+              {selected} selected{read && selected > 0 ? ` · ${ready} ready` : ""}
+            </strong>
+            {" — "}tick the accounts that get the automatic trades. Each one trades with its own free cash, read again just before 09:20.
+          </>
+        }
         right={
           <form action={liveRefresh}>
             <button type="submit" className={btnLine}>
@@ -237,66 +166,55 @@ export default async function LiveTradingPage({ searchParams }: { searchParams: 
           </form>
         }
       >
-        {checks.length === 0 ? (
-          <p className="px-5 py-6 text-[13px] text-ink3">No account has Groww connected.</p>
+        {rows.length ? (
+          <AccountList rows={rows} on={on} />
         ) : (
-          GROUPS.map((grp) => {
-            const rows = checks.filter((c) => c.group === grp.key);
-            if (!rows.length) return null;
-            return (
-              <div key={grp.key} className="border-b border-line last:border-0">
-                <p className="px-5 pt-3.5 text-[13px] font-semibold text-ink">
-                  {grp.title} <span className="tnum font-mono text-[12px] text-ink3">({rows.length})</span>
-                  <span className="ml-2 text-[12px] font-normal text-ink3">{grp.sub(inr(settings.base))}</span>
-                </p>
-                <ul>
-                  {rows.map((c) => (
-                    <li key={c.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-line px-5 py-2.5 text-[12.5px] last:border-0">
-                      <span className="min-w-0 flex-1 truncate text-ink">{c.label}</span>
-                      <span className="tnum text-ink2">{c.funds ? `${inr(c.funds.free)} free` : "cash —"}</span>
-                      {c.reason && grp.key !== "low" && grp.key !== "excluded" && <span className="basis-full text-ink3 sm:basis-auto">{c.reason}</span>}
-                      <form action={liveExclude}>
-                        <input type="hidden" name="accountId" value={c.id} />
-                        <input type="hidden" name="exclude" value={c.excluded ? "0" : "1"} />
-                        <button type="submit" className={btnLine}>
-                          {c.excluded ? "Take back in" : "Keep out"}
-                        </button>
-                      </form>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            );
-          })
+          <p className="px-5 py-6 text-[13px] text-ink3">{read ? "No account has Groww connected." : "The accounts could not be read just now. Press Refresh."}</p>
         )}
       </Section>
 
-      {/* 5. Today's orders */}
-      <Section title="Today's orders">
-        <OrdersTable orders={orders} labels={labels} />
+      {/* 3. Open positions, live */}
+      <Section
+        title="Open positions"
+        sub="Every connected account, read from Groww every 2 seconds. Exit closes the real trade. It does not stop the 10:15 buy: for that, turn automatic trading OFF."
+      >
+        <div className="px-5 py-4">
+          <LivePositions />
+        </div>
       </Section>
 
-      {/* 6. A manual order, folded away */}
-      <Fold title="Send an order" sub="Buy or sell one share in all or chosen accounts — preview first, then send.">
-        <OrderFlow accounts={options} base={settings.base} />
+      {/* 4. Today's orders, with the day's log folded under them */}
+      <Section title="Today's orders">
+        <OrdersTable orders={orders} labels={labels} />
+        {day.notes.length > 0 && (
+          <details className="border-t border-line px-5 py-3">
+            <summary className="cursor-pointer text-[12.5px] text-ink3 hover:text-ink">What the system did today ({day.notes.length})</summary>
+            <div className="mt-2 max-h-72 overflow-y-auto">
+              <Notes notes={day.notes} named={named} />
+            </div>
+          </details>
+        )}
+      </Section>
+
+      {/* 5. A manual order, folded away */}
+      <Fold title="Send an order yourself" sub="Buy or sell one share in the accounts you choose — preview first, then send.">
+        <OrderFlow accounts={options} />
       </Fold>
     </div>
   );
 }
 
-function Step({ time, title, value, done }: { time: string; title: string; value: string; done: number | null | undefined }) {
+/** Notes of the day, newest first. */
+function Notes({ notes, named }: { notes: DayNote[]; named: (text: string) => string }) {
   return (
-    <li className="flex items-center gap-4 px-5 py-3">
-      <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[12px] ${done ? "bg-upsoft text-up" : "border border-line2 text-ink3"}`}>{done ? "✓" : ""}</span>
-      <span className="tnum w-12 shrink-0 font-mono text-[12px] text-ink3">{time}</span>
-      <span className="min-w-0 flex-1">
-        <span className="block text-[13.5px] text-ink">{title}</span>
-        <span className={`block text-[12.5px] ${done ? "text-ink2" : "text-ink3"}`}>
-          {value}
-          {done ? ` · ${HM.format(new Date(done))}` : ""}
-        </span>
-      </span>
-    </li>
+    <ul className="space-y-1 text-[12.5px]">
+      {[...notes].reverse().map((x, i) => (
+        <li key={i} className="flex gap-3">
+          <span className="tnum shrink-0 text-ink3">{HM.format(new Date(x.at))}</span>
+          <span className={x.tone === "error" ? "text-down" : x.tone === "warn" ? "text-warn" : "text-ink2"}>{named(x.text)}</span>
+        </li>
+      ))}
+    </ul>
   );
 }
 

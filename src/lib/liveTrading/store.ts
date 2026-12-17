@@ -4,8 +4,8 @@ import path from "node:path";
 import type { OrderType, Product, Side } from "@/lib/types";
 
 /**
- * Live trading's own record: the admin's settings (mode, base value, kept-out
- * accounts) with a log of every change, each trading day's plan (which
+ * Live trading's own record: the admin's settings (mode, the accounts selected
+ * for automatic trades) with a log of every change, each trading day's plan (which
  * accounts take the strategy's orders, which steps are done), and every order
  * live trading sends or simulates.
  *
@@ -25,18 +25,19 @@ import type { OrderType, Product, Side } from "@/lib/types";
  */
 export type LiveMode = "off" | "shadow" | "live";
 
-/** Rupees per trade, the same in every account — and the least free money an account needs to take part. */
-export const DEFAULT_BASE = 500_000;
-export const MIN_BASE = 10_000;
-export const MAX_BASE = 5_000_000;
+/**
+ * The most rupees one order may carry, automatic or manual: a guard against a
+ * mistyped quantity or a wrong cash figure. Not a trade size — each account
+ * trades with its own free cash (the owner, 17 Dec 2026), up to this.
+ */
+export const MAX_ORDER = 5_000_000;
 
 export interface LiveSettings {
   mode: LiveMode;
   /** The active (auto) book's trades sent to the accounts: off unless the admin turns it on (absent = off). */
   activeMode?: LiveMode;
-  base: number;
-  /** Accounts the admin keeps out of the automatic strategy. */
-  excluded: string[];
+  /** The accounts the admin selected for the automatic strategy: it trades in these and no others. */
+  selected: string[];
   updatedAt: number | null;
 }
 
@@ -163,7 +164,10 @@ export interface DayNote {
 
 export interface LegPlan {
   symbol: string;
+  /** The total over every account (on days before 18 Dec 2026, when every account took the same: one account's). */
   qty: number;
+  /** Account → its own quantity, from its own free cash; 0: too little for one share. Absent on those older days. */
+  sizes?: Record<string, number>;
   /** The price the quantity was worked out from. */
   px: number;
 }
@@ -210,10 +214,12 @@ export interface DayState {
   date: string;
   /** The mode the day's strategy orders run in — fixed with the account list. */
   mode: "live" | "shadow" | null;
-  /** The base value the day's quantities were worked out from. */
+  /** Days before 18 Dec 2026: the one rupee size every account traded. Null since (see money). */
   base: number | null;
   /** The accounts that take the day's strategy orders, fixed at the first one. */
   accounts: string[] | null;
+  /** Account → the rupees it trades with that day: its free cash when the accounts were fixed. */
+  money?: Record<string, number>;
   fixedAt: number | null;
   legs: { short?: LegPlan; long?: LegPlan };
   /** When each step finished; a finished step never runs again that day. flipCover:
@@ -243,7 +249,8 @@ const MAX_ORDERS = 4_000;
 const fresh = (): Store => ({
   v: 1,
   // Off by default: nothing is sent until the admin turns automatic trading on.
-  settings: { mode: "off", base: DEFAULT_BASE, excluded: [], updatedAt: null },
+  // No account either, until the admin selects it.
+  settings: { mode: "off", selected: [], updatedAt: null },
   changes: [],
   days: [],
   orders: [],
@@ -273,6 +280,10 @@ async function load(): Promise<Store> {
     throw new Error("live-trading: malformed store");
   }
   if (parsed.settings.mode === "shadow") parsed.settings.mode = "off"; // the panel no longer offers it
+  // A file from before accounts were selected (it listed the ones kept out, and one trade size): nobody is
+  // selected until the admin ticks them. Real money is never sent on a guess.
+  const { mode, activeMode, selected, updatedAt } = parsed.settings;
+  parsed.settings = { mode, ...(activeMode ? { activeMode } : {}), selected: Array.isArray(selected) ? selected : [], updatedAt };
   return (S.cache = parsed);
 }
 
@@ -347,22 +358,14 @@ export async function setActiveMode(mode: LiveMode, ip: string): Promise<void> {
   });
 }
 
-export async function setBase(base: number, ip: string): Promise<void> {
-  if (!Number.isInteger(base) || base < MIN_BASE || base > MAX_BASE) throw new Error("base out of range");
+/** Select an account for the automatic strategy, or take it out. Taken out during the day: nothing new is opened
+ *  in it, and what the strategy opened there today is still closed. */
+export async function setSelected(accountId: string, selected: boolean, ip: string): Promise<void> {
   await mutate((s) => {
-    if (s.settings.base === base) return;
-    s.changes.push({ at: Date.now(), ip, what: `Base value ₹${s.settings.base.toLocaleString("en-IN")} → ₹${base.toLocaleString("en-IN")}` });
-    s.settings.base = base;
-    s.settings.updatedAt = Date.now();
-  });
-}
-
-export async function setExcluded(accountId: string, excluded: boolean, ip: string): Promise<void> {
-  await mutate((s) => {
-    const has = s.settings.excluded.includes(accountId);
-    if (has === excluded) return;
-    s.settings.excluded = excluded ? [...s.settings.excluded, accountId] : s.settings.excluded.filter((x) => x !== accountId);
-    s.changes.push({ at: Date.now(), ip, what: `${excluded ? "Kept out" : "Taken back in"}: ${acctToken(accountId)}` });
+    const has = s.settings.selected.includes(accountId);
+    if (has === selected) return;
+    s.settings.selected = selected ? [...s.settings.selected, accountId] : s.settings.selected.filter((x) => x !== accountId);
+    s.changes.push({ at: Date.now(), ip, what: `${selected ? "Selected" : "Not selected any more"}: ${acctToken(accountId)}` });
     s.settings.updatedAt = Date.now();
   });
 }
@@ -463,10 +466,12 @@ export async function forgetAccount(accountId: string): Promise<void> {
   await enqueue(async () => {
     const copy = structuredClone(await load());
     copy.orders = copy.orders.filter((o) => o.accountId !== accountId);
-    copy.settings.excluded = copy.settings.excluded.filter((x) => x !== accountId);
+    copy.settings.selected = copy.settings.selected.filter((x) => x !== accountId);
     for (const c of copy.changes) c.what = scrub(c.what);
     for (const d of copy.days) {
       if (d.accounts) d.accounts = d.accounts.filter((x) => x !== accountId);
+      if (d.money) delete d.money[accountId];
+      for (const leg of [d.legs.short, d.legs.long]) if (leg?.sizes) delete leg.sizes[accountId];
       for (const n of d.notes) n.text = scrub(n.text);
     }
     await save(copy);

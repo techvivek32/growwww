@@ -10,7 +10,7 @@ import { rateLimit } from "@/lib/ratelimit";
 import { logAdminAccess } from "@/lib/adminAccess";
 import { houseLtp } from "@/lib/api/broker";
 import { canTakeOrders, checkAccounts, forgetReadings, tradingAccounts } from "@/lib/liveTrading/accounts";
-import { getSettings, ordersOfDay, setBase, setExcluded, setMode, MAX_BASE, MIN_BASE, type LiveMode, type LiveOrder } from "@/lib/liveTrading/store";
+import { getSettings, ordersOfDay, setMode, setSelected, MAX_ORDER, type LiveMode, type LiveOrder } from "@/lib/liveTrading/store";
 import { adminOrderIn, cancelByAdmin, DUPLICATE_MS, exitIn, recentAdminSame } from "@/lib/liveTrading/orders";
 import { forgetPositions, picksOf, positionsOf } from "@/lib/liveTrading/watch";
 import { clock, istNow, pool, sleep } from "@/lib/liveTrading/util";
@@ -46,30 +46,20 @@ export async function liveSetMode(_prev: Msg, form: FormData): Promise<Msg> {
   return {
     ok:
       mode === "live"
-        ? "Automatic trading is ON: real orders go to every eligible account from the strategy's next step."
+        ? "Automatic trading is ON: real orders go to the selected accounts from the next 09:20 trade."
         : "Automatic trading is OFF: nothing new is opened. A position the strategy already opened today is still closed (market stop, 10:15, 15:15) — to close everything now, use Exit below.",
   };
 }
 
-export async function liveSetBase(_prev: Msg, form: FormData): Promise<Msg> {
+/** Tick or untick an account for automatic trades (the Accounts list). The page asks first when that starts real trades. */
+export async function liveSelect(accountId: unknown, on: unknown): Promise<Msg> {
   if (!(await requireAdmin())) return { error: NOT_ADMIN };
-  const base = Number(String(form.get("base") ?? "").replace(/[₹,\s]/g, ""));
-  if (!Number.isInteger(base) || base < MIN_BASE || base > MAX_BASE) {
-    return { error: `Enter whole rupees from ₹${MIN_BASE.toLocaleString("en-IN")} to ₹${MAX_BASE.toLocaleString("en-IN")}.` };
-  }
-  await setBase(base, clientIp(await headers()));
+  if (typeof accountId !== "string" || typeof on !== "boolean") return { error: "That account is not known. Refresh the page." };
+  // Taking an account out always works, even one whose Groww is no longer connected.
+  if (on && !(await tradingAccounts()).some((a) => a.id === accountId)) return { error: "That account is not connected any more." };
+  await setSelected(accountId, on, clientIp(await headers()));
   revalidatePath(PATH);
-  return { ok: `Trade size ₹${base.toLocaleString("en-IN")} per account — an account needs this much free to take part. From the next 09:20 trade.` };
-}
-
-export async function liveExclude(form: FormData): Promise<void> {
-  if (!(await requireAdmin())) return;
-  const id = String(form.get("accountId") ?? "");
-  const exclude = String(form.get("exclude") ?? "") === "1";
-  const account = (await tradingAccounts()).find((a) => a.id === id);
-  if (!account) return;
-  await setExcluded(id, exclude, clientIp(await headers()));
-  revalidatePath(PATH);
+  return {};
 }
 
 /** Cancel one of MNHA's working orders (Today's orders): logged as the admin's act in that client's account. */
@@ -239,7 +229,7 @@ export async function livePreviewOrder(_prev: OrderFlowState, form: FormData): P
     if (qty < 1) return { error: `₹${amount.toLocaleString("en-IN")} does not buy one share of ${symbol} at ₹${px}.` };
   }
   const value = qty * px;
-  if (value > MAX_BASE) return { error: `₹${Math.round(value).toLocaleString("en-IN")} per account is above the ₹${MAX_BASE.toLocaleString("en-IN")} limit for one order.` };
+  if (value > MAX_ORDER) return { error: `₹${Math.round(value).toLocaleString("en-IN")} per account is above the ₹${MAX_ORDER.toLocaleString("en-IN")} limit for one order.` };
 
   const { ok, refused } = await sendable(ids);
   if (!ok.size) return { error: "None of the ticked accounts can take an order right now (see Accounts)." };

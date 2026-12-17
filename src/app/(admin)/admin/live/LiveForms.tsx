@@ -1,13 +1,13 @@
 "use client";
 
-import { startTransition, useActionState, useEffect, useState, type FormEvent } from "react";
+import { startTransition, useActionState, useEffect, useState, useTransition, type FormEvent } from "react";
 import { useFormStatus } from "react-dom";
 import {
   liveConfirmOrder,
   liveExitAll,
   liveExitOne,
   livePreviewOrder,
-  liveSetBase,
+  liveSelect,
   liveSetMode,
   type ExitResult,
   type Msg,
@@ -64,15 +64,17 @@ function Note({ msg }: { msg: Msg }) {
 
 /* ---------------------------------------------------------------- switch */
 
-const TURN_ON_CHECK =
-  "Turn automatic trading ON?\n\nReal orders will go to every eligible client's Groww account, with their money, from the strategy's next step.";
+const accountsWord = (n: number) => `${n} selected account${n === 1 ? "" : "s"}`;
 
-/** The one switch: ON, the strategy trades for real in every eligible account; OFF, nothing new is opened. */
-export function ModeForm({ on }: { on: boolean }) {
+/** The one switch: ON, the strategy trades for real in the selected accounts; OFF, nothing new is opened. */
+export function ModeForm({ on, selected, ready }: { on: boolean; selected: number; ready: number }) {
   const [state, action, busy] = useActionState<Msg, FormData>(liveSetMode, {});
   const send = submitWith(action);
   const onSubmit = (e: FormEvent<HTMLFormElement>) => {
-    if (!on && !window.confirm(TURN_ON_CHECK)) {
+    const ask = selected
+      ? `Turn automatic trading ON?\n\nReal orders will go to ${accountsWord(selected)}, each with all its free cash, from the next 09:20 trade.`
+      : "Turn automatic trading ON?\n\nNo account is selected yet, so nothing will trade until you tick one under Accounts.";
+    if (!on && !window.confirm(ask)) {
       e.preventDefault();
       return;
     }
@@ -87,11 +89,19 @@ export function ModeForm({ on }: { on: boolean }) {
             <span className={`h-2.5 w-2.5 rounded-full ${on ? "live-dot bg-up" : "bg-ink3"}`} />
             Automatic trading is {on ? "ON" : "OFF"}
           </p>
-          <p className="mt-1 text-[12.5px] leading-snug text-ink3">
-            {on
-              ? "Real orders go to every eligible account: 09:20 entry, market stop, 10:15 flip, 15:15 close."
-              : "Nothing new is opened. Turn it ON and everything runs by itself."}
-          </p>
+          {on && ready === 0 ? (
+            <p className="mt-1 text-[12.5px] leading-snug font-medium text-warn">
+              {selected === 0
+                ? "No account is selected, so nothing will trade. Tick the accounts below."
+                : "None of the selected accounts is ready, so nothing will trade yet. The reason is shown next to each one below."}
+            </p>
+          ) : (
+            <p className="mt-1 text-[12.5px] leading-snug text-ink3">
+              {on
+                ? `Real orders go to ${accountsWord(selected)}: sell at 09:20, maybe switch to a buy at 10:15, everything closed at 15:15.`
+                : "Nothing new is opened. Turn it ON and the selected accounts trade by themselves."}
+            </p>
+          )}
         </div>
         <button type="submit" disabled={busy} className={on ? btnLine : btnBrand}>
           {busy ? (on ? "Turning off…" : "Turning on…") : on ? "Turn OFF" : "Turn ON"}
@@ -102,21 +112,67 @@ export function ModeForm({ on }: { on: boolean }) {
   );
 }
 
-/* ------------------------------------------------------------------ base */
+/* -------------------------------------------------------------- accounts */
 
-export function BaseForm({ base }: { base: number }) {
-  const [state, action] = useActionState<Msg, FormData>(liveSetBase, {});
+/** One connected account in the Accounts list. */
+export interface AccountRow {
+  id: string;
+  label: string;
+  selected: boolean;
+  /** The rupees it trades with: its free cash now, or today's figure while it trades (null: not known). */
+  money: number | null;
+  /** In today's trades, and they are not closed yet. */
+  trading: boolean;
+  /** What stops it from trading, selected or not. */
+  notReady: string | null;
+  /** How today matters to it, once today's accounts are fixed. */
+  today: string | null;
+}
+
+/** Every connected account with a tick box: the ticked ones get the automatic trades. Each tick is saved at once. */
+export function AccountList({ rows, on }: { rows: AccountRow[]; on: boolean }) {
+  const [saving, startSaving] = useTransition();
+  const [target, setTarget] = useState<{ id: string; on: boolean } | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const tick = (r: AccountRow, next: boolean) => {
+    if (next && on && !window.confirm(`Trade ${r.label} with real money?\n\nAutomatic trading is ON: from the next 09:20 trade, real orders go to this account with all its free cash.`)) return;
+    setTarget({ id: r.id, on: next });
+    setError(null);
+    startSaving(async () => {
+      try {
+        const res = await liveSelect(r.id, next);
+        if (res.error) setError(res.error);
+      } catch {
+        setError("Not saved. Check your connection, refresh the page and try again.");
+      }
+    });
+  };
   return (
-    <form action={action} className="flex flex-wrap items-end gap-2">
-      <label className="flex flex-col gap-1">
-        <span className={eyebrow}>Trade size per account (₹)</span>
-        <input name="base" inputMode="numeric" defaultValue={base.toLocaleString("en-IN")} className={`${field} w-44`} />
-      </label>
-      <Submit label="Save" busy="Saving…" />
-      <div className="basis-full">
-        <Note msg={state} />
-      </div>
-    </form>
+    <div>
+      {error && <p role="alert" className="px-5 pt-3 text-[12.5px] text-down">{error}</p>}
+      <ul className="divide-y divide-line">
+        {rows.map((r) => {
+          const busy = saving && target?.id === r.id;
+          const checked = busy ? target.on : r.selected;
+          return (
+            <li key={r.id}>
+              <label className={`flex cursor-pointer items-start gap-3.5 px-5 py-3.5 hover:bg-surfaceh ${checked ? "bg-upsoft/30" : ""}`}>
+                <input type="checkbox" className="mt-0.5 h-[18px] w-[18px] shrink-0 cursor-pointer accent-up" checked={checked} disabled={saving} onChange={(e) => tick(r, e.target.checked)} />
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[13.5px] break-words text-ink">{r.label}</span>
+                  {r.notReady && <span className={`mt-0.5 block text-[12.5px] ${checked ? "text-warn" : "text-ink3"}`}>{r.notReady}</span>}
+                  {r.today && <span className="mt-0.5 block text-[12.5px] text-ink3">{r.today}</span>}
+                </span>
+                <span className="shrink-0 text-right">
+                  <span className="tnum block text-[13.5px] text-ink">{r.money !== null ? inr(r.money) : "—"}</span>
+                  <span className={`block text-[11.5px] ${r.trading || (checked && !r.notReady) ? "text-up" : "text-ink3"}`}>{busy ? "Saving…" : r.trading ? "Trading today" : !checked ? "Not selected" : r.notReady ? "Selected, not ready" : "Will trade this"}</span>
+                </span>
+              </label>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
   );
 }
 
@@ -126,13 +182,13 @@ function AccountPicker({ accounts, defaults }: { accounts: AccountOption[]; defa
   const usable = accounts.filter((a) => a.group !== "blocked");
   const [picked, setPicked] = useState<Set<string>>(() => new Set(usable.filter(defaults).map((a) => a.id)));
   const set = (ids: string[]) => setPicked(new Set(ids));
-  const tag: Record<AccountOption["group"], string> = { eligible: "eligible", low: "low balance", excluded: "kept out of auto", blocked: "blocked", reading: "being read" };
+  const tag: Record<AccountOption["group"], string> = { eligible: "selected", low: "no free cash", excluded: "not selected", blocked: "not ready", reading: "being read" };
   return (
-    <fieldset className="space-y-2">
+    <fieldset className="min-w-0 space-y-2">
       <legend className={eyebrow}>Accounts ({picked.size} of {usable.length})</legend>
       <div className="flex flex-wrap gap-1.5">
         <button type="button" className={btnLine} onClick={() => set(usable.filter((a) => a.group === "eligible").map((a) => a.id))}>
-          All eligible
+          Selected accounts
         </button>
         <button type="button" className={btnLine} onClick={() => set(usable.map((a) => a.id))}>
           All
@@ -204,7 +260,7 @@ function SentTable({ rows }: { rows: SentRow[] }) {
 
 /* ------------------------------------------------------------- bulk order */
 
-export function OrderFlow({ accounts, base }: { accounts: AccountOption[]; base: number }) {
+export function OrderFlow({ accounts }: { accounts: AccountOption[] }) {
   const [preview, previewAction, previewing] = useActionState<OrderFlowState, FormData>(livePreviewOrder, {});
   const [sent, sendAction] = useActionState<OrderFlowState, FormData>(liveConfirmOrder, {});
   const [type, setType] = useState("MARKET");
@@ -251,7 +307,7 @@ export function OrderFlow({ accounts, base }: { accounts: AccountOption[]; base:
           )}
           <label className="flex flex-col gap-1">
             <span className={eyebrow}>Amount per account ₹</span>
-            <input name="amount" inputMode="numeric" defaultValue={base.toLocaleString("en-IN")} className={`${field} w-36`} />
+            <input name="amount" inputMode="numeric" autoComplete="off" placeholder="50,000" className={`${field} w-36`} />
           </label>
           <label className="flex flex-col gap-1">
             <span className={eyebrow}>or Quantity</span>

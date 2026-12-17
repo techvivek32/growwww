@@ -817,6 +817,17 @@ test("IST clock matches the research engine's", () => {
  * trading day, against a fake exchange that fills every order at once. */
 const realNow = Date.now;
 const sim = { now: 0, today: () => null, prices: {}, checks: [], trading: true, blocked: new Set() };
+/* The real account checks, with only the outside world stubbed: who is connected, and their cash. */
+const accounts = load("src/lib/liveTrading/accounts.ts", {
+  "server-only": {},
+  "@/lib/auth": { OWNER_ID: "owner", isReservedId: () => false },
+  "@/lib/users": { listUsers: async () => sim.checks.filter((c) => !c.owner).map((c) => ({ id: c.id, email: c.label, hasBroker: !c.noBroker })) },
+  "@/lib/trading": { tradePermission: async (id) => (sim.blocked.has(id) ? { allowed: false, reason: "no-ip" } : { allowed: true }) },
+  "@/lib/consent": { currentConsent: async (id) => (sim.checks.find((c) => c.id === id)?.unsigned ? null : { agreementVersion: "3.6" }) },
+  "@/lib/api/broker": { houseConfigured: () => true, fundsAs: async (id) => sim.checks.find((c) => c.id === id)?.funds ?? null },
+  "./store": store,
+  "./util": util,
+});
 const execMod = load("src/lib/liveTrading/executor.ts", {
   "server-only": {},
   "@/lib/trading": { tradePermission: async (id) => ({ allowed: !sim.blocked.has(id) }) },
@@ -826,10 +837,7 @@ const execMod = load("src/lib/liveTrading/executor.ts", {
   "@/lib/market": { isTradingDate: () => sim.trading },
   "@/lib/research": { liveToday: async () => sim.today(sim.now) },
   "@/lib/api/broker": { houseLtp: async (syms) => Object.fromEntries(syms.filter((x) => sim.prices[x]).map((x) => [x, sim.prices[x]])) },
-  "./accounts": {
-    accountLabels: async () => new Map(sim.checks.map((c) => [c.id, c.label])),
-    checkAccounts: async (settings) => sim.checks.map((c) => ({ ...c, group: settings.excluded.includes(c.id) ? "excluded" : c.group })),
-  },
+  "./accounts": accounts,
   "./store": store,
   "./orders": orders,
   "./util": util,
@@ -897,11 +905,24 @@ function withActive(tl, list, beatUntil) {
   };
 }
 
+const cash = (free) => ({ cash: free, used: 0, free });
 const ACCOUNTS = [
-  { id: "owner", label: "House", owner: true, group: "eligible", funds: { cash: 900000, used: 0, free: 900000 } },
-  { id: "m1", label: "m1@x", owner: false, group: "eligible", funds: { cash: 600000, used: 0, free: 600000 } },
-  { id: "m2", label: "m2@x", owner: false, group: "low", funds: { cash: 100000, used: 0, free: 100000 } },
+  { id: "owner", label: "House", owner: true, funds: cash(900000) },
+  { id: "m1", label: "m1@x", owner: false, funds: cash(600000) },
+  { id: "m2", label: "m2@x", owner: false, funds: cash(100000) }, // far below the old 5,00,000 limit: it trades
+  { id: "m3", label: "m3@x", owner: false, funds: cash(0) }, // no free cash
+  { id: "m4", label: "m4@x", owner: false, funds: cash(800000), unselected: true },
 ];
+/** Tick exactly these accounts. */
+async function select(ids) {
+  for (const id of new Set([...(await store.getSettings()).selected, ...ids])) await store.setSelected(id, ids.includes(id), "test");
+}
+/** The accounts of a run, read afresh, and the ticked ones ticked. */
+async function useAccounts(list) {
+  sim.checks = list.map((a) => ({ ...a }));
+  accounts.forgetReadings();
+  await select(list.filter((a) => !a.unselected).map((a) => a.id));
+}
 const flat = (acct) => (world.positions[acct]?.CASH ?? []).every((r) => r.net === 0);
 const sent = (acct) => world.places.filter(([a]) => a === acct).map(([, i]) => `${i.side} ${i.qty} ${i.symbol}`);
 
@@ -910,7 +931,7 @@ async function scenario(o) {
   exchange();
   Date.now = () => sim.now;
   sim.prices = { AAA: 1000, BBB: 500, CCC: 1000, DDD: 500 };
-  sim.checks = ACCOUNTS.map((a) => ({ ...a }));
+  await useAccounts(o.accounts ?? ACCOUNTS);
   await store.setMode(o.mode ?? "live", "test");
   await store.setActiveMode(o.activeMode ?? "off", "test");
   const day = 30000 + (++dayN);
@@ -927,23 +948,26 @@ async function scenario(o) {
 }
 
 
-const ENTRY = "SELL 498 AAA"; // floor(500000 / (1000 * 1.003))
-const COVER = "BUY 498 AAA";
-const LONG = "BUY 997 BBB"; // floor(500000 / (500 * 1.003))
-const SELL_LONG = "SELL 997 BBB";
+/** Each account's own quantities: floor(its free cash / (price * 1.003)), AAA at 1000 and BBB at 500. */
+const QTY = { owner: { AAA: 897, BBB: 1794 }, m1: { AAA: 598, BBB: 1196 }, m2: { AAA: 99, BBB: 199 } };
+const ENTRY = (a) => `SELL ${QTY[a].AAA} AAA`;
+const COVER = (a) => `BUY ${QTY[a].AAA} AAA`;
+const LONG = (a) => `BUY ${QTY[a].BBB} BBB`;
+const SELL_LONG = (a) => `SELL ${QTY[a].BBB} BBB`;
 
 function dayOf(next) {
   return 30000 + dayN + next;
 }
 
-test("day: entry, market stop, flip buy, 15:15 close — eligible accounts only, flat at the end", async () => {
+test("day: entry, market stop, flip buy, 15:15 close — selected accounts only, each sized from its own cash, flat at the end", async () => {
   const d = dayOf(1);
   await scenario({ mstopAt: at(d, 9, 45, 5), flip: { at: at(d, 10, 16, 10), do: true, symbol: "BBB" } });
-  for (const a of ["owner", "m1"]) {
-    assert.deepEqual(sent(a), [ENTRY, COVER, LONG, SELL_LONG], a);
+  for (const a of ["owner", "m1", "m2"]) {
+    assert.deepEqual(sent(a), [ENTRY(a), COVER(a), LONG(a), SELL_LONG(a)], a);
     assert.ok(flat(a), `${a} flat`);
   }
-  assert.deepEqual(sent("m2"), []); // low balance: nothing
+  assert.deepEqual(sent("m3"), []); // no free cash
+  assert.deepEqual(sent("m4"), []); // connected and funded, but not selected
   const t = Object.fromEntries(world.places.filter(([a]) => a === "m1").map(([, i, when]) => [`${i.side} ${i.symbol}`, util.clock(util.istNow(when).minute)]));
   assert.equal(t["SELL AAA"], "09:20");
   assert.equal(t["BUY AAA"], "09:45");
@@ -951,13 +975,16 @@ test("day: entry, market stop, flip buy, 15:15 close — eligible accounts only,
   assert.equal(t["SELL BBB"], "15:15");
   const plan = await store.getDay(d, "");
   assert.ok(plan.done.entry && plan.done.stop && plan.done.flipCover && plan.done.flip && plan.done.close);
-  assert.deepEqual(plan.accounts.sort(), ["m1", "owner"]);
+  assert.deepEqual(plan.accounts.sort(), ["m1", "m2", "owner"]);
+  assert.deepEqual(plan.money, { owner: 900000, m1: 600000, m2: 100000 });
+  assert.deepEqual(plan.legs.short.sizes, { owner: 897, m1: 598, m2: 99 });
+  assert.equal(plan.legs.short.qty, 897 + 598 + 99);
 });
 
 test("day: no flip and no stop — the short is held and bought back at 15:15", async () => {
   const d = dayOf(1);
   await scenario({ flip: { at: at(d, 10, 16, 10), do: false } });
-  assert.deepEqual(sent("m1"), [ENTRY, COVER]);
+  assert.deepEqual(sent("m1"), [ENTRY("m1"), COVER("m1")]);
   const when = world.places.filter(([a]) => a === "m1")[1][2];
   assert.equal(util.clock(util.istNow(when).minute), "15:15");
   assert.ok(flat("m1"));
@@ -972,7 +999,7 @@ test("day: a regime-skip day sends nothing, even with a flip", async () => {
 test("day: a flip decided too late still covers the short, buys nothing", async () => {
   const d = dayOf(1);
   await scenario({ flip: { at: at(d, 10, 55, 0), do: true, symbol: "BBB" } });
-  assert.deepEqual(sent("m1"), [ENTRY, COVER]);
+  assert.deepEqual(sent("m1"), [ENTRY("m1"), COVER("m1")]);
   const when = world.places.filter(([a]) => a === "m1")[1][2];
   assert.equal(util.clock(util.istNow(when).minute), "10:55");
 });
@@ -980,7 +1007,7 @@ test("day: a flip decided too late still covers the short, buys nothing", async 
 test("day: a silent market-stop watcher gets the short covered as a fail-safe", async () => {
   const d = dayOf(1);
   await scenario({ beatsUntil: at(d, 9, 35, 3) });
-  assert.deepEqual(sent("m1"), [ENTRY, COVER]);
+  assert.deepEqual(sent("m1"), [ENTRY("m1"), COVER("m1")]);
   const when = world.places.filter(([a]) => a === "m1")[1][2];
   const m = util.istNow(when).minute;
   assert.ok(m >= 9 * 60 + 47 && m < 9 * 60 + 48, util.clock(m)); // 12 minutes after the 09:35 check
@@ -993,7 +1020,7 @@ test("day: a research outage after the stop does not hold up the cover", async (
   // the stop is seen once at 09:45:05, then research is down until 11:00; the fake exchange
   // throttles nothing, so the cover goes out at once
   await scenario({ mstopAt: at(d, 9, 45, 5), down: [at(d, 9, 45, 8), at(d, 11, 0)] });
-  assert.deepEqual(sent("m1"), [ENTRY, COVER]);
+  assert.deepEqual(sent("m1"), [ENTRY("m1"), COVER("m1")]);
 });
 
 test("day: switched Off at 11:00, nothing new is opened — yet the open short is still closed at 15:15", async () => {
@@ -1018,14 +1045,14 @@ test("day: switched Off at 11:00, nothing new is opened — yet the open short i
     Date.now = realNow;
   }
   // switched off: nothing new — but the short it opened is still bought back at 15:15
-  assert.deepEqual(sent("m1"), [ENTRY, COVER]);
+  assert.deepEqual(sent("m1"), [ENTRY("m1"), COVER("m1")]);
   assert.ok(flat("m1"));
 });
 
 test("day: a late decision is never entered; the flip is still bought and sold", async () => {
   const d = dayOf(1);
   await scenario({ decidedAt: at(d, 9, 40, 0), late: true, flip: { at: at(d, 10, 16, 10), do: true, symbol: "BBB" } });
-  assert.deepEqual(sent("m1"), [LONG, SELL_LONG]);
+  assert.deepEqual(sent("m1"), [LONG("m1"), SELL_LONG("m1")]);
   assert.ok(flat("m1"));
 });
 
@@ -1040,7 +1067,7 @@ test("day: shadow mode works every step out and sends nothing", async () => {
   await scenario({ mode: "shadow", mstopAt: at(d, 9, 45, 5), flip: { at: at(d, 10, 16, 10), do: true, symbol: "BBB" } });
   assert.equal(world.places.length, 0);
   const os = (await store.ordersOfDay(d)).filter((o) => o.accountId === "m1").map((o) => `${o.action}:${o.side} ${o.qty}`);
-  assert.deepEqual(os, ["entry:SELL 498", "stop-cover:BUY 498", "flip-long:BUY 997", "close-long:SELL 997"]);
+  assert.deepEqual(os, ["entry:SELL 598", "stop-cover:BUY 598", "flip-long:BUY 1196", "close-long:SELL 1196"]);
 });
 
 test("day: an account whose address stops being sendable gets no flip buy — but its short is still covered", async () => {
@@ -1067,8 +1094,8 @@ test("day: an account whose address stops being sendable gets no flip buy — bu
     Date.now = realNow;
     sim.blocked = new Set();
   }
-  assert.deepEqual(sent("owner"), [ENTRY, COVER, LONG, SELL_LONG]);
-  assert.deepEqual(sent("m1"), [ENTRY, COVER]);
+  assert.deepEqual(sent("owner"), [ENTRY("owner"), COVER("owner"), LONG("owner"), SELL_LONG("owner")]);
+  assert.deepEqual(sent("m1"), [ENTRY("m1"), COVER("m1")]);
 });
 
 test("day: an account offline at the market stop is covered as soon as it reconnects, and told meanwhile", async () => {
@@ -1077,15 +1104,15 @@ test("day: an account offline at the market stop is covered as soon as it reconn
   Date.now = () => sim.now;
   const d = 30000 + (++dayN);
   sim.prices = { AAA: 1000, BBB: 500 };
-  sim.checks = ACCOUNTS.map((a) => ({ ...a }));
+  await useAccounts(ACCOUNTS);
   sim.today = timeline(d, { mstopAt: at(d, 9, 45, 5), flip: { at: at(d, 10, 16, 10), do: false } });
   await store.setMode("live", "test");
   try {
     await runDay(at(d, 9, 12), at(d, 9, 44));
     world.disconnected.add("m1"); // its Groww key goes away just before the stop
     await runDay(at(d, 9, 44, 3), at(d, 9, 52));
-    assert.deepEqual(sent("m1"), [ENTRY]);
-    assert.deepEqual(sent("owner"), [ENTRY, COVER]);
+    assert.deepEqual(sent("m1"), [ENTRY("m1")]);
+    assert.deepEqual(sent("owner"), [ENTRY("owner"), COVER("owner")]);
     assert.ok(world.notes.some(([u, n]) => u === "m1" && /could not close/.test(n.title)), "holder told");
     const mid = await store.getDay(d, "");
     assert.ok(!mid.done.stop, "the stop step stays open for the offline account");
@@ -1094,7 +1121,7 @@ test("day: an account offline at the market stop is covered as soon as it reconn
   } finally {
     Date.now = realNow;
   }
-  assert.deepEqual(sent("m1"), [ENTRY, COVER]);
+  assert.deepEqual(sent("m1"), [ENTRY("m1"), COVER("m1")]);
   const when = world.places.filter(([a]) => a === "m1")[1][2];
   const m = util.istNow(when).minute;
   assert.ok(m >= 9 * 60 + 52 && m < 9 * 60 + 53, util.clock(m)); // right after it came back
@@ -1117,6 +1144,165 @@ test("day: a holiday or weekend does nothing at all", async () => {
 const timesOf = (acct) => Object.fromEntries(world.places.filter(([a]) => a === acct).map(([, i, when]) => [`${i.side} ${i.symbol}`, util.clock(util.istNow(when).minute)]));
 const activeSent = (acct) => sent(acct).filter((x) => x.endsWith(" CCC") || x.endsWith(" DDD"));
 
+const notesOf = async (day) => (await store.getDay(day, "")).notes.map((n) => n.text);
+
+test("accounts: nothing is sent while no account is selected, and the notes say so", async () => {
+  const d = dayOf(1);
+  await scenario({ accounts: ACCOUNTS.map((a) => ({ ...a, unselected: true })), flip: { at: at(d, 10, 16, 10), do: true, symbol: "BBB" } });
+  assert.equal(world.places.length, 0);
+  assert.ok((await notesOf(d)).some((t) => /nothing sent — no account is selected/.test(t)));
+});
+
+test("accounts: one that is not ready (unsigned, no order address, cash not read) is never traded, though selected", async () => {
+  const d = dayOf(1);
+  sim.blocked = new Set(["b1"]);
+  try {
+    await scenario({
+      accounts: [
+        { id: "b1", label: "b1@x", owner: false, funds: cash(500000) },
+        { id: "b2", label: "b2@x", owner: false, funds: cash(500000), unsigned: true },
+        { id: "b3", label: "b3@x", owner: false, funds: null },
+      ],
+      flip: { at: at(d, 10, 16, 10), do: true, symbol: "BBB" },
+    });
+  } finally {
+    sim.blocked = new Set();
+  }
+  assert.equal(world.places.length, 0);
+  assert.ok((await notesOf(d)).some((t) => /no selected account was ready/.test(t)));
+});
+
+test("accounts: too little for one share means no order for that share, and the account is named", async () => {
+  const d = dayOf(1);
+  // 700 buys no AAA (1000) and one BBB (500)
+  await scenario({ accounts: [{ id: "s1", label: "s1@x", owner: false, funds: cash(700) }, ACCOUNTS[1]], flip: { at: at(d, 10, 16, 10), do: true, symbol: "BBB" } });
+  assert.deepEqual(sent("s1"), ["BUY 1 BBB", "SELL 1 BBB"]);
+  assert.deepEqual(sent("m1"), [ENTRY("m1"), COVER("m1"), LONG("m1"), SELL_LONG("m1")]);
+  assert.ok((await notesOf(d)).some((t) => /\{\{acct:s1\}\}: its ₹700 does not buy one share of AAA/.test(t)));
+  assert.ok(flat("s1") && flat("m1"));
+});
+
+test("accounts: the flip uses the cash figure of 09:20, not what the short's margin leaves free", async () => {
+  const d = dayOf(1);
+  await scenario({
+    flip: { at: at(d, 10, 16, 10), do: true, symbol: "BBB" },
+    onTick: (t) => {
+      if (t >= at(d, 9, 25)) sim.checks.find((c) => c.id === "m1").funds = { cash: 600000, used: 480000, free: 120000 };
+    },
+  });
+  assert.deepEqual(sent("m1"), [ENTRY("m1"), COVER("m1"), LONG("m1"), SELL_LONG("m1")]);
+});
+
+test("accounts: one order never carries more than the ceiling, however much cash there is", async () => {
+  await scenario({ accounts: [{ id: "rich", label: "rich@x", owner: false, funds: cash(90_000_000) }] });
+  assert.equal(store.MAX_ORDER, 5_000_000);
+  assert.deepEqual(sent("rich"), ["SELL 4985 AAA", "BUY 4985 AAA"]); // floor(5000000 / 1003)
+});
+
+test("accounts: unselected during the day, nothing new is opened there and its short is still closed; selected late, it starts the next day", async () => {
+  const d = dayOf(1);
+  let done = false;
+  await scenario({
+    flip: { at: at(d, 10, 16, 10), do: true, symbol: "BBB" },
+    onTick: async (t) => {
+      if (done || t < at(d, 10, 0)) return;
+      done = true;
+      await store.setSelected("m1", false, "test");
+      await store.setSelected("m4", true, "test");
+    },
+  });
+  assert.deepEqual(sent("m1"), [ENTRY("m1"), COVER("m1")]);
+  assert.ok(flat("m1"));
+  assert.deepEqual(sent("m4"), []);
+  assert.deepEqual(sent("owner"), [ENTRY("owner"), COVER("owner"), LONG("owner"), SELL_LONG("owner")]);
+});
+
+test("accounts: a restart in the middle of the entry sends the rest exactly as planned, whatever the cash says now", async () => {
+  await reset();
+  exchange();
+  Date.now = () => sim.now;
+  const d = 30000 + (++dayN);
+  sim.prices = { AAA: 1010, BBB: 500 };
+  await useAccounts(ACCOUNTS);
+  sim.today = timeline(d, {});
+  sim.onTick = null;
+  await store.setMode("live", "test");
+  try {
+    sim.now = at(d, 9, 20, 30);
+    await store.updateDay(d, "", (x) => {
+      Object.assign(x, { mode: "live", accounts: ["owner", "m1"], money: { owner: 900000, m1: 600000 }, fixedAt: sim.now });
+      x.legs.short = { symbol: "AAA", px: 1000, qty: 1495, sizes: { owner: 897, m1: 598 } };
+    });
+    await orders.openLegIn({ day: d, action: "entry", leg: "short", accountId: "owner", mode: "live", symbol: "AAA", qty: 897 });
+    for (const c of sim.checks) c.funds = cash(50000);
+    await runDay(at(d, 9, 21), at(d, 15, 32));
+  } finally {
+    Date.now = realNow;
+  }
+  assert.deepEqual(sent("owner"), [ENTRY("owner"), COVER("owner")]);
+  assert.deepEqual(sent("m1"), [ENTRY("m1"), COVER("m1")]);
+  assert.deepEqual(sent("m2"), []);
+});
+
+test("accounts: a settings file from before selection starts with nobody selected, and keeps its days readable", async () => {
+  const file = path.join(tmp, "old.json");
+  const oldDay = { day: 20000, date: "2024-10-04", mode: "live", base: 500000, accounts: ["m1"], fixedAt: 1, legs: { short: { symbol: "AAA", qty: 498, px: 1000 } }, done: {}, signals: {}, notes: [] };
+  fs.writeFileSync(file, JSON.stringify({ v: 1, settings: { mode: "live", base: 500000, excluded: ["owner"], updatedAt: 5 }, changes: [], days: [oldDay], orders: [] }));
+  const keep = [globalThis.__mnhaLive, process.env.LIVE_TRADING_FILE];
+  globalThis.__mnhaLive = undefined;
+  process.env.LIVE_TRADING_FILE = file;
+  try {
+    const old = load("src/lib/liveTrading/store.ts", { "server-only": {} });
+    assert.deepEqual(await old.getSettings(), { mode: "live", selected: [], updatedAt: 5 });
+    await old.setSelected("m1", true, "test");
+    assert.deepEqual(JSON.parse(fs.readFileSync(file, "utf8")).settings.selected, ["m1"]);
+    assert.equal((await old.getDay(20000, "")).legs.short.qty, 498);
+    // erasure leaves nothing of the account behind
+    await old.updateDay(20001, "", (x) => {
+      Object.assign(x, { accounts: ["m1"], money: { m1: 5 } });
+      x.legs.short = { symbol: "AAA", qty: 1, px: 1, sizes: { m1: 1 } };
+    });
+    await old.forgetAccount("m1");
+    assert.ok(!fs.readFileSync(file, "utf8").includes("m1"));
+  } finally {
+    [globalThis.__mnhaLive, process.env.LIVE_TRADING_FILE] = keep;
+  }
+});
+
+test("the member's status line: not selected, no cash, and any cash at all", () => {
+  const { strategyStatus } = load("src/lib/liveTrading/memberStatus.ts", { "server-only": {}, "./executor": execMod });
+  const say = (o) => strategyStatus({ uid: "m1", today: null, todays: [], live: { mode: "live", selected: ["m1"], updatedAt: 1 }, minute: 500, selected: true, isOwner: false, houseReady: true, addressAllowed: true, hasCredentials: true, free: 100, ...o }).value;
+  assert.match(say({}), /takes part, each trade sized from all its free cash/);
+  assert.match(say({ free: 0 }), /no free cash/);
+  assert.match(say({ free: null }), /could not be read/);
+  assert.match(say({ selected: false }), /not selected, so it takes no part/);
+  assert.match(say({ live: { mode: "off", selected: ["m1"], updatedAt: 1 } }), /not sending orders now/);
+});
+
+test("open positions: an account Groww refuses is asked again after 30 seconds, not every 2", async () => {
+  await reset();
+  let asked = 0;
+  let ok = false;
+  const watch = load("src/lib/liveTrading/watch.ts", {
+    "server-only": {},
+    "@/lib/api/broker": { positionsAs: async () => (asked++, ok ? [] : null) },
+    "./accounts": { canTakeOrders: async () => new Map([["p1", "p1@x"]]), tradingAccounts: async () => [{ id: "p1", label: "p1@x", owner: false }] },
+    "./orders": orders,
+    "./util": util,
+  });
+  assert.ok((await watch.watchPositions())[0].error);
+  assert.equal(asked, 2); // cash and F&O
+  advance(3_000);
+  await watch.watchPositions();
+  assert.equal(asked, 2);
+  ok = true;
+  await watch.positionsOf("p1", 3_000); // an Exit always reads now
+  assert.equal(asked, 4);
+  advance(3_000);
+  assert.equal((await watch.watchPositions())[0].error, null);
+  assert.equal(asked, 6); // readable again: back to every 2 seconds
+});
+
 test("active: removed — even with both switches LIVE its trades send nothing, and Book A is unchanged", async () => {
   await scenario({
     activeMode: "live",
@@ -1126,7 +1312,7 @@ test("active: removed — even with both switches LIVE its trades send nothing, 
     ],
   });
   for (const a of ["owner", "m1", "m2"]) assert.deepEqual(activeSent(a), [], a);
-  assert.deepEqual(sent("m1"), [ENTRY, COVER]);
+  assert.deepEqual(sent("m1"), [ENTRY("m1"), COVER("m1")]);
 });
 
 /** A leg the active book opened before its removal: really bought in the house account, and on the day's plan. */
