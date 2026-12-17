@@ -1217,6 +1217,44 @@ test("accounts: unselected during the day, nothing new is opened there and its s
   assert.deepEqual(sent("owner"), [ENTRY("owner"), COVER("owner"), LONG("owner"), SELL_LONG("owner")]);
 });
 
+test("accounts: as on paper, a short closed by hand before 10:15 (Exit here, or in Groww) means no 10:15 buy there", async () => {
+  const d = dayOf(1);
+  const did = new Set();
+  const once = (k, when, t, fn) => (t >= when && !did.has(k) ? (did.add(k), fn()) : undefined);
+  await scenario({
+    flip: { at: at(d, 10, 16, 10), do: true, symbol: "BBB" },
+    onTick: async (t) => {
+      await once("exit", at(d, 9, 50), t, () => orders.exitIn({ batch: "bHAND00001", day: d, accountId: "m1", symbol: "AAA" }));
+      await once("groww", at(d, 9, 55), t, () => (world.positions.m2.CASH.find((r) => r.symbol === "AAA").net = 0));
+    },
+  });
+  assert.deepEqual(sent("m1"), [ENTRY("m1"), COVER("m1")]); // the Exit's cover, and nothing after it
+  assert.deepEqual(sent("m2"), [ENTRY("m2")]); // closed in Groww itself: nothing is sent
+  assert.deepEqual(sent("owner"), [ENTRY("owner"), COVER("owner"), LONG("owner"), SELL_LONG("owner")]); // the others go on
+  const notes = await notesOf(d);
+  for (const a of ["m1", "m2"]) assert.ok(notes.some((t) => t.includes(`{{acct:${a}}}: its short was closed by hand`)), a);
+  for (const a of ["owner", "m1", "m2"]) assert.ok(flat(a), a);
+});
+
+test("accounts: a market stop is not a hand exit, and an Exit Groww refused closed nothing: the 10:15 buy still comes", async () => {
+  const d = dayOf(1);
+  let done = false;
+  await scenario({
+    mstopAt: at(d, 9, 58, 5),
+    flip: { at: at(d, 10, 16, 10), do: true, symbol: "BBB" },
+    onTick: async (t) => {
+      if (done || t < at(d, 9, 50)) return;
+      done = true;
+      const place = broker.placeOrderAs;
+      broker.placeOrderAs = async (_a, input) => ({ ok: false, outcome: "rejected", orderId: null, status: null, filled: null, message: "RMS", httpStatus: 400, referenceId: input.referenceId });
+      await orders.exitIn({ batch: "bHAND00002", day: d, accountId: "m1", symbol: "AAA" });
+      broker.placeOrderAs = place;
+    },
+  });
+  assert.deepEqual(sent("m1"), [ENTRY("m1"), COVER("m1"), LONG("m1"), SELL_LONG("m1")]);
+  assert.deepEqual(sent("owner"), [ENTRY("owner"), COVER("owner"), LONG("owner"), SELL_LONG("owner")]);
+});
+
 test("accounts: a restart in the middle of the entry sends the rest exactly as planned, whatever the cash says now", async () => {
   await reset();
   exchange();

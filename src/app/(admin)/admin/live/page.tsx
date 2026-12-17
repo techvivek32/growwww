@@ -176,7 +176,7 @@ export default async function LiveTradingPage({ searchParams }: { searchParams: 
       {/* 3. Open positions, live */}
       <Section
         title="Open positions"
-        sub="Every connected account, read from Groww every 2 seconds. Exit closes the real trade. It does not stop the 10:15 buy: for that, turn automatic trading OFF."
+        sub="Every connected account, read from Groww every 2 seconds. Exit closes the real trade. An account whose 09:20 short you exit before 10:15 gets no 10:15 buy, the same as on paper."
       >
         <div className="px-5 py-4">
           <LivePositions />

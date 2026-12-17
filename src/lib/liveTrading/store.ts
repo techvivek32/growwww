@@ -220,6 +220,9 @@ export interface DayState {
   accounts: string[] | null;
   /** Account → the rupees it trades with that day: its free cash when the accounts were fixed. */
   money?: Record<string, number>;
+  /** Accounts whose whole short was found closed outside MNHA (by hand in Groww) when a cover came to it: they get
+   *  no 10:15 buy, as on paper (an Exit here is known from its own order). */
+  handClosed?: string[];
   fixedAt: number | null;
   legs: { short?: LegPlan; long?: LegPlan };
   /** When each step finished; a finished step never runs again that day. flipCover:
@@ -471,6 +474,7 @@ export async function forgetAccount(accountId: string): Promise<void> {
     for (const d of copy.days) {
       if (d.accounts) d.accounts = d.accounts.filter((x) => x !== accountId);
       if (d.money) delete d.money[accountId];
+      if (d.handClosed) d.handClosed = d.handClosed.filter((x) => x !== accountId);
       for (const leg of [d.legs.short, d.legs.long]) if (leg?.sizes) delete leg.sizes[accountId];
       for (const n of d.notes) n.text = scrub(n.text);
     }

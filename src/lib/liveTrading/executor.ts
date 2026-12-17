@@ -23,7 +23,9 @@ import { clock, hm, inr, istMinuteOfEpoch, istNow, pool, type IstNow } from "./u
  *                in each: the account's own free cash ÷ price, rounded down;
  *   market stop  when the research engine records it: buys the short back;
  *   10:15 flip   when the research engine decides to flip: buys the short back,
- *                then buys the top gainer, sized from the same cash figure;
+ *                then buys the top gainer, sized from the same cash figure —
+ *                but not in an account whose short was closed by hand before it
+ *                (paper's book A buys nothing after a hand exit either);
  *   15:15        closes whatever is left of both legs.
  *
  * Every step runs once a day (its time is written to the day's plan), every
@@ -369,6 +371,18 @@ async function fixDay(now: IstNow, settings: LiveSettings, mode: "live" | "shado
 const qtyIn = (plan: LegPlan, accountId: string): number => (plan.sizes ? (plan.sizes[accountId] ?? 0) : plan.qty);
 
 /**
+ * Accounts whose 09:20 short was closed by hand today — Exit on /admin/live, or in Groww itself. The day ends there
+ * for them: paper's book A takes no 10:15 buy after a hand exit, and the accounts do the same (the owner, 17 Dec
+ * 2026: live exactly as on paper). An exit that filled nothing closed nothing, so it does not count.
+ */
+async function closedByHand(now: IstNow, day: DayState): Promise<Set<string>> {
+  const exits = (await ordersOfDay(now.day)).filter(
+    (o) => o.action === "exit" && o.leg === "short" && ["placed", "unknown", "sending"].includes(o.state) && !(o.final && !o.filled),
+  );
+  return new Set([...(day.handClosed ?? []), ...exits.map((o) => o.accountId)]);
+}
+
+/**
  * Open one leg in every selected account of the day, each with its own quantity, and say how it went. An account
  * whose money does not buy one share is named in the notes and gets no order.
  */
@@ -376,10 +390,12 @@ async function openInAll(now: IstNow, fixed: DayState, settings: LiveSettings, m
   const action = leg === "short" ? "entry" : "flip-long";
   const plan = fixed.legs[leg]!;
   const dayMode = fixed.mode ?? mode;
+  const byHand = leg === "long" ? await closedByHand(now, fixed) : new Set<string>();
   const accounts: string[] = [];
   for (const id of fixed.accounts ?? []) {
     if (!settings.selected.includes(id)) continue;
-    if (qtyIn(plan, id) >= 1) accounts.push(id);
+    if (byHand.has(id)) await noteOnce(now, `by-hand|${id}`, "info", `${acctToken(id)}: its short was closed by hand, so it gets no 10:15 buy (as on paper).`);
+    else if (qtyIn(plan, id) >= 1) accounts.push(id);
     else await noteOnce(now, `small|${action}|${id}`, "warn", `${acctToken(id)}: its ${inr(fixed.money?.[id] ?? 0)} does not buy one share of ${plan.symbol} at ${inr(plan.px)}: nothing sent there.`);
   }
   if (!accounts.length) return null;
@@ -515,6 +531,7 @@ async function closeAll(now: IstNow, day: DayState, action: OrderAction, leg: Le
   if (!accounts.length || !mode || !plan) return { converged: true, failed: 0, accounts: 0 };
   const shadowPx = mode === "shadow" ? await priceOf(plan.symbol, plan.px) : null;
   const label = acctToken; // named when shown: no email is written into the notes
+  const outside = new Set<string>();
   // Closes are never held back by the switch: getting out only takes risk away.
   const results: CloseResult[] = await pool(accounts, 4, (accountId) =>
     closeLegIn({
@@ -524,13 +541,22 @@ async function closeAll(now: IstNow, day: DayState, action: OrderAction, leg: Le
       accountId,
       mode,
       shadowPx,
-      onOutside: (n, symbol) =>
-        void noteOnce(now, `outside|${action}|${accountId}`, "warn", `${label(accountId)}: ${n.toLocaleString("en-IN")} ${symbol} were already closed outside MNHA; only the rest is closed.`),
+      onOutside: (n, symbol) => {
+        outside.add(accountId);
+        void noteOnce(now, `outside|${action}|${accountId}`, "warn", `${label(accountId)}: ${n.toLocaleString("en-IN")} ${symbol} were already closed outside MNHA; only the rest is closed.`);
+      },
     }).catch((err): CloseResult => {
       console.error(`[live] ${action} for ${accountId} failed:`, err instanceof Error ? err.message : err);
       return "wait";
     }),
   );
+  // Nothing left of the short to cover, because it was closed by hand in Groww: remembered for the 10:15 buy.
+  const byHand = leg === "short" ? accounts.filter((id, i) => outside.has(id) && results[i] === "done") : [];
+  if (byHand.length) {
+    await updateDay(now.day, now.date, (d) => {
+      d.handClosed = [...new Set([...(d.handClosed ?? []), ...byHand])];
+    });
+  }
   if (E.held.day !== now.day) E.held = { day: now.day, since: new Map() };
   for (let i = 0; i < accounts.length; i++) {
     const k = `${action}|${accounts[i]}`;
@@ -749,7 +775,7 @@ async function flipStep(now: IstNow, signals: DaySignals, settings: LiveSettings
   if (px === null) return finish(now, "flip", "error", `No price for ${f.symbol}: the flip's buy was not sent.`);
   const fixed = await fixDay(now, settings, mode, "long", { symbol: f.symbol, px });
   const said = await openInAll(now, fixed, settings, mode, "long");
-  if (said === null) return finish(now, "flip", "warn", "10:15 flip: no selected account to buy in.");
+  if (said === null) return finish(now, "flip", "warn", "10:15 flip: no account to buy in (see the notes).");
   await finish(now, "flip", "info", `10:15 flip${said}, held to 15:15: ${await outcomes(now.day, "flip-long")}.`);
 }
 
